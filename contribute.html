@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contribute — The Reliability Foundation</title>
+  <meta name="description" content="How to contribute to The Reliability Foundation through GitHub: issues, pull requests and discussions.">
+  <meta name="theme-color" content="#f5f2ea">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Contribute">
+  <meta property="og:description" content="How to contribute to The Reliability Foundation through GitHub: issues, pull requests and discussions.">
+  <meta property="og:image" content="assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-page="contribute">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="index.html">Home</a> · <a href="learn.html">Learning Paths</a> · <a href="resources.html">Resource Hub</a> · <a href="blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<section class="pagehero">
+  <div class="hairline-grid wrap" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap ph-in">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Contribute</span></nav>
+    <div class="ph-grid has-aside">
+      <div class="ph-copy">
+        <p class="label label-dot" data-reveal>Contribute</p>
+        <h1 class="display ph-title" data-split>Improve the commons, <em>one pull request at a time.</em></h1>
+        <p class="lede" data-reveal style="--d:3">GitHub is the backbone of the Foundation. There is no login on this site and no database: every page is a file in a public repository, and every contribution goes through the same open review.</p>
+      </div>
+      <div class="ph-aside" data-reveal style="--d:4"><div class="hl"><a class="btn" href="https://github.com/reliability-foundation" data-link="github" rel="noopener">GitHub organisation <span class="arr">↗</span></a><a class="btn btn-ghost" href="https://github.com/reliability-foundation/website/discussions" data-link="discussions" rel="noopener">Discussions <span class="arr">↗</span></a></div></div>
+    </div>
+  </div>
+</section>
+<section class="section"><div class="wrap">
+  <div class="sec-head"><p class="label">Ways to contribute</p><div><h2 class="h2" data-reveal>Start small. <span class="fade">Every merged change counts.</span></h2></div></div>
+  <ul class="ways"><li id="suggest-resource" data-reveal style="--d:0"><h3 class="h3">Suggest a resource</h3><p class="muted">Open an issue with the title, link, type and why it is good — or add it to data/resources.js yourself.</p><a class="link-arrow" href="https://github.com/reliability-foundation/website/issues/new?template=suggest-resource.yml" data-link="issue:suggest-resource.yml" rel="noopener">Suggest a resource <span class="arr">↗</span></a></li><li id="report-error" data-reveal style="--d:1"><h3 class="h3">Report an error</h3><p class="muted">Wrong formula, broken link, unclear sentence. Point to the page and what is wrong.</p><a class="link-arrow" href="https://github.com/reliability-foundation/website/issues/new?template=report-error.yml" data-link="issue:report-error.yml" rel="noopener">Report an error <span class="arr">↗</span></a></li><li id="improve-docs" data-reveal style="--d:2"><h3 class="h3">Improve content</h3><p class="muted">Every learning path and article has an “Edit on GitHub” link. Small fixes can be made directly in the browser.</p><a class="link-arrow" href="https://github.com/reliability-foundation/website" data-link="repo" rel="noopener">Browse the repository <span class="arr">↗</span></a></li><li id="write" data-reveal style="--d:0"><h3 class="h3">Write an article</h3><p class="muted">Copy blog/post-template.html, write in Markdown with equations and code, and add one entry to data/blog.js.</p><a class="link-arrow" href="https://github.com/reliability-foundation/website/edit/main/docs/MAINTAINING.md" data-link="edit:docs/MAINTAINING.md" rel="noopener">Read the writing guide <span class="arr">↗</span></a></li><li id="propose-project" data-reveal style="--d:1"><h3 class="h3">Propose a project</h3><p class="muted">Describe the problem, the approach and who might help. Good proposals become project pages.</p><a class="link-arrow" href="https://github.com/reliability-foundation/website/issues/new?template=propose-project.yml" data-link="issue:propose-project.yml" rel="noopener">Propose a project <span class="arr">↗</span></a></li><li id="propose-domain" data-reveal style="--d:2"><h3 class="h3">Propose a domain</h3><p class="muted">A new learning path starts as one entry in data/domains.js. Propose the scope first so others can join.</p><a class="link-arrow" href="https://github.com/reliability-foundation/website/issues/new?template=propose-domain.yml" data-link="issue:propose-domain.yml" rel="noopener">Propose a domain <span class="arr">↗</span></a></li><li id="discuss" data-reveal style="--d:0"><h3 class="h3">Join discussions</h3><p class="muted">Ask questions, answer others, shape what the Foundation works on next.</p><a class="link-arrow" href="https://github.com/reliability-foundation/website/discussions" data-link="discussions" rel="noopener">Open Discussions <span class="arr">↗</span></a></li></ul>
+</div></section>
+<section class="section dark"><div class="wrap">
+  <div class="sec-head"><p class="label">The workflow</p><div><h2 class="h2" data-reveal>From fork to published.</h2><p class="muted">Seven steps. The first time takes an hour; after that, minutes.</p></div></div>
+  <ol class="wf" data-observe><li style="--i:0"><span class="wn num">1</span><div class="wb"><h3>Fork</h3><p class="muted">Fork the website repository to your GitHub account.</p><code>gh repo fork reliability-foundation/website --clone</code></div></li><li style="--i:1"><span class="wn num">2</span><div class="wb"><h3>Branch</h3><p class="muted">Create a branch named for your change.</p><code>git switch -c add-weibull-notes</code></div></li><li style="--i:2"><span class="wn num">3</span><div class="wb"><h3>Write</h3><p class="muted">Edit a data file or an HTML page. Open index.html in your browser to preview — no install needed.</p><code>python3 -m http.server 8000</code></div></li><li style="--i:3"><span class="wn num">4</span><div class="wb"><h3>Commit</h3><p class="muted">Small, focused commits with clear messages.</p><code>git commit -m "Add Weibull notes to Electronics path"</code></div></li><li style="--i:4"><span class="wn num">5</span><div class="wb"><h3>Pull request</h3><p class="muted">Open a PR. The template asks for sources and a checklist.</p><code>gh pr create --fill</code></div></li><li style="--i:5"><span class="wn num">6</span><div class="wb"><h3>Review</h3><p class="muted">A reviewer checks accuracy, sources and licensing.</p></div></li><li style="--i:6"><span class="wn num">7</span><div class="wb"><h3>Publish</h3><p class="muted">On merge, GitHub Actions deploys the site to GitHub Pages.</p></div></li></ol>
+</div></section>
+<section class="section"><div class="wrap">
+  <div class="sec-head"><p class="label">Standards</p><div><h2 class="h2" data-reveal>What reviewers look for.</h2></div></div>
+  <div class="std">
+    <div data-reveal><h3>Accuracy</h3><p class="muted">Formulas checked, numbers reproducible, claims cited to a primary source where one exists.</p></div>
+    <div data-reveal style="--d:1"><h3>Licensing</h3><p class="muted">Never paste copyrighted text, figures or slides. Link to legitimate sources; write originals in your own words.</p></div>
+    <div data-reveal style="--d:2"><h3>Clarity</h3><p class="muted">Short sentences. Define terms on first use. Assume a capable reader new to the field.</p></div>
+    <div data-reveal style="--d:3"><h3>Honesty</h3><p class="muted">No invented credentials, affiliations, results or testimonials. Mark draft and sample content as such.</p></div>
+  </div>
+  <p class="coc muted">By contributing you agree that content is licensed CC BY 4.0 and code MIT. Be kind; assume good faith; critique ideas, not people.</p>
+</div></section>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="data/site.js"></script>
+  <script src="data/domains.js"></script>
+  <script src="data/resources.js"></script>
+  <script src="data/blog.js"></script>
+  <script src="data/projects.js"></script>
+  <script src="data/team.js"></script>
+  <script src="assets/js/site.js"></script>
+
+  <script src="assets/js/pages.js"></script>
+</body>
+</html>

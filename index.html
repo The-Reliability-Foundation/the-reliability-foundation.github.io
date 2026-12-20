@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Reliability Foundation — Building systems that deserve to be relied upon</title>
+  <meta name="description" content="An independent, open-source research and knowledge initiative advancing reliability engineering and the science of reliable systems.">
+  <meta name="theme-color" content="#f5f2ea">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="The Reliability Foundation">
+  <meta property="og:description" content="An independent, open-source research and knowledge initiative advancing reliability engineering and the science of reliable systems.">
+  <meta property="og:image" content="assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-page="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="index.html">Home</a> · <a href="learn.html">Learning Paths</a> · <a href="resources.html">Resource Hub</a> · <a href="blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<!-- A. HERO -->
+<section class="hero">
+  <div class="hairline-grid wrap" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="label label-dot" data-reveal>Independent · Open-source · Est. 2026</p>
+      <h1 class="display h-hero" data-split>Building systems that <em>deserve</em> to be relied upon.</h1>
+      <p class="lede" data-reveal style="--d:4">Advancing the science and practice of reliability through research, engineering, open knowledge, and collaboration.</p>
+      <div class="hero-cta" data-reveal style="--d:6">
+        <a class="btn" href="#work">Explore Our Work <span class="arr">→</span></a>
+        <a class="btn btn-ghost" href="#knowledge">Explore the Knowledge Hub <span class="arr">→</span></a>
+      </div>
+    </div>
+    <div class="hero-vis" data-reveal style="--d:3">
+      <figure class="hd" data-hero-diagram>
+        <figcaption class="hd-head"><span class="label">Fig. 0 — Triple-modular redundancy, simulated live</span><span class="state" data-state><i></i><b>Nominal</b></span></figcaption>
+        <svg viewBox="0 0 720 440" class="hd-svg" role="img" aria-label="A system with three redundant replicas. When one replica fails, traffic flows through the other two and the service stays up.">
+          <defs>
+            <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="rgba(233,229,218,.12)"/></pattern>
+            <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v7" stroke="rgba(214,104,74,.45)" stroke-width="2"/></pattern>
+          </defs>
+          <rect width="720" height="440" fill="url(#dots)"/>
+          <g class="wires">
+            <path d="M36 220H80M190 220H230"/>
+            <path data-wire="a" d="M230 220V106H280M420 106H450V220H466"/>
+            <path data-wire="b" d="M230 220H280M420 220H466"/>
+            <path data-wire="c" d="M230 220V334H280M420 334H450V220H466"/>
+            <path d="M494 220H530M640 220H690"/>
+          </g>
+          <g class="routes"><path data-route="a" d="M36 220H230V106H450V220H690"/><path data-route="b" d="M36 220H690"/><path data-route="c" d="M36 220H230V334H450V220H690"/></g>
+          <g data-packets></g>
+          <g class="node io"><circle cx="36" cy="220" r="7"/><text x="36" y="250" text-anchor="middle">input</text></g>
+          <g class="node io"><circle cx="690" cy="220" r="7"/><text x="690" y="250" text-anchor="middle">output</text></g>
+          <g class="blk"><rect x="80" y="192" width="110" height="56"/><text x="135" y="216" text-anchor="middle" class="t1">Ingest</text><text x="135" y="234" text-anchor="middle" class="t2">λ = 1e-6 /h</text></g>
+          <g class="blk rep" data-rep="a"><rect x="280" y="78" width="140" height="56"/><rect class="hatch" x="280" y="78" width="140" height="56" fill="url(#hatch)"/><text x="350" y="102" text-anchor="middle" class="t1">Replica α</text><text x="350" y="120" text-anchor="middle" class="t2" data-rep-status>operational</text></g>
+          <g class="blk rep" data-rep="b"><rect x="280" y="192" width="140" height="56"/><rect class="hatch" x="280" y="192" width="140" height="56" fill="url(#hatch)"/><text x="350" y="216" text-anchor="middle" class="t1">Replica β</text><text x="350" y="234" text-anchor="middle" class="t2" data-rep-status>operational</text></g>
+          <g class="blk rep" data-rep="c"><rect x="280" y="306" width="140" height="56"/><rect class="hatch" x="280" y="306" width="140" height="56" fill="url(#hatch)"/><text x="350" y="330" text-anchor="middle" class="t1">Replica γ</text><text x="350" y="348" text-anchor="middle" class="t2" data-rep-status>operational</text></g>
+          <g class="blk vote"><path d="M480 206 494 220 480 234 466 220Z"/><text x="480" y="262" text-anchor="middle" class="t2">2-of-3 vote</text></g>
+          <g class="blk"><rect x="530" y="192" width="110" height="56"/><text x="585" y="216" text-anchor="middle" class="t1">Serve</text><text x="585" y="234" text-anchor="middle" class="t2">SLO 99.95%</text></g>
+          <g class="anno"><path d="M350 46V60"/><text x="350" y="38" text-anchor="middle">parallel redundancy</text></g>
+        </svg>
+        <div class="hd-read">
+          <div><span class="label">Component availability</span><span class="num v" data-comp>100.00%</span></div>
+          <div><span class="label">System availability</span><span class="num v accent" data-sys>100.00%</span></div>
+          <div class="log" aria-live="off"><span class="label">Event log</span><ol data-log><li>t+0.0s  system online — 3/3 replicas</li></ol></div>
+        </div>
+      </figure>
+    </div>
+  </div>
+  <div class="wrap">
+    <dl class="stats">
+      <div data-reveal style="--d:1"><dt class="label">Learning paths</dt><dd class="num"><span data-stat="domains" data-count="0" data-pad="2">0</span></dd></div>
+      <div data-reveal style="--d:2"><dt class="label">Curated resources</dt><dd class="num"><span data-stat="resources" data-count="0" data-pad="2">0</span></dd></div>
+      <div data-reveal style="--d:3"><dt class="label">Projects</dt><dd class="num"><span data-stat="projects" data-count="0" data-pad="2">0</span></dd></div>
+      <div data-reveal style="--d:4"><dt class="label">Licence</dt><dd class="num">Open<small>CC BY 4.0 · MIT</small></dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- B. INTRODUCTION -->
+<section class="section intro rule-top" id="about">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="label">Why the Foundation exists</p>
+      <div><h2 class="h2 intro-big" data-reveal>Every critical system is a promise that it will work tomorrow. <span class="fade">Reliability is the discipline of keeping that promise — and it is too important to stay locked inside individual firms, fields and textbooks.</span></h2></div>
+    </div>
+    <div class="intro-grid">
+      <figure class="bathtub" data-observe>
+        <svg viewBox="0 0 560 300" role="img" aria-label="The bathtub curve: failure rate falls during early life, stays flat during useful life and rises during wear-out.">
+          <g class="axes"><path d="M40 20V260H540"/><text x="40" y="12">failure rate h(t)</text><text x="540" y="284" text-anchor="end">time t</text></g>
+          <g class="zones"><path d="M140 30V260M420 30V260"/><text x="90" y="48" text-anchor="middle">early life</text><text x="280" y="48" text-anchor="middle">useful life</text><text x="480" y="48" text-anchor="middle">wear-out</text></g>
+          <path class="curve" pathLength="1" d="M48 70C80 170 110 200 160 205S380 208 410 200 500 130 530 60"/>
+          <g class="pts"><circle cx="160" cy="205" r="4"/><circle cx="410" cy="200" r="4"/></g>
+          <g class="note"><text x="150" y="232">β &lt; 1</text><text x="268" y="232">β ≈ 1</text><text x="470" y="160">β &gt; 1</text></g>
+        </svg>
+        <figcaption class="label">Fig. 1 — The bathtub curve. One picture, three failure regimes, a different engineering response to each.</figcaption>
+      </figure>
+      <div class="problems">
+        <div data-reveal><h3>Knowledge is fragmented.</h3><p class="muted">Software, AI, finance and structures each rediscover the same ideas — redundancy, margins, failure modes — under different names.</p></div>
+        <div data-reveal style="--d:1"><h3>Expertise is closed.</h3><p class="muted">The best practice sits in internal wikis, paid standards and the heads of senior engineers. Students meet it late, if at all.</p></div>
+        <div data-reveal style="--d:2"><h3>Theory and practice drift apart.</h3><p class="muted">Models assume constant failure rates; real systems age, interact and fail together. We connect the mathematics to the incident report.</p></div>
+        <a class="link-arrow" href="about.html" data-reveal style="--d:3">More about the Foundation <span class="arr">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C. AREAS OF FOCUS (list generated from data/domains.js + data/site.js) -->
+<section class="section focus wash">
+  <div class="wrap focus-in">
+    <div class="focus-side">
+      <p class="label">Areas of focus</p>
+      <h2 class="h2" data-reveal><span data-focus-count>Ten fields.</span> <span class="fade">One discipline.</span></h2>
+      <p class="muted" data-reveal style="--d:1">Reliability is not confined to one branch of engineering. We study it wherever systems must keep working — and build learning paths as each field matures.</p>
+      <p class="legend label" data-reveal style="--d:2"><span class="dotp"></span> Has a learning path</p>
+    </div>
+    <ol class="focus-list" data-focus></ol>
+  </div>
+</section>
+
+<!-- D. OUR WORK -->
+<section class="section work dark" id="work">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="label">Our work</p>
+      <div><h2 class="h2" data-reveal>Rigorous enough for industry. <span class="fade">Open enough for a first-year student.</span></h2></div>
+    </div>
+    <div class="bento">
+      <a class="b-feature" href="projects.html" data-featured data-reveal></a>
+      <a class="b-cell" href="projects.html" data-reveal style="--d:1"><h3>Research</h3><p class="muted">Questions at the edge of reliability: evaluation variance in AI, failure data from the field, models that survive contact with reality.</p><span class="b-arr" aria-hidden="true">↗</span></a>
+      <a class="b-cell" href="blog.html" data-reveal style="--d:2"><h3>Technical publications</h3><p class="muted">Articles, research summaries and tutorials with equations, code and references — written to be checked.</p><span class="b-arr" aria-hidden="true">↗</span></a>
+      <a class="b-cell" href="projects.html" data-reveal style="--d:3"><h3>Open-source tools</h3><p class="muted">Small, tested, documented libraries and notebooks under permissive licences.</p><span class="b-arr" aria-hidden="true">↗</span></a>
+      <a class="b-cell" href="projects.html" data-reveal style="--d:4"><h3>Collaborations</h3><p class="muted">Joint work with student teams, researchers and practitioners, run in public on GitHub.</p><span class="b-arr" aria-hidden="true">↗</span></a>
+      <a class="b-cell" href="project.html#advisory-practice" data-reveal style="--d:5"><h3>Consulting &amp; advisory</h3><p class="muted">Independent reliability reviews whose methods and lessons are returned to the commons.</p><span class="b-arr" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- E. KNOWLEDGE HUB -->
+<section class="section knowledge" id="knowledge">
+  <div class="wrap">
+    <div class="kh-top">
+      <div class="kh-copy">
+        <p class="label">Knowledge Hub</p>
+        <h2 class="h2" data-reveal>Knowledge, <em>openly held.</em></h2>
+        <p class="lede" data-reveal style="--d:1">Everything we learn is published: structured learning paths from fundamentals to research frontier, and a curated library of the best material we can find — free to read, free to improve.</p>
+        <div class="kh-doors">
+          <a href="learn.html" data-reveal style="--d:2"><span class="label">Learning Paths</span><strong data-n-domains>Structured journeys</strong><span class="muted">Beginner → intermediate → advanced, with maths, case studies and interview prep.</span><span class="arr">→</span></a>
+          <a href="resources.html" data-reveal style="--d:3"><span class="label">Resource Hub</span><strong data-n-resources>Curated resources</strong><span class="muted">Papers, books, tools, datasets and notes — filter by domain, type and level.</span><span class="arr">→</span></a>
+        </div>
+      </div>
+      <div class="kh-vis" data-reveal style="--d:2">
+        <figure class="cf" data-field data-beta="1.8">
+          <canvas aria-label="Animated grid of simulated components failing and being repaired"></canvas>
+          <figcaption><span class="label">Fig. 2 — <span data-n>—</span> components, Weibull β = 1.8, repaired on failure</span><span class="label">Availability <b class="num" data-av>—</b></span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="rail-head"><p class="label">Start a path</p><div class="rail-ctl"><button data-rail="-1" aria-label="Previous">←</button><button data-rail="1" aria-label="Next">→</button></div></div>
+    <ul class="rail" data-rail-track tabindex="0" aria-label="Learning paths"></ul>
+  </div>
+</section>
+
+<!-- F. LATEST PUBLICATIONS -->
+<section class="section pubs rule-top">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="label">Latest publications</p>
+      <div class="pubs-h"><h2 class="h2" data-reveal>From the journal.</h2><a class="link-arrow" href="blog.html">All publications <span class="arr">→</span></a></div>
+    </div>
+    <div class="pub-grid" data-pubs></div>
+    <p class="sample-note">Articles shown are sample content for the launch build.</p>
+  </div>
+</section>
+
+<!-- G. COMMUNITY -->
+<section class="section community wash">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="label">Community</p>
+      <div>
+        <h2 class="h2" data-reveal>Built in the open, <span class="fade">one pull request at a time.</span></h2>
+        <p class="lede" data-reveal style="--d:1">GitHub is the backbone of the Foundation. Every page on this site is a file in a public repository — and every reader can improve it.</p>
+      </div>
+    </div>
+    <ol class="flow" data-observe>
+      <li style="--i:0"><span class="flow-n num">1</span><span>Fork the repository</span></li>
+      <li style="--i:1"><span class="flow-n num">2</span><span>Create a branch</span></li>
+      <li style="--i:2"><span class="flow-n num">3</span><span>Write or fix content</span></li>
+      <li style="--i:3"><span class="flow-n num">4</span><span>Open a pull request</span></li>
+      <li style="--i:4"><span class="flow-n num">5</span><span>Review &amp; discuss</span></li>
+      <li style="--i:5"><span class="flow-n num">6</span><span>Published automatically</span></li>
+    </ol>
+    <div class="aud">
+      <div data-reveal><h3>Students</h3><p class="muted">Write notes on what you are learning, curate resources, build your first open-source project with review from people further along.</p></div>
+      <div data-reveal style="--d:1"><h3>Researchers</h3><p class="muted">Publish summaries of your work, propose research projects and find collaborators across disciplines.</p></div>
+      <div data-reveal style="--d:2"><h3>Engineers</h3><p class="muted">Turn hard-won practice into case studies, templates and tools others can reuse.</p></div>
+      <div data-reveal style="--d:3"><h3>Professionals &amp; alumni</h3><p class="muted">Review content, mentor contributors and help connect the Foundation to industry practice.</p></div>
+    </div>
+    <div class="com-cta" data-reveal>
+      <a class="btn" href="https://github.com/reliability-foundation" data-link="github" rel="noopener">Contribute on GitHub <span class="arr">↗</span></a>
+      <a class="btn btn-ghost" href="contribute.html">Read the contribution guide <span class="arr">→</span></a>
+      <a class="link-arrow" href="https://github.com/reliability-foundation/website/discussions" data-link="discussions" rel="noopener">Join the discussions <span class="arr">↗</span></a>
+    </div>
+  </div>
+</section>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="data/site.js"></script>
+  <script src="data/domains.js"></script>
+  <script src="data/resources.js"></script>
+  <script src="data/blog.js"></script>
+  <script src="data/projects.js"></script>
+  <script src="data/team.js"></script>
+  <script src="assets/js/site.js"></script>
+  <script src="assets/js/visuals.js"></script>
+  <script src="assets/js/pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+// ─────────────────────────────────────────────────────────────
+//  RESOURCE HUB   — page: resource.html#<id>
+//  type: paper | book | notes | docs | tool | dataset | video |
+//        tutorial | math | template | repo | interview
+//  difficulty: beginner | intermediate | advanced
+//  origin: "external" (third-party, give `url`) or "foundation"
+//          (TRF original, give `internal` = a path inside this site)
+//  Link only to legitimate sources. Never upload copyrighted files.
+// ─────────────────────────────────────────────────────────────
+window.TRF = window.TRF || {};
+TRF.resources = [
+  {
+    id: "sre-book",
+    title: "Site Reliability Engineering: How Google Runs Production Systems",
+    description: "The book that named the discipline: error budgets, SLOs, toil, on-call and postmortem culture, free to read online.",
+    author: "Beyer, Jones, Petoff & Murphy (eds.)",
+    type: "book",
+    domains: ["software"],
+    difficulty: "intermediate",
+    year: 2016,
+    url: "https://sre.google/sre-book/table-of-contents/",
+    origin: "external",
+    topics: ["SLOs", "incident response", "operations"]
+  },
+  {
+    id: "sre-workbook",
+    title: "The Site Reliability Workbook",
+    description: "Companion to the SRE book with worked examples of SLO design, alerting on burn rate and running postmortems.",
+    author: "Beyer, Murphy, Rensin, Kawahara & Thorne (eds.)",
+    type: "book",
+    domains: ["software"],
+    difficulty: "intermediate",
+    year: 2018,
+    url: "https://sre.google/workbook/table-of-contents/",
+    origin: "external",
+    topics: ["SLOs", "alerting"]
+  },
+  {
+    id: "avizienis-taxonomy",
+    title: "Basic Concepts and Taxonomy of Dependable and Secure Computing",
+    description: "The reference vocabulary for faults, errors and failures, and the attributes of dependability. Start here before any modelling.",
+    author: "Avižienis, Laprie, Randell & Landwehr",
+    type: "paper",
+    domains: ["software", "electronics"],
+    difficulty: "intermediate",
+    year: 2004,
+    url: "https://doi.org/10.1109/TDSC.2004.2",
+    origin: "external",
+    topics: ["dependability", "fault tolerance", "terminology"]
+  },
+  {
+    id: "nist-apr",
+    title: "NIST/SEMATECH e-Handbook — Assessing Product Reliability",
+    description: "Clear, free chapter on life distributions, hazard rates, censoring and reliability testing, with worked examples.",
+    author: "NIST / SEMATECH",
+    type: "math",
+    domains: ["electronics", "mining", "civil"],
+    difficulty: "beginner",
+    url: "https://www.itl.nist.gov/div898/handbook/apr/apr.htm",
+    origin: "external",
+    topics: ["Weibull", "hazard rate", "life data"]
+  },
+  {
+    id: "concrete-problems",
+    title: "Concrete Problems in AI Safety",
+    description: "Frames five practical failure modes of learning systems: side effects, reward hacking, scalable oversight, safe exploration and distribution shift.",
+    author: "Amodei, Olah, Steinhardt, Christiano, Schulman & Mané",
+    type: "paper",
+    domains: ["ai"],
+    difficulty: "intermediate",
+    year: 2016,
+    url: "https://arxiv.org/abs/1606.06565",
+    origin: "external",
+    topics: ["safety", "distribution shift"]
+  },
+  {
+    id: "guo-calibration",
+    title: "On Calibration of Modern Neural Networks",
+    description: "Shows that accurate deep networks are often over-confident, and that temperature scaling fixes much of it.",
+    author: "Guo, Pleiss, Sun & Weinberger",
+    type: "paper",
+    domains: ["ai"],
+    difficulty: "intermediate",
+    year: 2017,
+    url: "https://arxiv.org/abs/1706.04599",
+    origin: "external",
+    topics: ["calibration", "uncertainty"]
+  },
+  {
+    id: "deep-ensembles",
+    title: "Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles",
+    description: "A strong, simple baseline for predictive uncertainty that still holds up against more complex Bayesian methods.",
+    author: "Lakshminarayanan, Pritzel & Blundell",
+    type: "paper",
+    domains: ["ai"],
+    difficulty: "advanced",
+    year: 2017,
+    url: "https://arxiv.org/abs/1612.01474",
+    origin: "external",
+    topics: ["uncertainty", "ensembles"]
+  },
+  {
+    id: "imagenet-c",
+    title: "Benchmarking Neural Network Robustness to Common Corruptions and Perturbations",
+    description: "Introduces ImageNet-C and ImageNet-P: standard benchmarks for robustness to noise, blur, weather and digital corruption.",
+    author: "Hendrycks & Dietterich",
+    type: "dataset",
+    domains: ["ai"],
+    difficulty: "intermediate",
+    year: 2019,
+    url: "https://arxiv.org/abs/1903.12261",
+    origin: "external",
+    topics: ["robustness", "benchmarks"]
+  },
+  {
+    id: "checklist",
+    title: "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList",
+    description: "Brings software-testing ideas — capability matrices, invariance and directional tests — to language models.",
+    author: "Ribeiro, Wu, Guestrin & Singh",
+    type: "paper",
+    domains: ["ai", "software"],
+    difficulty: "intermediate",
+    year: 2020,
+    url: "https://arxiv.org/abs/2005.04118",
+    origin: "external",
+    topics: ["testing", "evaluation"]
+  },
+  {
+    id: "model-cards",
+    title: "Model Cards for Model Reporting",
+    description: "A short, structured document format for stating what a model is for, how it was evaluated and where it should not be used.",
+    author: "Mitchell et al.",
+    type: "template",
+    domains: ["ai"],
+    difficulty: "beginner",
+    year: 2019,
+    url: "https://arxiv.org/abs/1810.03993",
+    origin: "external",
+    topics: ["documentation", "transparency"]
+  },
+  {
+    id: "bcbs-opres",
+    title: "Principles for Operational Resilience",
+    description: "The Basel Committee's principles for banks to withstand, adapt to and recover from operational disruptions.",
+    author: "Basel Committee on Banking Supervision",
+    type: "docs",
+    domains: ["financial"],
+    difficulty: "intermediate",
+    year: 2021,
+    url: "https://www.bis.org/bcbs/publ/d516.htm",
+    origin: "external",
+    topics: ["operational risk", "resilience", "regulation"]
+  },
+  {
+    id: "lifelines",
+    title: "lifelines — survival analysis in Python",
+    description: "Kaplan–Meier, Nelson–Aalen and Cox models with censored data. Useful for time-to-default and time-to-failure alike.",
+    author: "Cameron Davidson-Pilon et al.",
+    type: "tool",
+    domains: ["financial", "software", "electronics"],
+    difficulty: "intermediate",
+    url: "https://lifelines.readthedocs.io/",
+    origin: "external",
+    topics: ["survival analysis", "Python"]
+  },
+  {
+    id: "reliability-py",
+    title: "reliability — a Python library for reliability engineering",
+    description: "Fitting life distributions, accelerated life testing, reliability growth and system reliability in one package.",
+    author: "Matthew Reid",
+    type: "tool",
+    domains: ["electronics", "mining", "civil"],
+    difficulty: "beginner",
+    url: "https://reliability.readthedocs.io/",
+    origin: "external",
+    topics: ["Weibull", "ALT", "Python"]
+  },
+  {
+    id: "principles-chaos",
+    title: "Principles of Chaos Engineering",
+    description: "One page defining chaos engineering: hypothesise steady state, vary real-world events, run in production, minimise blast radius.",
+    author: "Chaos engineering community",
+    type: "docs",
+    domains: ["software"],
+    difficulty: "beginner",
+    url: "https://principlesofchaos.org/",
+    origin: "external",
+    topics: ["chaos engineering", "resilience testing"]
+  },
+  {
+    id: "ebeling",
+    title: "An Introduction to Reliability and Maintainability Engineering",
+    description: "Standard first textbook: failure distributions, system configurations, maintainability and availability.",
+    author: "Charles E. Ebeling",
+    type: "book",
+    domains: ["electronics", "civil", "mining"],
+    difficulty: "beginner",
+    origin: "external",
+    topics: ["fundamentals", "maintainability"]
+  },
+  {
+    id: "melchers",
+    title: "Structural Reliability Analysis and Prediction",
+    description: "Graduate reference on limit states, FORM/SORM, simulation and time-dependent structural reliability.",
+    author: "Robert E. Melchers & André T. Beck",
+    type: "book",
+    domains: ["civil"],
+    difficulty: "advanced",
+    year: 2018,
+    origin: "external",
+    topics: ["FORM", "limit state", "structural"]
+  },
+  {
+    id: "leveson-stamp",
+    title: "Engineering a Safer World: Systems Thinking Applied to Safety",
+    description: "STAMP and STPA: treating accidents as control problems in socio-technical systems rather than chains of component failures.",
+    author: "Nancy G. Leveson",
+    type: "book",
+    domains: ["software", "civil", "mining", "ai"],
+    difficulty: "intermediate",
+    year: 2011,
+    origin: "external",
+    topics: ["systems safety", "STPA"]
+  },
+  {
+    id: "musa-sre",
+    title: "Software Reliability Engineering",
+    description: "Operational profiles, reliability growth models and testing to a failure-intensity objective.",
+    author: "John D. Musa",
+    type: "book",
+    domains: ["software"],
+    difficulty: "intermediate",
+    year: 2004,
+    origin: "external",
+    topics: ["reliability growth", "operational profile"]
+  },
+  {
+    id: "moubray-rcm",
+    title: "Reliability-Centred Maintenance (RCM II)",
+    description: "The practitioner's guide to choosing maintenance tasks from failure consequences — widely used for heavy mining equipment.",
+    author: "John Moubray",
+    type: "book",
+    domains: ["mining"],
+    difficulty: "intermediate",
+    origin: "external",
+    topics: ["RCM", "maintenance strategy"]
+  },
+  {
+    id: "jedec-47",
+    title: "JESD47 — Stress-Test-Driven Qualification of Integrated Circuits",
+    description: "Industry standard for qualifying ICs with HTOL, temperature cycling and humidity stress tests.",
+    author: "JEDEC",
+    type: "docs",
+    domains: ["electronics"],
+    difficulty: "advanced",
+    origin: "external",
+    topics: ["qualification", "accelerated testing"]
+  },
+  {
+    id: "trf-weibull-tutorial",
+    title: "Weibull analysis in forty lines of Python",
+    description: "Foundation tutorial: fit a Weibull to censored failure data and read the bathtub curve from it.",
+    author: "TRF Editorial",
+    type: "tutorial",
+    domains: ["electronics", "mining", "software"],
+    difficulty: "beginner",
+    year: 2026,
+    internal: "blog/weibull-in-forty-lines.html",
+    origin: "foundation",
+    topics: ["Weibull", "Python"]
+  },
+  {
+    id: "trf-interview-software",
+    title: "Interview question bank — Software Reliability",
+    description: "Questions with model answers, from SLO basics to designing for graceful degradation.",
+    author: "TRF contributors",
+    type: "interview",
+    domains: ["software"],
+    difficulty: "beginner",
+    year: 2026,
+    internal: "path.html#software/interview",
+    origin: "foundation",
+    topics: ["interviews"]
+  },
+  {
+    id: "trf-interview-ai",
+    title: "Interview question bank — AI Reliability",
+    description: "Calibration, distribution shift, evaluation design and monitoring questions with model answers.",
+    author: "TRF contributors",
+    type: "interview",
+    domains: ["ai"],
+    difficulty: "intermediate",
+    year: 2026,
+    internal: "path.html#ai/interview",
+    origin: "foundation",
+    topics: ["interviews"]
+  },
+  {
+    id: "trf-fmea-template",
+    title: "FMEA worksheet template",
+    description: "A spreadsheet template for failure mode and effects analysis with severity, occurrence and detection scoring.",
+    author: "TRF contributors",
+    type: "template",
+    domains: ["electronics", "mining", "civil"],
+    difficulty: "beginner",
+    year: 2026,
+    origin: "foundation",
+    topics: ["FMEA"]
+  }
+];

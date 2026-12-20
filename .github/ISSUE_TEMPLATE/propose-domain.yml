@@ -1,0 +1,21 @@
+name: Propose a learning-path domain
+description: Suggest a new reliability domain (e.g. Aerospace, Healthcare systems).
+labels: [domain-proposal]
+body:
+  - type: input
+    id: name
+    attributes: { label: Domain name }
+    validations: { required: true }
+  - type: textarea
+    id: scope
+    attributes: { label: Scope, description: "Main topics a learner should cover." }
+    validations: { required: true }
+  - type: textarea
+    id: resources
+    attributes: { label: Key resources you know of }
+  - type: checkboxes
+    id: commit
+    attributes:
+      label: Contribution
+      options:
+        - label: I can help write the first version of this path.

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://example.github.io/website/</loc></url>
+  <url><loc>https://example.github.io/website/about.html</loc></url>
+  <url><loc>https://example.github.io/website/contact.html</loc></url>
+  <url><loc>https://example.github.io/website/contribute.html</loc></url>
+  <url><loc>https://example.github.io/website/team.html</loc></url>
+  <url><loc>https://example.github.io/website/projects.html</loc></url>
+  <url><loc>https://example.github.io/website/blog.html</loc></url>
+  <url><loc>https://example.github.io/website/learn.html</loc></url>
+  <url><loc>https://example.github.io/website/resources.html</loc></url>
+  <url><loc>https://example.github.io/website/search.html</loc></url>
+  <url><loc>https://example.github.io/website/blog/weibull-in-forty-lines.html</loc></url>
+  <url><loc>https://example.github.io/website/blog/calibration-is-reliability.html</loc></url>
+  <url><loc>https://example.github.io/website/blog/five-nines-is-a-distribution.html</loc></url>
+</urlset>

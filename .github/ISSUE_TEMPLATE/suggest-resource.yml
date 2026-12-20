@@ -1,0 +1,30 @@
+name: Suggest a resource
+description: Propose a paper, book, tool, dataset or other resource for the Resource Hub.
+labels: [resource]
+body:
+  - type: input
+    id: title
+    attributes: { label: Title }
+    validations: { required: true }
+  - type: input
+    id: url
+    attributes: { label: Link to the legitimate source, description: "Publisher, author page, arXiv, DOI or official docs. No pirated copies." }
+    validations: { required: true }
+  - type: input
+    id: author
+    attributes: { label: Author or source }
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options: [Research paper, Book, Lecture notes, Documentation, Software/tool, Dataset, Video, Tutorial, Math reference, Template, Repository, Interview prep]
+  - type: dropdown
+    id: difficulty
+    attributes: { label: Difficulty, options: [Beginner, Intermediate, Advanced] }
+  - type: input
+    id: domains
+    attributes: { label: Domains, description: "e.g. software, ai" }
+  - type: textarea
+    id: why
+    attributes: { label: Why is it good?, description: "One or two sentences in your own words." }
+    validations: { required: true }

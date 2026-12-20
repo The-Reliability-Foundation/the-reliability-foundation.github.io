@@ -1,0 +1,21 @@
+name: Propose a project
+description: Suggest a research project, tool or collaboration.
+labels: [project-proposal]
+body:
+  - type: input
+    id: title
+    attributes: { label: Working title }
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes: { label: Problem statement, description: "What is unreliable or unknown, and why does it matter?" }
+    validations: { required: true }
+  - type: textarea
+    id: approach
+    attributes: { label: Proposed approach }
+  - type: input
+    id: domains
+    attributes: { label: Domains }
+  - type: textarea
+    id: help
+    attributes: { label: Help needed, description: "Skills, data, compute, reviewers…" }

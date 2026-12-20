@@ -1,0 +1,15 @@
+name: Report an error
+description: A mistake, broken link or unclear passage on the site.
+labels: [error]
+body:
+  - type: input
+    id: page
+    attributes: { label: Page URL }
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes: { label: What is wrong? }
+    validations: { required: true }
+  - type: textarea
+    id: fix
+    attributes: { label: Suggested correction (with a source if possible) }

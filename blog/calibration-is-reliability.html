@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calibration is a reliability property — The Reliability Foundation</title>
+  <meta name="description" content="A model that is right 90% of the time when it says 90% can be safely acted on. How to measure that, and fix it with one parameter.">
+  <meta name="theme-color" content="#f5f2ea">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Calibration is a reliability property">
+  <meta property="og:description" content="A model that is right 90% of the time when it says 90% can be safely acted on. How to measure that, and fix it with one parameter.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-page="post" data-id="calibration-is-reliability">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+<article>
+  <header class="ah"><div class="wrap ah-in">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../blog.html">Blogs</a><span>/</span><span aria-current="page" data-crumb>Article</span></nav>
+    <div class="ah-grid">
+      <div class="ah-copy">
+        <p class="label label-dot" data-kind data-reveal>Article</p>
+        <h1 class="display ah-title" data-title>Calibration is a reliability property</h1>
+        <p class="lede" data-desc data-reveal style="--d:3">A model that is right 90% of the time when it says 90% can be safely acted on. How to measure that, and fix it with one parameter.</p>
+      </div>
+      <dl class="ah-meta" data-meta data-reveal style="--d:4"></dl>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Contents"><p class="label">Contents</p><ol data-toc></ol><div class="tags" data-tags></div></aside>
+    <div class="ab-main">
+      <div class="prose" data-body></div>
+<!-- ARTICLE (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown">
+Reliability engineers trust a component when its behaviour matches its specification. For a classifier, part of the specification is its confidence. A model that says "90%" should be right about 90% of the time it says so. That property is **calibration**, and it is what lets downstream systems decide when to act, when to ask a human, and when to abstain.
+
+## Reading a reliability diagram
+
+Group predictions into bins by confidence, then plot each bin's accuracy against its average confidence. A calibrated model sits on the diagonal. Bars below the diagonal mean over-confidence.
+
+The usual summary is expected calibration error:
+
+$$
+\mathrm{ECE} = \sum_{m=1}^{M} \frac{|B_m|}{n}\,\bigl|\operatorname{acc}(B_m) - \operatorname{conf}(B_m)\bigr|
+$$
+
+## The finding worth knowing
+
+Guo et al. (2017) showed that modern deep networks, though more accurate, were often *less* calibrated than older models, and that **temperature scaling** — dividing the logits by one scalar $T$ fitted on validation data — recovered most of the gap without changing accuracy.
+
+```python
+import numpy as np
+from scipy.optimize import minimize_scalar
+from scipy.special import log_softmax
+
+def nll(T, logits, labels):
+    lp = log_softmax(logits / T, axis=1)
+    return -lp[np.arange(len(labels)), labels].mean()
+
+def fit_temperature(val_logits, val_labels):
+    res = minimize_scalar(nll, bounds=(0.05, 10), method="bounded",
+                          args=(val_logits, val_labels))
+    return res.x
+```
+
+## Caveats
+
+| Issue | Why it matters |
+|---|---|
+| Calibration under shift | A temperature fitted in-distribution may not hold on shifted data. |
+| Binning choices | ECE varies with the number and type of bins; report them. |
+| Class-wise calibration | Top-label calibration can hide poorly calibrated minority classes. |
+
+## References
+
+- Guo, C., Pleiss, G., Sun, Y. & Weinberger, K. Q. (2017). On calibration of modern neural networks. *ICML*. [arXiv:1706.04599](https://arxiv.org/abs/1706.04599)
+- Lakshminarayanan, B., Pritzel, A. & Blundell, C. (2017). Simple and scalable predictive uncertainty estimation using deep ensembles. *NeurIPS*. [arXiv:1612.01474](https://arxiv.org/abs/1612.01474)
+</script>
+      <footer class="af">
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit <span class="arr">↗</span></a>
+          <a class="link-arrow" href="https://github.com/reliability-foundation/website/discussions" data-link="discussions" rel="noopener">Discuss this article <span class="arr">↗</span></a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+</article>
+<section class="section-sm wash rel" data-related-wrap><div class="wrap"><p class="label rel-h">Related articles</p><div class="rel-g" data-related></div></div></section>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

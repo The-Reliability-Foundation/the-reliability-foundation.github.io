@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resource Hub — The Reliability Foundation</title>
+  <meta name="description" content="A curated technical library on reliability: research papers, books, lecture notes, tools, datasets, tutorials and interview preparation.">
+  <meta name="theme-color" content="#f5f2ea">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Resource Hub">
+  <meta property="og:description" content="A curated technical library on reliability: research papers, books, lecture notes, tools, datasets, tutorials and interview preparation.">
+  <meta property="og:image" content="assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-page="resources">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="index.html">Home</a> · <a href="learn.html">Learning Paths</a> · <a href="resources.html">Resource Hub</a> · <a href="blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<section class="pagehero wash">
+  <div class="hairline-grid wrap" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap ph-in">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Resource Hub</span></nav>
+    <div class="ph-grid has-aside">
+      <div class="ph-copy">
+        <p class="label label-dot" data-reveal>Resource Hub</p>
+        <h1 class="display ph-title" data-split>A curated library for <em>reliable</em> systems.</h1>
+        <p class="lede" data-reveal style="--d:3">Papers, books, notes, tools and datasets chosen by contributors and reviewed in the open. Third-party material is linked to its legitimate source, never copied; Foundation originals are marked.</p>
+      </div>
+      <div class="ph-aside" data-reveal style="--d:4"><div class="hsearch"><label class="label" for="q">Search the library</label>
+  <div class="qbox"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input id="q" type="search" placeholder="Title, author or topic — e.g. Weibull, calibration" autocomplete="off"></div>
+  <p class="label"><span data-total></span> resources · <span data-ntypes></span> types · <span data-ndomains></span> domains</p></div></div>
+    </div>
+  </div>
+</section>
+<section class="section-sm"><div class="wrap hub">
+  <details class="facets" open data-facets>
+    <summary class="label">Filters</summary>
+    <div class="fgroup"><p class="label">Domain</p><select id="f-domain" aria-label="Domain"></select></div>
+    <div class="fgroup"><p class="label">Resource type</p><ul class="tlist" data-tlist></ul></div>
+    <div class="fgroup"><p class="label">Difficulty</p><div class="seg" role="group" aria-label="Difficulty" data-seg></div></div>
+    <div class="fgroup two">
+      <div><p class="label">Published from</p><select id="f-year" aria-label="Published from year"></select></div>
+      <div><p class="label">Source</p><select id="f-origin" aria-label="Source"><option value="">All</option><option value="external">Third-party</option><option value="foundation">TRF originals</option></select></div>
+    </div>
+    <div class="fgroup"><p class="label">Author</p><select id="f-author" aria-label="Author"></select></div>
+    <button class="reset link-arrow" data-reset>Clear all filters</button>
+  </details>
+  <div class="results">
+    <div class="rbar">
+      <p class="label" aria-live="polite">Showing <b data-shown></b> of <span data-of></span></p>
+      <div class="pills" data-pills></div>
+      <label class="sort label">Sort <select id="f-sort"><option value="title">Title A–Z</option><option value="year">Newest first</option><option value="level">Easiest first</option></select></label>
+    </div>
+    <div class="rlist" data-list></div>
+    <div class="none" data-none hidden><p class="h3">Nothing matches — yet.</p><p class="muted">Know a good resource for this? <a href="https://github.com/reliability-foundation/website/issues/new?template=suggest-resource.yml" data-link="issue:suggest-resource.yml">Suggest it on GitHub</a>.</p></div>
+    <div class="suggest"><p><strong>Missing something?</strong> <span class="muted">Resources are added by pull request to data/resources.js, or by opening an issue.</span></p><a class="btn btn-ghost" href="https://github.com/reliability-foundation/website/issues/new?template=suggest-resource.yml" data-link="issue:suggest-resource.yml" rel="noopener">Suggest a resource <span class="arr">↗</span></a></div>
+  </div>
+</div></section>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="data/site.js"></script>
+  <script src="data/domains.js"></script>
+  <script src="data/resources.js"></script>
+  <script src="data/blog.js"></script>
+  <script src="data/projects.js"></script>
+  <script src="data/team.js"></script>
+  <script src="assets/js/site.js"></script>
+
+  <script src="assets/js/pages.js"></script>
+</body>
+</html>

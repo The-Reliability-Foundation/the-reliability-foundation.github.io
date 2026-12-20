@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weibull analysis in forty lines of Python — The Reliability Foundation</title>
+  <meta name="description" content="Fit a Weibull distribution to censored failure data, read the shape parameter, and see where your population sits on the bathtub curve.">
+  <meta name="theme-color" content="#f5f2ea">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Weibull analysis in forty lines of Python">
+  <meta property="og:description" content="Fit a Weibull distribution to censored failure data, read the shape parameter, and see where your population sits on the bathtub curve.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-page="post" data-id="weibull-in-forty-lines">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<div class="progress" aria-hidden="true"><i data-progress></i></div>
+<article>
+  <header class="ah"><div class="wrap ah-in">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../blog.html">Blogs</a><span>/</span><span aria-current="page" data-crumb>Article</span></nav>
+    <div class="ah-grid">
+      <div class="ah-copy">
+        <p class="label label-dot" data-kind data-reveal>Article</p>
+        <h1 class="display ah-title" data-title>Weibull analysis in forty lines of Python</h1>
+        <p class="lede" data-desc data-reveal style="--d:3">Fit a Weibull distribution to censored failure data, read the shape parameter, and see where your population sits on the bathtub curve.</p>
+      </div>
+      <dl class="ah-meta" data-meta data-reveal style="--d:4"></dl>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Contents"><p class="label">Contents</p><ol data-toc></ol><div class="tags" data-tags></div></aside>
+    <div class="ab-main">
+      <div class="prose" data-body></div>
+<!-- ARTICLE (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown">
+Most real failure data is **censored**: some units have not failed yet when you stop observing. Ignoring them biases life estimates downward. This tutorial fits a two-parameter Weibull by maximum likelihood with right-censoring, using only NumPy and SciPy.
+
+## The model
+
+$$
+R(t) = \exp\!\left[-\left(\frac{t}{\eta}\right)^{\beta}\right]
+$$
+
+The shape $\beta$ says where you are on the bathtub curve:
+
+| β | Failure rate | Typical cause |
+|---|---|---|
+| < 1 | Decreasing | Manufacturing defects, early failures |
+| ≈ 1 | Constant | Random external events |
+| > 1 | Increasing | Wear-out, fatigue, corrosion |
+
+## The workflow
+
+```mermaid
+flowchart LR
+  A[Collect run times] --> B[Mark failed vs. still running]
+  B --> C[Fit β, η by MLE]
+  C --> D{β > 1?}
+  D -- yes --> E[Plan preventive replacement]
+  D -- no --> F[Investigate burn-in or random causes]
+```
+
+## The code
+
+```python
+import numpy as np
+from scipy.optimize import minimize
+
+# hours to failure (event=1) or hours survived so far (event=0)
+t     = np.array([410, 620, 790, 880, 1020, 1150, 1300, 1300, 1300, 1300])
+event = np.array([  1,   1,   1,   1,    1,    1,    0,    0,    0,    0])
+
+def neg_log_lik(params):
+    log_beta, log_eta = params
+    b, e = np.exp(log_beta), np.exp(log_eta)
+    z = (t / e) ** b
+    log_f = np.log(b / e) + (b - 1) * np.log(t / e) - z   # failures
+    log_R = -z                                            # censored
+    return -(event * log_f + (1 - event) * log_R).sum()
+
+res = minimize(neg_log_lik, x0=[0.0, np.log(t.mean())], method="Nelder-Mead")
+beta, eta = np.exp(res.x)
+b10 = eta * (-np.log(0.9)) ** (1 / beta)   # time by which 10% fail
+
+print(f"beta = {beta:.2f}, eta = {eta:.0f} h, B10 life = {b10:.0f} h")
+```
+
+A shape well above 1 means wear-out, so scheduled replacement before the B10 life is worth costing out — see the replacement cost model in the [Mining Reliability path](../path.html#mining).
+
+## Further reading
+
+- NIST/SEMATECH. *e-Handbook of Statistical Methods*, Chapter 8: Assessing Product Reliability. [itl.nist.gov](https://www.itl.nist.gov/div898/handbook/apr/apr.htm)
+- Reid, M. *reliability* — Python library for reliability engineering. [reliability.readthedocs.io](https://reliability.readthedocs.io/)
+</script>
+      <footer class="af">
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit <span class="arr">↗</span></a>
+          <a class="link-arrow" href="https://github.com/reliability-foundation/website/discussions" data-link="discussions" rel="noopener">Discuss this article <span class="arr">↗</span></a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+</article>
+<section class="section-sm wash rel" data-related-wrap><div class="wrap"><p class="label rel-h">Related articles</p><div class="rel-g" data-related></div></div></section>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>
