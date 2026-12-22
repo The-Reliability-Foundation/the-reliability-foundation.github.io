@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conditional probability in quality sampling and inspection — The Reliability Foundation</title>
+  <meta name="description" content="Trace defects back to suppliers and judge a sampling plan using conditional probability.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Conditional probability in quality sampling and inspection">
+  <meta property="og:description" content="Trace defects back to suppliers and judge a sampling plan using conditional probability.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="probability-quality-sampling-inspection">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Conditional probability in quality sampling and inspection</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+A factory buys capacitors in lots of 1,000 from three suppliers: A supplies 50% with 1% defective, B 30% with 2%, and C 20% with 5%. Incoming inspection samples 50 parts from a lot and accepts it if at most 1 is defective.
+
+(a) What is the chance that a random part is defective?
+
+(b) A part is defective: who most likely made it?
+
+(c) What is the chance each supplier's lot is accepted?
+
+(d) A lot is rejected: who sent it?
+
+(e) What is the defect rate in accepted lots?
+
+(f) A tester catches 95% of defects and wrongly flags 2% of good parts: if a part is flagged, is it really defective?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+| Question | Answer |
+|---|---|
+| (a) Chance a random part is defective | 2.1% |
+| (b) Most likely source of a defective part | Supplier C (47.6%) |
+| (c) Chance a lot is accepted: A, B, C | 91.1%, 73.6%, 27.9% |
+| (d) Source of a rejected lot | C with 53.8% |
+| (e) Defect rate in accepted lots | 1.61% |
+| (f) Flagged part truly defective | 50.5% |
+
+The method: **total probability** for overall rates, **Bayes** to trace back to a cause, **binomial** probability for the sampling plan. Background: [conditional probability and Bayes' theorem](conditional-probability-bayes.html).
+
+## (a) Overall defect rate
+
+$$P(D) = 0.5(0.01) + 0.3(0.02) + 0.2(0.05) = 0.021$$
+
+## (b) Which supplier made a defective part?
+
+$$P(C \mid D) = \frac{0.2 \times 0.05}{0.021} = 0.476$$
+
+Similarly $P(A \mid D) = 0.238$ and $P(B \mid D) = 0.286$. C supplies only 20% of parts but nearly half the defects.
+
+## (c) Lot acceptance
+
+Sample $n=50$, accept if defects $d \le c = 1$:
+
+$$P_a(p) = (1-p)^{50} + 50\,p\,(1-p)^{49}$$
+
+This gives 0.911 for A, 0.736 for B and 0.279 for C. The exact hypergeometric values for a lot of 1,000 are 0.915, 0.736 and 0.272, so the binomial approximation is good when $n/N$ is small.
+
+Overall: $P(\text{accept}) = 0.5(0.911)+0.3(0.736)+0.2(0.279) = 0.732$.
+
+## (d) Who sent a rejected lot?
+
+$$P(C \mid \text{reject}) = \frac{0.2 \times (1-0.279)}{1-0.732} = 0.538$$
+
+A: 16.7%, B: 29.6%.
+
+## (e) What gets through
+
+$P(\text{supplier} \mid \text{accept})$ is A 62.2%, B 30.2%, C 7.6%, so
+
+$$P(D \mid \text{accept}) = 0.622(0.01) + 0.302(0.02)+0.076(0.05) = 1.61\%$$
+
+Sampling lowers the incoming rate from 2.1% to about 1.6%. It filters lots; it does not make quality.
+
+## (f) An imperfect inspector
+
+With sensitivity 95% and false alarm rate 2%:
+
+$$P(\text{flag}) = 0.95(0.021) + 0.02(0.979) = 0.0395$$
+
+$$P(D \mid \text{flag}) = \frac{0.95 \times 0.021}{0.0395} = 50.5\% \qquad P(D \mid \text{pass}) = \frac{0.05 \times 0.021}{0.9605} = 0.11\%$$
+
+Half of flagged parts are good, so confirm them before charging the supplier. A measurement system analysis (Gauge R&R) tells you how far to trust the inspection.
+
+## Rectifying inspection: AOQ and ATI
+
+If rejected lots are 100% screened and defectives replaced:
+
+$$AOQ = \frac{P_a\,p\,(N-n)}{N} \qquad ATI = n + (1-P_a)(N-n)$$
+
+| Supplier | Average outgoing quality | Average total inspection per lot |
+|---|---|---|
+| A | 0.87% | 135 |
+| B | 1.40% | 301 |
+| C | 1.33% | 735 |
+
+The worst outgoing quality over all $p$, the **AOQL**, is about 1.59%, near $p = 3.2\%$.
+
+## Double sampling and ASN
+
+**Average sample number (ASN)** is the expected number inspected per lot to reach a decision. An illustrative plan:
+
+1. Inspect 32. Accept if $d_1 = 0$; reject if $d_1 \ge 3$.
+2. Otherwise inspect 32 more. Accept if $d_1 + d_2 \le 3$.
+
+$$ASN = 32 + 32\,P(1 \le d_1 \le 2)$$
+
+| Supplier | $P_a$ | ASN |
+|---|---|---|
+| A | 0.994 | 40.7 |
+| B | 0.951 | 46.4 |
+| C | 0.589 | 51.0 |
+
+This plan is **more lenient** than the single plan above (C passes 59% of the time, not 28%), so compare plans by their OC curves, not only by sample size.
+
+## Sequential sampling
+
+Wald's sequential probability ratio test decides after each part. With good quality $p_0 = 1\%$, bad $p_1 = 8\%$, producer's risk 5% and consumer's risk 10%:
+
+$$\text{accept if } d \le -1.046 + 0.0341\,n \qquad \text{reject if } d \ge 1.343 + 0.0341\,n$$
+
+Otherwise keep sampling. The earliest possible acceptance is at 31 parts. The approximate ASN is 38 at $p_0$ and 24 at $p_1$.
+
+## The OC curve and risks
+
+The **operating characteristic** curve plots $P_a$ against the lot defect rate $p$.
+
+| Term | Meaning |
+|---|---|
+| AQL | Quality level that should nearly always be accepted |
+| LTPD (RQL) | Quality level that should nearly always be rejected |
+| Producer's risk $\alpha$ | Rejecting a good lot |
+| Consumer's risk $\beta$ | Accepting a bad lot |
+
+Raising $n$ steepens the curve; lowering $c$ makes the plan stricter. Zero acceptance number ($c=0$) does not mean zero defects in the lot.
+
+<div data-widget="sampling"></div>
+
+## Where inspection happens
+
+| Stage | Meaning |
+|---|---|
+| IQC | Incoming quality control of bought-in material |
+| IPQC | In-process checks during manufacture |
+| FQC / OQC | Final and outgoing inspection |
+| FAI | First article inspection of a new or changed process |
+| 100% inspection | Every unit; used for critical features, yet still imperfect |
+| Skip lot | Sample only some lots from a proven supplier |
+
+**Standards:** ANSI/ASQ Z1.4 (attributes), Z1.9 (variables), ISO 2859 and ISO 3951. These have **switching rules** between normal, tightened and reduced inspection.
+
+## Other uses of probability in quality
+
+| Concept | Probability idea |
+|---|---|
+| Control charts | 3-sigma limits give about a 0.27% false alarm chance per point for normal data, an average run length near 370 |
+| Cp, Cpk | Fraction outside specification, assuming a distribution |
+| DPMO, six sigma | Defects per million opportunities |
+| Rolled throughput yield | Product of step yields: $0.99 \times 0.98 \times 0.97 = 0.941$ |
+| Reliability demonstration | Sample size for a confidence target |
+| Supplier rating | Bayesian update of each supplier's defect rate |
+
+**What to do with this result:** tighten inspection on C, raise a corrective action, and review A for reduced inspection once its history supports it.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

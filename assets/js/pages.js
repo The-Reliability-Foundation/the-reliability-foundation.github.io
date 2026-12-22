@@ -139,7 +139,7 @@
     ${d.applications?.length ? `<section id="applications" class="blk"><h2 class="h2s">Industry applications</h2><div class="apps">${d.applications.map((a, i) => `<div data-reveal style="--d:${i}"><p class="label">${esc(a.sector)}</p><p>${esc(a.text)}</p></div>`).join('')}</div></section>` : ''}
     ${d.caseStudies?.length ? `<section id="case-studies" class="blk"><h2 class="h2s">Case studies</h2>${d.caseStudies.map((c) => `<article class="case" data-reveal><p class="case-yr num">${esc(c.year || '')}</p><div><h3 class="h3">${esc(c.title)}</h3><p class="muted">${esc(c.summary)}</p><p class="lesson"><span class="label">Lesson</span>${esc(c.lesson)}</p>${c.url ? `<a class="link-arrow" href="${c.url}" rel="noopener">Source</a>` : ''}</div></article>`).join('')}</section>` : ''}
     <section id="projects" class="blk"><h2 class="h2s">Projects</h2>${projects.length ? `<div class="projs">${projects.map((p) => `<a href="${u('project.html#' + p.id)}" class="proj" data-reveal><span class="pj-top"><span class="label">${T.projectKind[p.kind]}</span>${statusTag(p.status)}</span><strong class="h3">${esc(p.title)}</strong><span class="muted">${esc(p.summary)}</span></a>`).join('')}</div>` : `<p class="muted">No projects in this domain yet. <a href="${GH.issue('propose-project.yml')}">Propose one</a>.</p>`}</section>
-    ${d.interview?.length ? `<section id="interview" class="blk"><h2 class="h2s">Interview questions</h2><div class="qa">${d.interview.map((q) => `<details><summary><span class="tag lvq-${q.level || 'beginner'}">${T.levels[q.level || 'beginner']}</span><span class="qq">${esc(q.q)}</span><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>${esc(q.a)}</p></div></details>`).join('')}</div></section>` : ''}
+    ${d.interview?.length ? `<section id="interview" class="blk"><h2 class="h2s">Interview questions</h2><div class="qa">${d.interview.map((q) => `<details><summary><span class="tag lvq-${q.level || 'beginner'}">${T.levels[q.level || 'beginner']}</span><span class="qq">${esc(q.q)}</span><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>${esc(q.a)}</p></div></details>`).join('')}</div><a class="link-arrow" href="${u('interview.html')}">Open the question bank</a></section>` : ''}
     <section id="reading" class="blk"><h2 class="h2s">Further reading</h2>
       ${posts.length ? `<ul class="posts">${posts.map((p) => `<li><a href="${u('blog/' + p.id + '.html')}"><span class="label">${fmtDate(p.pubDate)}</span><span>${esc(p.title)}</span></a></li>`).join('')}</ul>` : ''}
       <div class="improve"><p><strong>Improve this path.</strong> <span class="muted">Every module, question and reference on this page lives in one entry of data/domains.js. Fix an error or add a module with a pull request.</span></p>
@@ -383,6 +383,47 @@ ${related.length ? `<section class="section-sm"><div class="wrap"><p class="labe
     enhance(main); scrollTo(0, 0);
   }
 
+  // ═══ INTERVIEW PREP: question list (interview.html) ═══
+  const questionHref = (q) => u('questions/' + q.id + '.html');
+  function interview() {
+    set('[data-qlist]', T.questions.map((q) => `<a class="iq" href="${questionHref(q)}">
+      <span class="label">${esc(T.questionFormats[q.format])}</span><span class="iq-t"><strong>${esc(q.title)}</strong><span class="muted">${esc(q.description)}</span></span><span class="tag">${T.levels[q.difficulty]}</span></a>`).join(''));
+  }
+
+  // ═══ ONE QUESTION (questions/<id>.html) ═══
+  function question() {
+    const id = document.body.dataset.id, i = T.questions.findIndex((x) => x.id === id), q = T.questions[i];
+    const md = (name) => $(`script[data-src="${name}"]`).textContent.trim();
+    const asked = $('[data-question]'), body = $('[data-body]');
+    asked.innerHTML = renderMarkdown(md('question')); finishProse(asked);
+    body.innerHTML = renderMarkdown(md('answer')); finishProse(body);
+    T.mountWidgets?.(body);
+    if (!q) { console.warn('Add this question to data/interviews.js:', id); return; }
+    document.title = `${q.title} — ${T.site.name}`;
+    const mins = readMins(words((md('question') + ' ' + md('answer')).replace(/<figure[\s\S]*?<\/figure>/g, '')));
+    const authors = q.authors.map(author).filter(Boolean);
+    set('[data-kind]', esc([T.questionFormats[q.format], T.levels[q.difficulty]].join(' · ')));
+    set('[data-title]', esc(q.title));
+    set('[data-meta]', `${authors.map((a) => esc(a.name)).join(', ')} · ${fmtDate(q.pubDate)} · ${mins} min read`);
+    set('[data-tags]', q.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join(''));
+    set('[data-authors]', `<p class="qby">Author: ${authors.map((a) => a.links?.linkedin ? `<a href="${esc(a.links.linkedin)}" rel="author noopener">${esc(a.name)}</a>` : esc(a.name)).join(', ')}</p>`);
+    $('[data-edit]').href = GH.edit('questions/' + q.id + '.html');
+    // sidebar: every question, with this one's sections underneath it
+    const heads = $$('h2', body);
+    set('[data-qnav]', T.questions.map((x) => `<li><a href="${questionHref(x)}"${x.id === id ? ' class="cur" aria-current="page"' : ''}>${esc(x.title)}</a>${x.id === id && heads.length ? `<ol>${heads.map((h) => `<li><a href="#${h.id}" data-toc="${h.id}">${esc(h.textContent)}</a></li>`).join('')}</ol>` : ''}</li>`).join(''));
+    // up to three related questions: most shared tags and domains first, then the ones that follow in the bank
+    const shared = (x) => 2 * x.tags.filter((t) => q.tags.includes(t)).length + x.domains.filter((d) => q.domains.includes(d)).length;
+    const related = [...T.questions.slice(i + 1), ...T.questions.slice(0, i)].sort((a, b) => shared(b) - shared(a)).slice(0, 3);
+    set('[data-related]', related.map((x) => `<a href="${questionHref(x)}"><span class="label">${esc(T.questionFormats[x.format])} · ${T.levels[x.difficulty]}</span><strong>${esc(x.title)}</strong></a>`).join(''));
+    if (!related.length) $('[data-related-wrap]').remove();
+    const links = $$('[data-toc]');
+    const onScroll = () => {
+      let cur = heads[0]; for (const h of heads) if (h.getBoundingClientRect().top < innerHeight * 0.3) cur = h;
+      links.forEach((l) => l.classList.toggle('on', l.dataset.toc === cur?.id));
+    };
+    onScroll(); addEventListener('scroll', onScroll, { passive: true });
+  }
+
   // ═══ TEAM ═══
   function team() {
     const people = T.team.filter((p) => p.listed !== false);
@@ -424,7 +465,7 @@ ${related.length ? `<section class="section-sm"><div class="wrap"><p class="labe
     });
   }
 
-  const R = { home, learn, path, blog, post, projects, project, resources, resource, team, search };
+  const R = { home, learn, path, blog, post, projects, project, resources, resource, team, search, interview, question };
   const pg = document.body.dataset.page;
   founder();   // every page that has a [data-founder] slot
   if (R[pg]) {

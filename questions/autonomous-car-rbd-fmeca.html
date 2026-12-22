@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reliability block diagram and FMECA of a driverless electric car — The Reliability Foundation</title>
+  <meta name="description" content="Draw the reliability block diagram for an autonomous (driverless) electric car. Carry out a FMECA and list the major failure modes by RPN. Assume data wherever required.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Reliability block diagram and FMECA of a driverless electric car">
+  <meta property="og:description" content="Draw the reliability block diagram for an autonomous (driverless) electric car. Carry out a FMECA and list the major failure modes by RPN. Assume data wherever required.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="autonomous-car-rbd-fmeca">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Reliability block diagram and FMECA of a driverless electric car</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+Draw the reliability block diagram for an autonomous (driverless) electric car. Carry out a FMECA and list the major failure modes by RPN. Assume data wherever required.
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Scope and assumptions
+
+The vehicle relies on long-range, short-range and medium-range radar, LIDAR, cameras and ultrasonic sensors, fused into a 360-degree view for adaptive cruise control, emergency braking, lane-change warnings, collision avoidance and parking.
+
+It sits inside a larger system of cloud infrastructure, edge computing, data storage, firmware updates and external communication. Those parts are comparatively static and can be made robust with redundancy and fail-safes. The vehicle itself works in a dynamic, unpredictable environment and failures there directly affect lives, so the analysis focuses on its sensory, control and operational systems. All ratings are assumed values.
+
+## Reliability block diagram
+
+```mermaid
+flowchart TB
+  IN((In)) --> E1
+  subgraph EN[Energy]
+    E1[Battery pack] --> E2[BMS]
+    E3[Backup power]
+  end
+  IN --> E3
+  E2 --> S1
+  E3 --> S1
+  subgraph PE[Perception]
+    S1[GPS + IMU] --> S2[LIDAR] --> S3[RADAR] --> S4[Cameras]
+    S4 --> D1[Data processor A]
+    S4 --> D2[Data processor B]
+  end
+  D1 --> P1
+  D1 --> P2
+  D2 --> P1
+  D2 --> P2
+  subgraph DM[Decision-making]
+    P1[Processor P1]
+    P2[Processor P2]
+    CL[Cloud updates and rules]
+  end
+  P1 --> CL
+  P2 --> CL
+  CL --> C1
+  subgraph CO[Control]
+    C1[ECU] --> C2[Braking system] --> C3[Steering actuator] --> C4[Motor controller]
+  end
+  C4 --> A1
+  subgraph AC[Actuation]
+    A1[Drive motor] --> A2[Transmission] --> A3[Suspension]
+  end
+  A3 --> M1
+  subgraph CM[Communication]
+    M1[Internal bus] --> M2[V2X] --> M3[HMI]
+  end
+  M3 --> OUT((Out))
+```
+
+Blocks in series must all work. Parallel branches are redundant.
+
+- **Perception:** GPS, LIDAR, RADAR and cameras, with redundant data processing units for load distribution and fault tolerance.
+- **Decision-making:** redundant processors, supported by cloud-based updates and rules.
+- **Control:** the ECU, braking system and steering actuators execute decisions.
+- **Actuation:** drive motor and transmission turn commands into motion, speed adjustment and stability.
+- **Energy:** battery pack, battery management system and backup supply.
+- **Communication:** V2X (vehicle to everything), HMI (human-machine interface) and the internal bus.
+
+<div data-widget="rbd"></div>
+
+## FMECA
+
+Severity (S), Occurrence (O) and Detection (D) are each rated 1 to 10. RPN = S × O × D.
+
+### Perception subsystem
+
+Collects data about the vehicle's surroundings and integrates it for decision-making. Its reliability is paramount for safety and navigation.
+
+| Component | Failure mode | Effect | S | O | D | RPN |
+|---|---|---|---|---|---|---|
+| GPS + IMU interface | Signal drift | Incorrect localisation, navigation errors | 8 | 6 | 6 | 288 |
+| GPS + IMU interface | Complete signal loss | Vehicle unable to localise, failure to navigate | 10 | 5 | 4 | 200 |
+| LIDAR interface | Signal distortion | Reduced object detection accuracy, misinterpretation of surroundings | 9 | 5 | 6 | 270 |
+| LIDAR interface | Complete signal loss | Blind spots during obstacle detection | 10 | 4 | 5 | 200 |
+| RADAR interface | Range error | Incorrect distance estimation, unsafe decisions | 9 | 6 | 5 | 270 |
+| RADAR interface | Signal interference | Delayed or inaccurate obstacle detection | 8 | 6 | 5 | 240 |
+| Comms interface | Data packet loss | Delayed or incorrect communication with external systems | 8 | 5 | 5 | 200 |
+| Visual interface | Lens obstruction (e.g. dirt) | Blind spots, decreased navigational reliability | 8 | 6 | 5 | 240 |
+| Visual interface | Lighting conditions (e.g. glare) | Failure to recognise objects in bright or low light | 7 | 7 | 4 | 196 |
+
+### Decision-making (cognitive) subsystem
+
+Processes data from the perception subsystem and makes real-time decisions for safe navigation and operation.
+
+| Component | Failure mode | Effect | S | O | D | RPN |
+|---|---|---|---|---|---|---|
+| Processor | Overheating | System hang, loss of decision-making, shutdown | 10 | 4 | 6 | 240 |
+| Processor | Software crash (processor issues) | Delayed or incorrect decisions, potential failure to act | 9 | 5 | 5 | 225 |
+| Processor | Synchronisation failure | Conflicting commands, delayed responses | 9 | 5 | 6 | 270 |
+| Multi-sensor data processor | Data inconsistency | Misinterpretation of surroundings, incorrect decisions | 9 | 5 | 6 | 270 |
+| Multi-sensor data processor | Buffer overflow | Delayed processing, potential failure to act | 8 | 5 | 5 | 200 |
+| Cloud platform | Data access latency | Delayed updates or no actionable real-time data | 7 | 5 | 6 | 210 |
+
+### Control subsystem
+
+Executes the decisions of the cognitive system and ensures precise braking, steering and propulsion.
+
+| Component | Failure mode | Effect | S | O | D | RPN |
+|---|---|---|---|---|---|---|
+| Electronic control unit (ECU) | Firmware corruption | Fail-safe mode, limited functionality | 9 | 4 | 5 | 180 |
+| Electronic control unit (ECU) | Hardware failure | Complete loss of control | 10 | 3 | 5 | 150 |
+| Motor controller | Power stage failure | Reduced torque, inability to drive | 9 | 5 | 6 | 270 |
+| Motor controller | Signal delay | Lagging throttle response, reduced safety | 8 | 6 | 5 | 240 |
+| Braking system | Hydraulic leak | Inability to stop, potential collision | 10 | 5 | 5 | 250 |
+| Braking system | Electronic failure | Delayed or no braking response | 9 | 4 | 5 | 180 |
+| Steering actuator | Mechanical jam | Loss of steering control, potential collision | 10 | 4 | 5 | 200 |
+| Steering actuator | Calibration error | Reduced steering accuracy, incorrect decisions | 8 | 6 | 5 | 240 |
+
+### Communication subsystem
+
+Ensures data exchange between the vehicle, external systems and passengers.
+
+| Component | Failure mode | Effect | S | O | D | RPN |
+|---|---|---|---|---|---|---|
+| V2X communication module | Signal interference | Reduced ability to communicate with external systems | 8 | 6 | 5 | 240 |
+| Internal bus | Data corruption | Loss of communication between critical subsystems | 9 | 5 | 6 | 270 |
+| Human-machine interface (HMI) | Screen freeze | Operator unable to intervene, delayed safety actions | 8 | 5 | 6 | 240 |
+| Human-machine interface (HMI) | Input lag | Delayed operator response | 7 | 6 | 5 | 210 |
+
+### Energy subsystem
+
+Powers all onboard components and must ensure uninterrupted delivery.
+
+| Component | Failure mode | Effect | S | O | D | RPN |
+|---|---|---|---|---|---|---|
+| Battery pack | Thermal runaway | Fire or explosion, catastrophic failure | 10 | 3 | 4 | 120 |
+| Battery pack | Voltage instability | Power delivery issues, reduced reliability | 9 | 4 | 5 | 180 |
+| Battery management system (BMS) | Voltage imbalance | Risk of sudden shutdown | 9 | 5 | 5 | 225 |
+| Charging unit | Connector fault | Cannot recharge, operational downtime | 8 | 5 | 6 | 240 |
+
+### Actuation subsystem
+
+Translates control signals into physical steering, braking and propulsion.
+
+| Component | Failure mode | Effect | S | O | D | RPN |
+|---|---|---|---|---|---|---|
+| Drive motor | Rotor damage | Sudden loss of propulsion, vehicle immobilised | 10 | 4 | 4 | 160 |
+| Transmission system | Gear slippage | Loss of speed control | 9 | 5 | 5 | 225 |
+| Suspension system | Mechanical wear | Reduced handling, potential loss of stability | 8 | 6 | 5 | 240 |
+
+## Most critical failure modes
+
+The highest RPN is **GPS + IMU signal drift (288)**. Six modes tie next at 270: LIDAR signal distortion, RADAR range error, processor synchronisation failure, sensor data inconsistency, motor controller power stage failure and internal bus data corruption. The two discussed below were picked from that tie for their effect on decisions and motion.
+
+1. **GPS + IMU signal drift (288).** Accurate localisation is fundamental. Drift affects every downstream subsystem that depends on position.
+2. **Processor synchronisation failure (270).** Conflicts between processors can paralyse decision-making, delaying braking or causing steering errors.
+3. **Motor controller power stage failure (270).** It directly affects the ability to maintain motion or respond to commands, and can strand the vehicle or cause an accident.
+
+<div data-widget="rpn"></div>
+
+## Mitigation strategies
+
+**GPS + IMU signal drift**
+- Add redundant localisation, such as visual odometry or map-based localisation.
+- Recalibrate the IMU routinely.
+- Detect and correct drift in real time with error-checking algorithms.
+
+**Processor synchronisation failure**
+- Use watchdog timers to detect synchronisation problems and recover gracefully.
+- Fail over to another processor during conflicts.
+- Validate concurrent operations rigorously.
+
+**Motor controller power stage failure**
+- Monitor temperature and shut down automatically before overheating.
+- Use vibration and current monitoring for predictive maintenance.
+- Make motor controllers modular for quick replacement.
+
+## Standards followed
+
+| Standard | Used for |
+|---|---|
+| MIL-STD-1629A | FMECA procedure: identifying failure modes, effects and criticality across all subsystems. |
+| MIL-STD-810H | Environmental testing of sensors, processors and actuators (vibration, temperature, dust, humidity). |
+| MIL-STD-882E | System safety: hazard identification and risk assessment for braking, steering and decision-making. |
+| MIL-STD-2165 | Testability: detecting, isolating and correcting faults in processors, algorithms and ECUs. |
+| MIL-HDBK-217F | Reliability prediction for electronics such as motor controllers, ECUs and communication modules. |
+
+Other standards can be added for finer coverage of individual components.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

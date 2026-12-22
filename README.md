@@ -19,6 +19,7 @@ python3 -m http.server 8000     # then open http://localhost:8000
 ```
 index.html, about.html, …      one HTML file per page
 blog/<slug>.html               one HTML file per article (Markdown inside)
+questions/<id>.html            one HTML file per interview question (Markdown inside)
 path.html#<domain>             one template for every learning path
 project.html#<id>              one template for every project
 resource.html#<id>             one template for every resource
@@ -29,6 +30,7 @@ data/                          ← THE CONTENT. Most changes happen here.
   resources.js                 Resource Hub entries
   blog.js                      article list (title, date, authors, tags)
   projects.js                  projects & collaborations
+  interviews.js                interview prep: the anonymised question bank
   team.js                      people and open seats
 
 assets/css/style.css           the whole design system (tokens at the top)

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Closed-loop and open-loop testing — The Reliability Foundation</title>
+  <meta name="description" content="How do closed-loop and open-loop testing work? Take an example system and explain in detail.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Closed-loop and open-loop testing">
+  <meta property="og:description" content="How do closed-loop and open-loop testing work? Take an example system and explain in detail.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="closed-loop-open-loop-testing">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Closed-loop and open-loop testing</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+How do closed-loop and open-loop testing work? Take an example system and explain in detail.
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+In **open-loop testing** you feed prepared inputs to the system under test and check its outputs. The outputs do not affect later inputs. In **closed-loop testing** the outputs drive a model (or the real plant), and the model's response becomes the next input. Open loop checks *"given this input, is the output right?"* Closed loop checks *"does the whole system behave well over time?"*
+
+```mermaid
+flowchart LR
+  subgraph Open loop
+    T1[Test vectors] --> C1[Controller] --> CK[Compare with expected]
+  end
+```
+
+```mermaid
+flowchart LR
+  subgraph Closed loop
+    SP[Set point] --> C2[Controller] -->|command| P[Plant model]
+    P -->|sensor feedback| C2
+  end
+```
+
+This differs from open-loop and closed-loop **control**, which describes whether the product itself uses feedback. A feedback controller can be tested either way.
+
+## Example: cruise control
+
+The controller holds a car at 25 m/s (90 km/h). The plant model is:
+
+$$m\frac{dv}{dt} = u - bv - mg\sin\theta$$
+
+with mass $m = 1200$ kg, drag coefficient $b = 50$ N s/m, road angle $\theta$, and drive force $u$ limited to 0 to 4,000 N. The controller is proportional plus integral (PI):
+
+$$u = K_p e + K_i \int e\,dt, \qquad e = 25 - v$$
+
+with $K_p = 800$ and $K_i = 100$.
+
+## Open-loop test
+
+Hold the integrator at the value that sustains 25 m/s (1,250 N), inject speeds, and compare one command each:
+
+| Injected speed | Expected command | Verdict |
+|---|---|---|
+| 20 m/s | 4,000 N (saturated) | Pass |
+| 25 m/s | 1,250 N | Pass |
+| 30 m/s | 0 N | Pass |
+
+This is fast, repeatable and pinpoints errors in logic, scaling, units and limits. You could also replay a recorded drive and compare commands.
+
+## Closed-loop test
+
+Now connect the controller to the plant model. Test two builds: one with **anti-windup** (stop integrating while the output is saturated) and one without. **Both pass all three open-loop vectors above.**
+
+<figure class="plot"><svg viewBox="0 0 660 262" role="img" aria-label="Speed against time: start-up with and without anti-windup, and a hill with and without feedback" font-size="11" fill="currentColor"><text x="36" y="18" font-weight="600">Start from rest: speed (m/s)</text><path d="M36 30V200H306" fill="none" stroke="#777"/><text x="36.0" y="215" text-anchor="middle">0</text><text x="31" y="204.0" text-anchor="end">0</text><text x="103.5" y="215" text-anchor="middle">15</text><text x="31" y="161.5" text-anchor="end">10</text><text x="171.0" y="215" text-anchor="middle">30</text><text x="31" y="119.0" text-anchor="end">20</text><text x="238.5" y="215" text-anchor="middle">45</text><text x="31" y="76.5" text-anchor="end">30</text><text x="306.0" y="215" text-anchor="middle">60</text><text x="31" y="34.0" text-anchor="end">40</text><path d="M36.7 197.9L37.4 195.8L38.0 193.7L38.7 191.6L39.4 189.5L40.0 187.5L40.7 185.4L41.4 183.4L42.1 181.4L42.8 179.4L43.4 177.4L44.1 175.4L44.8 173.5L45.5 171.5L46.1 169.6L46.8 167.6L47.5 165.7L48.2 163.8L48.8 161.9L49.5 160.0L50.2 158.2L50.9 156.3L51.5 154.5L52.2 152.6L52.9 150.8L53.5 149.0L54.2 147.2L54.9 145.4L55.6 143.6L56.2 141.9L56.9 140.1L57.6 138.4L58.3 136.6L59.0 134.9L59.6 133.2L60.3 131.5L61.0 129.8L61.6 128.1L62.3 126.4L63.0 124.8L63.7 123.1L64.3 121.5L65.0 119.9L65.7 118.2L66.4 116.6L67.0 115.0L67.7 113.5L68.4 112.1L69.1 110.8L69.8 109.6L70.4 108.5L71.1 107.4L71.8 106.5L72.4 105.6L73.1 104.8L73.8 104.1L74.5 103.4L75.2 102.7L75.8 102.2L76.5 101.6L77.2 101.1L77.8 100.7L78.5 100.2L79.2 99.8L79.9 99.5L80.6 99.1L81.2 98.8L81.9 98.5L82.6 98.2L83.2 98.0L83.9 97.7L84.6 97.5L85.3 97.3L86.0 97.1L86.6 97.0L87.3 96.8L88.0 96.6L88.6 96.5L89.3 96.4L90.0 96.2L90.7 96.1L91.3 96.0L92.0 95.9L92.7 95.8L93.4 95.7L94.0 95.6L94.7 95.6L95.4 95.5L96.1 95.4L96.8 95.4L97.4 95.3L98.1 95.2L98.8 95.2L99.4 95.1L100.1 95.1L100.8 95.0L101.5 95.0L102.2 94.9L102.8 94.9L103.5 94.9L104.2 94.8L104.8 94.8L105.5 94.8L106.2 94.7L106.9 94.7L107.5 94.7L108.2 94.7L108.9 94.6L109.6 94.6L110.2 94.6L110.9 94.6L111.6 94.5L112.3 94.5L113.0 94.5L113.6 94.5L114.3 94.4L115.0 94.4L115.6 94.4L116.3 94.4L117.0 94.4L117.7 94.4L118.3 94.3L119.0 94.3L119.7 94.3L120.4 94.3L121.0 94.3L121.7 94.3L122.4 94.3L123.1 94.3L123.8 94.2L124.4 94.2L125.1 94.2L125.8 94.2L126.5 94.2L127.1 94.2L127.8 94.2L128.5 94.2L129.1 94.2L129.8 94.1L130.5 94.1L131.2 94.1L131.9 94.1L132.5 94.1L133.2 94.1L133.9 94.1L134.6 94.1L135.2 94.1L135.9 94.1L136.6 94.1L137.2 94.1L137.9 94.0L138.6 94.0L139.3 94.0L139.9 94.0L140.6 94.0L141.3 94.0L142.0 94.0L142.6 94.0L143.3 94.0L144.0 94.0L144.7 94.0L145.4 94.0L146.0 94.0L146.7 94.0L147.4 94.0L148.1 94.0L148.7 94.0L149.4 94.0L150.1 93.9L150.8 93.9L151.4 93.9L152.1 93.9L152.8 93.9L153.4 93.9L154.1 93.9L154.8 93.9L155.5 93.9L156.2 93.9L156.8 93.9L157.5 93.9L158.2 93.9L158.9 93.9L159.5 93.9L160.2 93.9L160.9 93.9L161.6 93.9L162.2 93.9L162.9 93.9L163.6 93.9L164.2 93.9L164.9 93.9L165.6 93.9L166.3 93.9L167.0 93.9L167.6 93.9L168.3 93.9L169.0 93.9L169.7 93.9L170.3 93.9L171.0 93.8L171.7 93.8L172.3 93.8L173.0 93.8L173.7 93.8L174.4 93.8L175.1 93.8L175.7 93.8L176.4 93.8L177.1 93.8L177.8 93.8L178.4 93.8L179.1 93.8L179.8 93.8L180.5 93.8L181.1 93.8L181.8 93.8L182.5 93.8L183.2 93.8L183.8 93.8L184.5 93.8L185.2 93.8L185.8 93.8L186.5 93.8L187.2 93.8L187.9 93.8L188.5 93.8L189.2 93.8L189.9 93.8L190.6 93.8L191.2 93.8L191.9 93.8L192.6 93.8L193.3 93.8L194.0 93.8L194.6 93.8L195.3 93.8L196.0 93.8L196.7 93.8L197.3 93.8L198.0 93.8L198.7 93.8L199.3 93.8L200.0 93.8L200.7 93.8L201.4 93.8L202.1 93.8L202.7 93.8L203.4 93.8L204.1 93.8L204.8 93.8L205.4 93.8L206.1 93.8L206.8 93.8L207.4 93.8L208.1 93.8L208.8 93.8L209.5 93.8L210.2 93.8L210.8 93.8L211.5 93.8L212.2 93.8L212.8 93.8L213.5 93.8L214.2 93.8L214.9 93.8L215.5 93.8L216.2 93.8L216.9 93.8L217.6 93.8L218.2 93.8L218.9 93.8L219.6 93.8L220.3 93.8L221.0 93.8L221.6 93.8L222.3 93.8L223.0 93.8L223.7 93.8L224.3 93.8L225.0 93.8L225.7 93.8L226.3 93.8L227.0 93.8L227.7 93.8L228.4 93.8L229.0 93.8L229.7 93.8L230.4 93.8L231.1 93.8L231.8 93.8L232.4 93.8L233.1 93.8L233.8 93.8L234.4 93.8L235.1 93.8L235.8 93.8L236.5 93.8L237.2 93.8L237.8 93.8L238.5 93.8L239.2 93.8L239.8 93.8L240.5 93.8L241.2 93.8L241.9 93.8L242.6 93.8L243.2 93.8L243.9 93.8L244.6 93.8L245.2 93.8L245.9 93.8L246.6 93.8L247.3 93.8L248.0 93.8L248.6 93.8L249.3 93.8L250.0 93.8L250.7 93.8L251.3 93.8L252.0 93.8L252.7 93.8L253.3 93.8L254.0 93.8L254.7 93.8L255.4 93.8L256.0 93.8L256.7 93.8L257.4 93.8L258.1 93.8L258.8 93.8L259.4 93.8L260.1 93.8L260.8 93.8L261.5 93.8L262.1 93.8L262.8 93.8L263.5 93.8L264.2 93.8L264.8 93.8L265.5 93.8L266.2 93.8L266.9 93.8L267.5 93.8L268.2 93.8L268.9 93.8L269.6 93.8L270.2 93.8L270.9 93.8L271.6 93.8L272.2 93.8L272.9 93.8L273.6 93.8L274.3 93.8L274.9 93.8L275.6 93.8L276.3 93.8L277.0 93.8L277.6 93.8L278.3 93.8L279.0 93.8L279.7 93.8L280.3 93.8L281.0 93.8L281.7 93.8L282.4 93.8L283.0 93.8L283.7 93.8L284.4 93.8L285.1 93.8L285.8 93.8L286.4 93.8L287.1 93.8L287.8 93.8L288.5 93.8L289.1 93.8L289.8 93.8L290.5 93.8L291.1 93.8L291.8 93.8L292.5 93.8L293.2 93.8L293.8 93.8L294.5 93.8L295.2 93.8L295.9 93.8L296.6 93.8L297.2 93.8L297.9 93.8L298.6 93.8L299.2 93.8L299.9 93.8L300.6 93.8L301.3 93.8L301.9 93.8L302.6 93.8L303.3 93.8L304.0 93.8L304.6 93.8L305.3 93.8L306.0 93.8" fill="none" stroke="#1d5b74" stroke-width="2" stroke-dasharray=""/><path d="M36.7 197.9L37.4 195.8L38.0 193.7L38.7 191.6L39.4 189.5L40.0 187.5L40.7 185.4L41.4 183.4L42.1 181.4L42.8 179.4L43.4 177.4L44.1 175.4L44.8 173.5L45.5 171.5L46.1 169.6L46.8 167.6L47.5 165.7L48.2 163.8L48.8 161.9L49.5 160.0L50.2 158.2L50.9 156.3L51.5 154.5L52.2 152.6L52.9 150.8L53.5 149.0L54.2 147.2L54.9 145.4L55.6 143.6L56.2 141.9L56.9 140.1L57.6 138.4L58.3 136.6L59.0 134.9L59.6 133.2L60.3 131.5L61.0 129.8L61.6 128.1L62.3 126.4L63.0 124.8L63.7 123.1L64.3 121.5L65.0 119.9L65.7 118.2L66.4 116.6L67.0 115.0L67.7 113.4L68.4 111.9L69.1 110.3L69.8 108.7L70.4 107.2L71.1 105.6L71.8 104.1L72.4 102.6L73.1 101.1L73.8 99.6L74.5 98.1L75.2 96.6L75.8 95.1L76.5 93.7L77.2 92.2L77.8 90.8L78.5 89.3L79.2 87.9L79.9 86.5L80.6 85.1L81.2 83.7L81.9 82.3L82.6 80.9L83.2 79.5L83.9 78.1L84.6 76.8L85.3 75.4L86.0 74.1L86.6 72.7L87.3 71.4L88.0 70.1L88.6 68.8L89.3 67.5L90.0 66.2L90.7 64.9L91.3 63.7L92.0 62.7L92.7 61.8L93.4 61.1L94.0 60.5L94.7 60.0L95.4 59.6L96.1 59.4L96.8 59.2L97.4 59.1L98.1 59.0L98.8 59.1L99.4 59.2L100.1 59.3L100.8 59.5L101.5 59.7L102.2 60.0L102.8 60.3L103.5 60.7L104.2 61.0L104.8 61.4L105.5 61.8L106.2 62.2L106.9 62.6L107.5 63.1L108.2 63.5L108.9 64.0L109.6 64.5L110.2 64.9L110.9 65.4L111.6 65.9L112.3 66.4L113.0 66.8L113.6 67.3L114.3 67.8L115.0 68.3L115.6 68.8L116.3 69.2L117.0 69.7L117.7 70.2L118.3 70.6L119.0 71.1L119.7 71.5L120.4 72.0L121.0 72.4L121.7 72.8L122.4 73.2L123.1 73.7L123.8 74.1L124.4 74.5L125.1 74.9L125.8 75.3L126.5 75.7L127.1 76.0L127.8 76.4L128.5 76.8L129.1 77.1L129.8 77.5L130.5 77.8L131.2 78.2L131.9 78.5L132.5 78.8L133.2 79.2L133.9 79.5L134.6 79.8L135.2 80.1L135.9 80.4L136.6 80.7L137.2 80.9L137.9 81.2L138.6 81.5L139.3 81.8L139.9 82.0L140.6 82.3L141.3 82.5L142.0 82.8L142.6 83.0L143.3 83.2L144.0 83.5L144.7 83.7L145.4 83.9L146.0 84.1L146.7 84.3L147.4 84.6L148.1 84.8L148.7 85.0L149.4 85.1L150.1 85.3L150.8 85.5L151.4 85.7L152.1 85.9L152.8 86.0L153.4 86.2L154.1 86.4L154.8 86.5L155.5 86.7L156.2 86.9L156.8 87.0L157.5 87.2L158.2 87.3L158.9 87.4L159.5 87.6L160.2 87.7L160.9 87.9L161.6 88.0L162.2 88.1L162.9 88.2L163.6 88.4L164.2 88.5L164.9 88.6L165.6 88.7L166.3 88.8L167.0 88.9L167.6 89.0L168.3 89.1L169.0 89.2L169.7 89.3L170.3 89.4L171.0 89.5L171.7 89.6L172.3 89.7L173.0 89.8L173.7 89.9L174.4 90.0L175.1 90.1L175.7 90.1L176.4 90.2L177.1 90.3L177.8 90.4L178.4 90.5L179.1 90.5L179.8 90.6L180.5 90.7L181.1 90.7L181.8 90.8L182.5 90.9L183.2 90.9L183.8 91.0L184.5 91.1L185.2 91.1L185.8 91.2L186.5 91.2L187.2 91.3L187.9 91.3L188.5 91.4L189.2 91.4L189.9 91.5L190.6 91.5L191.2 91.6L191.9 91.6L192.6 91.7L193.3 91.7L194.0 91.8L194.6 91.8L195.3 91.9L196.0 91.9L196.7 91.9L197.3 92.0L198.0 92.0L198.7 92.1L199.3 92.1L200.0 92.1L200.7 92.2L201.4 92.2L202.1 92.2L202.7 92.3L203.4 92.3L204.1 92.3L204.8 92.4L205.4 92.4L206.1 92.4L206.8 92.5L207.4 92.5L208.1 92.5L208.8 92.5L209.5 92.6L210.2 92.6L210.8 92.6L211.5 92.6L212.2 92.7L212.8 92.7L213.5 92.7L214.2 92.7L214.9 92.8L215.5 92.8L216.2 92.8L216.9 92.8L217.6 92.8L218.2 92.9L218.9 92.9L219.6 92.9L220.3 92.9L221.0 92.9L221.6 93.0L222.3 93.0L223.0 93.0L223.7 93.0L224.3 93.0L225.0 93.0L225.7 93.1L226.3 93.1L227.0 93.1L227.7 93.1L228.4 93.1L229.0 93.1L229.7 93.1L230.4 93.2L231.1 93.2L231.8 93.2L232.4 93.2L233.1 93.2L233.8 93.2L234.4 93.2L235.1 93.2L235.8 93.3L236.5 93.3L237.2 93.3L237.8 93.3L238.5 93.3L239.2 93.3L239.8 93.3L240.5 93.3L241.2 93.3L241.9 93.3L242.6 93.4L243.2 93.4L243.9 93.4L244.6 93.4L245.2 93.4L245.9 93.4L246.6 93.4L247.3 93.4L248.0 93.4L248.6 93.4L249.3 93.4L250.0 93.4L250.7 93.4L251.3 93.5L252.0 93.5L252.7 93.5L253.3 93.5L254.0 93.5L254.7 93.5L255.4 93.5L256.0 93.5L256.7 93.5L257.4 93.5L258.1 93.5L258.8 93.5L259.4 93.5L260.1 93.5L260.8 93.5L261.5 93.5L262.1 93.5L262.8 93.5L263.5 93.6L264.2 93.6L264.8 93.6L265.5 93.6L266.2 93.6L266.9 93.6L267.5 93.6L268.2 93.6L268.9 93.6L269.6 93.6L270.2 93.6L270.9 93.6L271.6 93.6L272.2 93.6L272.9 93.6L273.6 93.6L274.3 93.6L274.9 93.6L275.6 93.6L276.3 93.6L277.0 93.6L277.6 93.6L278.3 93.6L279.0 93.6L279.7 93.6L280.3 93.6L281.0 93.6L281.7 93.6L282.4 93.6L283.0 93.6L283.7 93.6L284.4 93.7L285.1 93.7L285.8 93.7L286.4 93.7L287.1 93.7L287.8 93.7L288.5 93.7L289.1 93.7L289.8 93.7L290.5 93.7L291.1 93.7L291.8 93.7L292.5 93.7L293.2 93.7L293.8 93.7L294.5 93.7L295.2 93.7L295.9 93.7L296.6 93.7L297.2 93.7L297.9 93.7L298.6 93.7L299.2 93.7L299.9 93.7L300.6 93.7L301.3 93.7L301.9 93.7L302.6 93.7L303.3 93.7L304.0 93.7L304.6 93.7L305.3 93.7L306.0 93.7" fill="none" stroke="#b4532a" stroke-width="2" stroke-dasharray="7 4"/><text x="371" y="18" font-weight="600">5% hill at 20 s: speed (m/s)</text><path d="M371 30V200H641" fill="none" stroke="#777"/><text x="371.0" y="215" text-anchor="middle">0</text><text x="366" y="204.0" text-anchor="end">0</text><text x="438.5" y="215" text-anchor="middle">15</text><text x="366" y="161.5" text-anchor="end">10</text><text x="506.0" y="215" text-anchor="middle">30</text><text x="366" y="119.0" text-anchor="end">20</text><text x="573.5" y="215" text-anchor="middle">45</text><text x="366" y="76.5" text-anchor="end">30</text><text x="641.0" y="215" text-anchor="middle">60</text><text x="366" y="34.0" text-anchor="end">40</text><path d="M371.7 93.8L372.4 93.8L373.0 93.8L373.7 93.8L374.4 93.8L375.1 93.8L375.7 93.8L376.4 93.8L377.1 93.8L377.8 93.8L378.4 93.8L379.1 93.8L379.8 93.8L380.4 93.8L381.1 93.8L381.8 93.8L382.5 93.8L383.1 93.8L383.8 93.8L384.5 93.8L385.2 93.8L385.9 93.8L386.5 93.8L387.2 93.8L387.9 93.8L388.6 93.8L389.2 93.8L389.9 93.8L390.6 93.8L391.2 93.8L391.9 93.8L392.6 93.8L393.3 93.8L393.9 93.8L394.6 93.8L395.3 93.8L396.0 93.8L396.6 93.8L397.3 93.8L398.0 93.8L398.7 93.8L399.4 93.8L400.0 93.8L400.7 93.8L401.4 93.8L402.1 93.8L402.7 93.8L403.4 93.8L404.1 93.8L404.8 93.8L405.4 93.8L406.1 93.8L406.8 93.8L407.4 93.8L408.1 93.8L408.8 93.8L409.5 93.8L410.1 93.8L410.8 93.8L411.5 93.8L412.2 93.8L412.9 93.8L413.5 93.8L414.2 93.8L414.9 93.8L415.6 93.8L416.2 93.8L416.9 93.8L417.6 93.8L418.2 93.8L418.9 93.8L419.6 93.8L420.3 93.8L420.9 93.8L421.6 93.8L422.3 93.8L423.0 93.8L423.6 93.8L424.3 93.8L425.0 93.8L425.7 93.8L426.4 93.8L427.0 93.8L427.7 93.8L428.4 93.8L429.1 93.8L429.7 93.8L430.4 93.8L431.1 93.8L431.8 93.8L432.4 93.8L433.1 93.8L433.8 93.8L434.4 93.8L435.1 93.8L435.8 93.8L436.5 93.8L437.1 93.8L437.8 93.8L438.5 93.8L439.2 93.8L439.9 93.8L440.5 93.8L441.2 93.8L441.9 93.8L442.6 93.8L443.2 93.8L443.9 93.8L444.6 93.8L445.2 93.8L445.9 93.8L446.6 93.8L447.3 93.8L447.9 93.8L448.6 93.8L449.3 93.8L450.0 93.8L450.6 93.8L451.3 93.8L452.0 93.8L452.7 93.8L453.4 93.8L454.0 93.8L454.7 93.8L455.4 93.8L456.1 93.8L456.7 93.8L457.4 93.8L458.1 93.8L458.8 93.8L459.4 93.8L460.1 93.8L460.8 93.8L461.4 94.0L462.1 94.2L462.8 94.5L463.5 94.7L464.1 94.9L464.8 95.1L465.5 95.2L466.2 95.4L466.9 95.5L467.5 95.6L468.2 95.7L468.9 95.8L469.6 95.8L470.2 95.9L470.9 95.9L471.6 96.0L472.2 96.0L472.9 96.0L473.6 96.0L474.3 96.1L474.9 96.1L475.6 96.1L476.3 96.1L477.0 96.0L477.6 96.0L478.3 96.0L479.0 96.0L479.7 96.0L480.4 96.0L481.0 95.9L481.7 95.9L482.4 95.9L483.1 95.9L483.7 95.8L484.4 95.8L485.1 95.8L485.8 95.8L486.4 95.7L487.1 95.7L487.8 95.7L488.4 95.6L489.1 95.6L489.8 95.6L490.5 95.5L491.1 95.5L491.8 95.5L492.5 95.4L493.2 95.4L493.9 95.4L494.5 95.3L495.2 95.3L495.9 95.3L496.6 95.3L497.2 95.2L497.9 95.2L498.6 95.2L499.2 95.1L499.9 95.1L500.6 95.1L501.3 95.1L502.0 95.0L502.6 95.0L503.3 95.0L504.0 94.9L504.6 94.9L505.3 94.9L506.0 94.9L506.7 94.9L507.4 94.8L508.0 94.8L508.7 94.8L509.4 94.8L510.1 94.7L510.7 94.7L511.4 94.7L512.1 94.7L512.8 94.7L513.4 94.6L514.1 94.6L514.8 94.6L515.5 94.6L516.1 94.6L516.8 94.5L517.5 94.5L518.1 94.5L518.8 94.5L519.5 94.5L520.2 94.5L520.9 94.4L521.5 94.4L522.2 94.4L522.9 94.4L523.5 94.4L524.2 94.4L524.9 94.4L525.6 94.3L526.2 94.3L526.9 94.3L527.6 94.3L528.3 94.3L529.0 94.3L529.6 94.3L530.3 94.3L531.0 94.2L531.7 94.2L532.3 94.2L533.0 94.2L533.7 94.2L534.4 94.2L535.0 94.2L535.7 94.2L536.4 94.2L537.0 94.2L537.7 94.1L538.4 94.1L539.1 94.1L539.8 94.1L540.4 94.1L541.1 94.1L541.8 94.1L542.5 94.1L543.1 94.1L543.8 94.1L544.5 94.1L545.1 94.1L545.8 94.1L546.5 94.0L547.2 94.0L547.8 94.0L548.5 94.0L549.2 94.0L549.9 94.0L550.5 94.0L551.2 94.0L551.9 94.0L552.6 94.0L553.2 94.0L553.9 94.0L554.6 94.0L555.3 94.0L556.0 94.0L556.6 94.0L557.3 94.0L558.0 94.0L558.6 93.9L559.3 93.9L560.0 93.9L560.7 93.9L561.4 93.9L562.0 93.9L562.7 93.9L563.4 93.9L564.0 93.9L564.7 93.9L565.4 93.9L566.1 93.9L566.8 93.9L567.4 93.9L568.1 93.9L568.8 93.9L569.5 93.9L570.1 93.9L570.8 93.9L571.5 93.9L572.1 93.9L572.8 93.9L573.5 93.9L574.2 93.9L574.9 93.9L575.5 93.9L576.2 93.9L576.9 93.9L577.5 93.9L578.2 93.9L578.9 93.9L579.6 93.8L580.2 93.8L580.9 93.8L581.6 93.8L582.3 93.8L583.0 93.8L583.6 93.8L584.3 93.8L585.0 93.8L585.6 93.8L586.3 93.8L587.0 93.8L587.7 93.8L588.4 93.8L589.0 93.8L589.7 93.8L590.4 93.8L591.0 93.8L591.7 93.8L592.4 93.8L593.1 93.8L593.8 93.8L594.4 93.8L595.1 93.8L595.8 93.8L596.5 93.8L597.1 93.8L597.8 93.8L598.5 93.8L599.2 93.8L599.8 93.8L600.5 93.8L601.2 93.8L601.9 93.8L602.5 93.8L603.2 93.8L603.9 93.8L604.5 93.8L605.2 93.8L605.9 93.8L606.6 93.8L607.2 93.8L607.9 93.8L608.6 93.8L609.3 93.8L610.0 93.8L610.6 93.8L611.3 93.8L612.0 93.8L612.6 93.8L613.3 93.8L614.0 93.8L614.7 93.8L615.3 93.8L616.0 93.8L616.7 93.8L617.4 93.8L618.0 93.8L618.7 93.8L619.4 93.8L620.1 93.8L620.8 93.8L621.4 93.8L622.1 93.8L622.8 93.8L623.5 93.8L624.1 93.8L624.8 93.8L625.5 93.8L626.1 93.8L626.8 93.8L627.5 93.8L628.2 93.8L628.8 93.8L629.5 93.8L630.2 93.8L630.9 93.8L631.5 93.8L632.2 93.8L632.9 93.8L633.6 93.8L634.2 93.8L634.9 93.8L635.6 93.8L636.3 93.8L637.0 93.8L637.6 93.8L638.3 93.8L639.0 93.8L639.6 93.8L640.3 93.8L641.0 93.8" fill="none" stroke="#1d5b74" stroke-width="2" stroke-dasharray=""/><path d="M371.7 93.8L372.4 93.8L373.0 93.8L373.7 93.8L374.4 93.8L375.1 93.8L375.7 93.8L376.4 93.8L377.1 93.8L377.8 93.8L378.4 93.8L379.1 93.8L379.8 93.8L380.4 93.8L381.1 93.8L381.8 93.8L382.5 93.8L383.1 93.8L383.8 93.8L384.5 93.8L385.2 93.8L385.9 93.8L386.5 93.8L387.2 93.8L387.9 93.8L388.6 93.8L389.2 93.8L389.9 93.8L390.6 93.8L391.2 93.8L391.9 93.8L392.6 93.8L393.3 93.8L393.9 93.8L394.6 93.8L395.3 93.8L396.0 93.8L396.6 93.8L397.3 93.8L398.0 93.8L398.7 93.8L399.4 93.8L400.0 93.8L400.7 93.8L401.4 93.8L402.1 93.8L402.7 93.8L403.4 93.8L404.1 93.8L404.8 93.8L405.4 93.8L406.1 93.8L406.8 93.8L407.4 93.8L408.1 93.8L408.8 93.8L409.5 93.8L410.1 93.8L410.8 93.8L411.5 93.8L412.2 93.8L412.9 93.8L413.5 93.8L414.2 93.8L414.9 93.8L415.6 93.8L416.2 93.8L416.9 93.8L417.6 93.8L418.2 93.8L418.9 93.8L419.6 93.8L420.3 93.8L420.9 93.8L421.6 93.8L422.3 93.8L423.0 93.8L423.6 93.8L424.3 93.8L425.0 93.8L425.7 93.8L426.4 93.8L427.0 93.8L427.7 93.8L428.4 93.8L429.1 93.8L429.7 93.8L430.4 93.8L431.1 93.8L431.8 93.8L432.4 93.8L433.1 93.8L433.8 93.8L434.4 93.8L435.1 93.8L435.8 93.8L436.5 93.8L437.1 93.8L437.8 93.8L438.5 93.8L439.2 93.8L439.9 93.8L440.5 93.8L441.2 93.8L441.9 93.8L442.6 93.8L443.2 93.8L443.9 93.8L444.6 93.8L445.2 93.8L445.9 93.8L446.6 93.8L447.3 93.8L447.9 93.8L448.6 93.8L449.3 93.8L450.0 93.8L450.6 93.8L451.3 93.8L452.0 93.8L452.7 93.8L453.4 93.8L454.0 93.8L454.7 93.8L455.4 93.8L456.1 93.8L456.7 93.8L457.4 93.8L458.1 93.8L458.8 93.8L459.4 93.8L460.1 93.8L460.8 93.8L461.4 94.0L462.1 94.3L462.8 94.6L463.5 94.9L464.1 95.2L464.8 95.5L465.5 95.8L466.2 96.1L466.9 96.4L467.5 96.7L468.2 97.0L468.9 97.3L469.6 97.6L470.2 97.8L470.9 98.1L471.6 98.4L472.2 98.7L472.9 99.0L473.6 99.3L474.3 99.5L474.9 99.8L475.6 100.1L476.3 100.4L477.0 100.6L477.6 100.9L478.3 101.2L479.0 101.4L479.7 101.7L480.4 102.0L481.0 102.2L481.7 102.5L482.4 102.7L483.1 103.0L483.7 103.2L484.4 103.5L485.1 103.7L485.8 104.0L486.4 104.2L487.1 104.5L487.8 104.7L488.4 105.0L489.1 105.2L489.8 105.5L490.5 105.7L491.1 105.9L491.8 106.2L492.5 106.4L493.2 106.6L493.9 106.9L494.5 107.1L495.2 107.3L495.9 107.6L496.6 107.8L497.2 108.0L497.9 108.2L498.6 108.5L499.2 108.7L499.9 108.9L500.6 109.1L501.3 109.3L502.0 109.5L502.6 109.8L503.3 110.0L504.0 110.2L504.6 110.4L505.3 110.6L506.0 110.8L506.7 111.0L507.4 111.2L508.0 111.4L508.7 111.6L509.4 111.8L510.1 112.0L510.7 112.2L511.4 112.4L512.1 112.6L512.8 112.8L513.4 113.0L514.1 113.2L514.8 113.4L515.5 113.6L516.1 113.8L516.8 113.9L517.5 114.1L518.1 114.3L518.8 114.5L519.5 114.7L520.2 114.9L520.9 115.0L521.5 115.2L522.2 115.4L522.9 115.6L523.5 115.7L524.2 115.9L524.9 116.1L525.6 116.3L526.2 116.4L526.9 116.6L527.6 116.8L528.3 116.9L529.0 117.1L529.6 117.3L530.3 117.4L531.0 117.6L531.7 117.8L532.3 117.9L533.0 118.1L533.7 118.3L534.4 118.4L535.0 118.6L535.7 118.7L536.4 118.9L537.0 119.0L537.7 119.2L538.4 119.4L539.1 119.5L539.8 119.7L540.4 119.8L541.1 120.0L541.8 120.1L542.5 120.2L543.1 120.4L543.8 120.5L544.5 120.7L545.1 120.8L545.8 121.0L546.5 121.1L547.2 121.3L547.8 121.4L548.5 121.5L549.2 121.7L549.9 121.8L550.5 122.0L551.2 122.1L551.9 122.2L552.6 122.4L553.2 122.5L553.9 122.6L554.6 122.8L555.3 122.9L556.0 123.0L556.6 123.1L557.3 123.3L558.0 123.4L558.6 123.5L559.3 123.7L560.0 123.8L560.7 123.9L561.4 124.0L562.0 124.2L562.7 124.3L563.4 124.4L564.0 124.5L564.7 124.6L565.4 124.8L566.1 124.9L566.8 125.0L567.4 125.1L568.1 125.2L568.8 125.3L569.5 125.5L570.1 125.6L570.8 125.7L571.5 125.8L572.1 125.9L572.8 126.0L573.5 126.1L574.2 126.2L574.9 126.3L575.5 126.5L576.2 126.6L576.9 126.7L577.5 126.8L578.2 126.9L578.9 127.0L579.6 127.1L580.2 127.2L580.9 127.3L581.6 127.4L582.3 127.5L583.0 127.6L583.6 127.7L584.3 127.8L585.0 127.9L585.6 128.0L586.3 128.1L587.0 128.2L587.7 128.3L588.4 128.4L589.0 128.5L589.7 128.6L590.4 128.7L591.0 128.8L591.7 128.9L592.4 129.0L593.1 129.1L593.8 129.1L594.4 129.2L595.1 129.3L595.8 129.4L596.5 129.5L597.1 129.6L597.8 129.7L598.5 129.8L599.2 129.9L599.8 129.9L600.5 130.0L601.2 130.1L601.9 130.2L602.5 130.3L603.2 130.4L603.9 130.5L604.5 130.5L605.2 130.6L605.9 130.7L606.6 130.8L607.2 130.9L607.9 130.9L608.6 131.0L609.3 131.1L610.0 131.2L610.6 131.3L611.3 131.3L612.0 131.4L612.6 131.5L613.3 131.6L614.0 131.7L614.7 131.7L615.3 131.8L616.0 131.9L616.7 132.0L617.4 132.0L618.0 132.1L618.7 132.2L619.4 132.2L620.1 132.3L620.8 132.4L621.4 132.5L622.1 132.5L622.8 132.6L623.5 132.7L624.1 132.7L624.8 132.8L625.5 132.9L626.1 132.9L626.8 133.0L627.5 133.1L628.2 133.1L628.8 133.2L629.5 133.3L630.2 133.3L630.9 133.4L631.5 133.5L632.2 133.5L632.9 133.6L633.6 133.7L634.2 133.7L634.9 133.8L635.6 133.9L636.3 133.9L637.0 134.0L637.6 134.0L638.3 134.1L639.0 134.2L639.6 134.2L640.3 134.3L641.0 134.3" fill="none" stroke="#b4532a" stroke-width="2" stroke-dasharray="7 4"/><path d="M40 232h28" stroke="#1d5b74" stroke-width="2" stroke-dasharray=""/><text x="74" y="236">With anti-windup</text><path d="M340 232h28" stroke="#b4532a" stroke-width="2" stroke-dasharray="7 4"/><text x="374" y="236">Without anti-windup</text><path d="M40 250h28" stroke="#1d5b74" stroke-width="2" stroke-dasharray=""/><text x="74" y="254">Hill: feedback</text><path d="M340 250h28" stroke="#b4532a" stroke-width="2" stroke-dasharray="7 4"/><text x="374" y="254">Hill: fixed force</text></svg><figcaption>Closed-loop simulation of the cruise control example, time in seconds.</figcaption></figure>
+
+| Scenario | Result |
+|---|---|
+| Start from rest, with anti-windup | Reaches 25 m/s without overshoot; within 0.5 m/s after 12.5 s |
+| Start from rest, without anti-windup | Overshoots to **33.2 m/s**; settles after 34.6 s |
+| 5% hill at 20 s, feedback controller | Dips only to 24.5 m/s and recovers |
+| 5% hill at 20 s, fixed 1,250 N (no feedback) | Falls to 15.5 m/s by 60 s, still slowing towards 13.2 |
+
+The missing anti-windup is a serious defect (about 30 km/h over the set speed) and appears only when the controller's own output shapes its future inputs.
+
+<div data-widget="cruise"></div>
+
+## Comparison
+
+| Aspect | Open loop | Closed loop |
+|---|---|---|
+| Input | Predefined or recorded | Generated from the response |
+| Needs a plant model | No | Yes |
+| Finds | Logic, scaling, interface, timing of responses | Instability, overshoot, windup, delays, mode interactions |
+| Repeatability | Exact | Exact in simulation; varies with real hardware |
+| Cost | Low | Higher: the model must be built and validated |
+| Fault diagnosis | Easy | Harder, since errors feed back |
+
+## Where it sits in embedded development
+
+| Stage | What is real | Typical use |
+|---|---|---|
+| MIL | Nothing: controller and plant are models | Design and tune |
+| SIL | Controller is compiled code | Check the code against the model |
+| PIL | Code runs on the target processor | Timing, numerics, compiler effects |
+| HIL | Real electronic control unit, simulated plant in real time | Integration, I/O and fault injection |
+| Vehicle or field | Everything | Validation |
+
+Each stage from MIL to HIL can run open or closed loop.
+
+## Other examples
+
+- **Camera perception:** replaying recorded video is open loop; a driving simulator where braking changes the next frame is closed loop.
+- **Battery management:** injecting cell voltages is open loop; a cell model that charges and discharges in response is closed loop.
+
+## Practical advice
+
+1. Run open-loop tests first to verify interfaces and logic.
+2. Validate the plant model against measurements; a closed-loop result is only as good as the model.
+3. Inject faults in closed loop: stuck sensor, delayed message, noise.
+4. Set measurable pass criteria: overshoot, settling time, steady-state error, stability margin.
+
+Related: [types of software testing](software-testing-types.html) and [embedded programming concepts](embedded-programming-concepts.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

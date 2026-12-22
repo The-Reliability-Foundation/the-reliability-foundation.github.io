@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Difference between accuracy and precision — The Reliability Foundation</title>
+  <meta name="description" content="What is the difference between accuracy and precision? Give examples.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Difference between accuracy and precision">
+  <meta property="og:description" content="What is the difference between accuracy and precision? Give examples.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="accuracy-vs-precision">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Difference between accuracy and precision</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+What is the difference between accuracy and precision? Give examples.
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+**Accuracy** is how close a result is to the true value. **Precision** is how close repeated results are to each other. Accuracy suffers from *systematic* error (bias); precision suffers from *random* error (spread). A scale that always reads 2 kg heavy is precise but not accurate.
+
+## The four combinations
+
+True value: 100.0
+
+| Instrument | Readings | Mean | Std. dev. | Verdict |
+|---|---|---|---|---|
+| A | 100.1, 99.9, 100.0, 100.0 | 100.0 | 0.08 | Accurate and precise |
+| B | 102.1, 101.9, 102.0, 102.0 | 102.0 | 0.08 | Precise, not accurate |
+| C | 97.0, 103.0, 98.5, 101.5 | 100.0 | 2.74 | Accurate on average, not precise |
+| D | 104.0, 108.0, 101.0, 107.0 | 105.0 | 3.16 | Neither |
+
+## The maths
+
+For an estimate $\hat{x}$ of a true value $x$:
+
+$$\text{bias} = E[\hat{x}] - x \qquad \text{variance} = E\big[(\hat{x} - E[\hat{x}])^2\big]$$
+
+$$\underbrace{E\big[(\hat{x}-x)^2\big]}_{\text{mean squared error}} = \text{bias}^2 + \text{variance}$$
+
+Accuracy in the everyday sense is about bias, precision is about variance, and the mean squared error charges you for both.
+
+**Terminology trap:** ISO 5725 uses *trueness* for closeness of the average to the truth, *precision* for the spread, and *accuracy* for the two combined. Saying this in an interview shows you know the formal definitions.
+
+<div data-widget="target"></div>
+
+## Fixing each problem
+
+| Problem | Typical cause | Fix |
+|---|---|---|
+| Poor accuracy | Miscalibration, offset, drift, wrong reference | Calibrate against a traceable standard |
+| Poor precision | Noise, vibration, operator variation, coarse resolution | Average repeated readings, filter, improve the fixture or sensor |
+
+Averaging $n$ independent readings shrinks random error by $\sigma/\sqrt{n}$. It does nothing to bias.
+
+Precision is further split into **repeatability** (same operator, equipment and conditions, short interval) and **reproducibility** (conditions change). A Gauge R&R study measures both. **Resolution** is different again: it is the smallest step the instrument can show, and more digits do not make a reading accurate.
+
+## In classification and machine learning
+
+The same words have different definitions for classifiers:
+
+$$\text{Accuracy} = \frac{TP+TN}{TP+TN+FP+FN} \qquad \text{Precision} = \frac{TP}{TP+FP} \qquad \text{Recall} = \frac{TP}{TP+FN}$$
+
+Example: 10,000 parts, 100 of them defective. A detector finds 80 defects and raises 120 false alarms.
+
+| | Predicted defective | Predicted good |
+|---|---|---|
+| **Actually defective** | TP = 80 | FN = 20 |
+| **Actually good** | FP = 120 | TN = 9780 |
+
+Accuracy is 98.6%, precision only 40%, recall 80%. A "detector" that calls everything good scores **99% accuracy** and finds nothing, which is why accuracy alone misleads when failures are rare.
+
+## Why it matters in reliability
+
+- A precise but biased temperature sensor can hold a system confidently outside its safe limit.
+- Redundant sensors with a voter reduce random faults, but a bias shared by all of them passes straight through the vote.
+- For predictive maintenance, low precision means many needless work orders; low recall means missed failures.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

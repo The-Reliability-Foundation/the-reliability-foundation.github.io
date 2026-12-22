@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fault tree analysis of a driverless electric car — The Reliability Foundation</title>
+  <meta name="description" content="For the same autonomous electric car, carry out a fault tree analysis of three failures: sensor data misinterpretation, actuator malfunction and decision-making algorithm failure. Give the minimal cut sets, estimate probabilities over a 10-year life and propose mitigations.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Fault tree analysis of a driverless electric car">
+  <meta property="og:description" content="For the same autonomous electric car, carry out a fault tree analysis of three failures: sensor data misinterpretation, actuator malfunction and decision-making algorithm failure. Give the minimal cut sets, estimate probabilities over a 10-year life and propose mitigations.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="autonomous-car-fault-tree">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Fault tree analysis of a driverless electric car</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+For the same autonomous electric car, carry out a fault tree analysis of three failures: sensor data misinterpretation, actuator malfunction and decision-making algorithm failure. Give the minimal cut sets, estimate probabilities over a 10-year life and propose mitigations.
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## System context
+
+Six subsystems: perception, decision-making, control, actuation, energy and communication. Failure modes and RPNs come from the FMECA of the same vehicle. Standards referenced: MIL-STD-1629A, MIL-STD-810H and ISO 26262.
+
+## Method
+
+Failure rates are assumed by scaling each RPN against a reference RPN of 225.58, which is taken as 10⁻⁶ per hour:
+
+$$\lambda_i = \frac{RPN_i}{225.58} \times 10^{-6}, \qquad P_i = 1 - e^{-\lambda_i t}, \qquad P_{top} = 1 - \prod_i (1 - P_i)$$
+
+with t = 8,760 h for one year and 87,600 h for ten.
+
+> **Note:** RPN is an ordinal ranking, not a measure of failure rate. These probabilities illustrate the method only. A real analysis needs failure-rate data from testing, field returns or a prediction handbook.
+
+<div data-widget="fta"></div>
+
+## 1. Sensor data misinterpretation
+
+The perception subsystem fails to interpret sensor data accurately, leading to incorrect decisions.
+
+```mermaid
+flowchart TD
+  T["Sensor data misinterpretation"] --> G(("OR"))
+  G --> I0["GPS + IMU failure"]
+  I0 --> O0(("OR"))
+  O0 --> B0["Signal drift<br/>Complete signal loss"]
+  G --> I1["LIDAR failure"]
+  I1 --> O1(("OR"))
+  O1 --> B1["Signal distortion<br/>Complete signal loss"]
+  G --> I2["RADAR failure"]
+  I2 --> O2(("OR"))
+  O2 --> B2["Range error<br/>Signal interference"]
+  G --> I3["Visual failure"]
+  I3 --> O3(("OR"))
+  O3 --> B3["Lens obstruction<br/>Lighting conditions"]
+```
+
+**Minimal cut sets:** every gate is OR, so each of the 8 basic events is a cut set on its own. Signal drift, signal distortion and range error matter most.
+
+| Basic event | RPN | λ (per hour) | P (1 year) | P (10 years) |
+|---|---|---|---|---|
+| Signal drift (GPS + IMU) | 288 | 1.28e-06 | 0.0111 | 0.1058 |
+| Complete signal loss (GPS + IMU) | 200 | 8.87e-07 | 0.0077 | 0.0747 |
+| Signal distortion (LIDAR) | 270 | 1.20e-06 | 0.0104 | 0.0995 |
+| Complete signal loss (LIDAR) | 200 | 8.87e-07 | 0.0077 | 0.0747 |
+| Range error (RADAR) | 270 | 1.20e-06 | 0.0104 | 0.0995 |
+| Signal interference (RADAR) | 240 | 1.06e-06 | 0.0093 | 0.0890 |
+| Lens obstruction | 240 | 1.06e-06 | 0.0093 | 0.0890 |
+| Lighting conditions | 196 | 8.69e-07 | 0.0076 | 0.0733 |
+
+**Mitigation**
+- Multiple GPS units, cross-checked with visual odometry.
+- Real-time drift detection.
+- Regular sensor cleaning and calibration.
+- Shielding and filtering against LIDAR and RADAR interference.
+
+## 2. Actuator malfunction
+
+The control and actuation subsystems fail to steer, brake or accelerate.
+
+```mermaid
+flowchart TD
+  T["Actuator malfunction"] --> G(("OR"))
+  G --> I0["Steering"]
+  I0 --> O0(("OR"))
+  O0 --> B0["Mechanical jam<br/>Calibration error<br/>ECU firmware corruption<br/>ECU hardware failure"]
+  G --> I1["Braking"]
+  I1 --> O1(("OR"))
+  O1 --> B1["Hydraulic leak<br/>Electronic failure<br/>ECU events (shared)"]
+  G --> I2["Acceleration"]
+  I2 --> O2(("OR"))
+  O2 --> B2["Power stage failure<br/>Signal delay<br/>Rotor damage<br/>Gear slippage"]
+```
+
+**Minimal cut sets:** each of the 10 unique events (the ECU events are shared by steering and braking). Power stage failure and hydraulic leak are the most critical.
+
+| Basic event | RPN | λ (per hour) | P (1 year) | P (10 years) |
+|---|---|---|---|---|
+| Mechanical jam | 200 | 8.87e-07 | 0.0077 | 0.0747 |
+| Calibration error | 240 | 1.06e-06 | 0.0093 | 0.0890 |
+| ECU firmware corruption | 180 | 7.98e-07 | 0.0070 | 0.0675 |
+| ECU hardware failure | 150 | 6.65e-07 | 0.0058 | 0.0566 |
+| Hydraulic leak | 250 | 1.11e-06 | 0.0097 | 0.0925 |
+| Braking electronic failure | 180 | 7.98e-07 | 0.0070 | 0.0675 |
+| Power stage failure | 270 | 1.20e-06 | 0.0104 | 0.0995 |
+| Motor controller signal delay | 240 | 1.06e-06 | 0.0093 | 0.0890 |
+| Rotor damage | 160 | 7.09e-07 | 0.0062 | 0.0602 |
+| Gear slippage | 225 | 9.97e-07 | 0.0087 | 0.0837 |
+
+**Mitigation**
+- Dual actuators for steering and braking (ISO 26262 ASIL D).
+- Thermal and vibration sensors on motor controllers.
+- Automatic emergency braking when a hydraulic failure is detected.
+- Environmental testing of actuators to MIL-STD-810H.
+
+## 3. Decision-making algorithm failure
+
+Algorithms fail to process sensor data or choose appropriate actions.
+
+```mermaid
+flowchart TD
+  T["Decision-making algorithm failure"] --> G(("OR"))
+  G --> I0["Sensor data misinterpretation"]
+  I0 --> O0(("OR"))
+  O0 --> B0["The 8 events of tree 1"]
+  G --> I1["Decision-making subsystem failure"]
+  I1 --> O1(("OR"))
+  O1 --> B1["Processor overheating<br/>Software crash<br/>Synchronisation failure<br/>Data inconsistency<br/>Buffer overflow<br/>Cloud data access latency"]
+```
+
+**Minimal cut sets:** each of the 14 events (8 from tree 1 and 6 below). Synchronisation failure and data inconsistency matter most for real-time decisions.
+
+| Basic event | RPN | λ (per hour) | P (1 year) | P (10 years) |
+|---|---|---|---|---|
+| Processor overheating | 240 | 1.06e-06 | 0.0093 | 0.0890 |
+| Software crash | 225 | 9.97e-07 | 0.0087 | 0.0837 |
+| Synchronisation failure | 270 | 1.20e-06 | 0.0104 | 0.0995 |
+| Data inconsistency | 270 | 1.20e-06 | 0.0104 | 0.0995 |
+| Buffer overflow | 200 | 8.87e-07 | 0.0077 | 0.0747 |
+| Cloud data access latency | 210 | 9.31e-07 | 0.0081 | 0.0783 |
+
+**Mitigation**
+- Multiple processors with failover.
+- Rigorous software testing.
+- Better thermal management for processors.
+- Real-time consistency checks on sensor fusion.
+
+## Summary
+
+| Top event | Basic events | P (1 year) | P (10 years) |
+|---|---|---|---|
+| Sensor data misinterpretation | 8 | 7.1% | 52.3% |
+| Actuator malfunction | 10 | 7.8% | 55.7% |
+| Decision-making algorithm failure | 14 | 12.1% | 72.4% |
+
+- **Sensor data misinterpretation:** lowest probability, but everything downstream depends on it.
+- **Actuator malfunction:** broad failure modes with severe consequences.
+- **Decision-making failure:** highest probability, because it includes the sensor events, and the hardest to mitigate.
+
+**Recommendations:** prioritise redundancy and real-time monitoring across all subsystems, maintain the vehicle on a schedule informed by reliability predictions, and build in fail-safes for graceful degradation.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

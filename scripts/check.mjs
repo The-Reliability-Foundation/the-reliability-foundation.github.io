@@ -8,7 +8,7 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const ctx = {}; ctx.window = ctx; vm.createContext(ctx); // data files assign to window.TRF, as in the browser
-for (const f of ['site', 'domains', 'resources', 'blog', 'projects', 'team']) {
+for (const f of ['site', 'domains', 'resources', 'blog', 'projects', 'team', 'interviews']) {
   try { vm.runInContext(fs.readFileSync(path.join(root, 'data', f + '.js'), 'utf8'), ctx, { filename: `data/${f}.js` }); }
   catch (e) { console.error(`✗ data/${f}.js has a syntax error:\n  ${e.message}`); process.exit(1); }
 }
@@ -65,13 +65,30 @@ T.team.forEach((t) => {
   if (!T.teamGroups.some((g) => g.id === t.group)) err('data/team.js', `"${t.id}" has unknown group "${t.group}"`);
 });
 
+const iv = 'data/interviews.js';
+unique(iv, T.questions);
+T.questions.forEach((q) => {
+  idOk(iv, q);
+  need(iv, q, ['id', 'title', 'description', 'pubDate', 'authors', 'format', 'difficulty', 'domains', 'tags']);
+  if (!fs.existsSync(path.join(root, 'questions', q.id + '.html'))) err(iv, `"${q.id}" has no file questions/${q.id}.html`);
+  (q.authors || []).forEach((a) => teamIds.has(a) || err(iv, `"${q.id}" author "${a}" is not in data/team.js`));
+  if ('company' in q) err(iv, `"${q.id}" has a "company" field: the public bank is anonymised`);
+  if (!T.questionFormats[q.format]) err(iv, `"${q.id}" has unknown format "${q.format}"`);
+  if (!T.levels[q.difficulty]) err(iv, `"${q.id}" has unknown difficulty "${q.difficulty}"`);
+  (q.domains || []).forEach((x) => domainIds.has(x) || err(iv, `"${q.id}" refers to unknown domain "${x}"`));
+});
+
+fs.readdirSync(path.join(root, 'questions')).filter((f) => f.endsWith('.html') && f !== 'question-template.html').forEach((f) => {
+  if (!T.questions.some((q) => q.id + '.html' === f)) err('questions/' + f, 'has no entry in data/interviews.js');
+});
+
 if (errors.length) { console.error(`✗ ${errors.length} problem(s):\n  ` + errors.join('\n  ')); process.exit(1); }
-console.log(`✓ Content OK — ${T.domains.length} domains, ${T.resources.length} resources, ${T.posts.length} posts, ${T.projects.length} projects, ${T.team.length} people`);
+console.log(`✓ Content OK — ${T.domains.length} domains, ${T.resources.length} resources, ${T.posts.length} posts, ${T.projects.length} projects, ${T.team.length} people, ${T.questions.length} interview questions`);
 
 const site = process.argv[2];
 if (site) {
   const base = site.replace(/\/?$/, '/');
-  const pages = ['', 'about.html', 'contact.html', 'contribute.html', 'team.html', 'projects.html', 'blog.html', 'learn.html', 'resources.html', 'search.html', 'playground.html', ...T.posts.map((p) => `blog/${p.id}.html`)];
+  const pages = ['', 'about.html', 'contact.html', 'contribute.html', 'team.html', 'projects.html', 'blog.html', 'learn.html', 'interview.html', 'resources.html', 'search.html', 'playground.html', ...T.posts.map((p) => `blog/${p.id}.html`), ...T.questions.map((q) => `questions/${q.id}.html`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${base}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
   fs.writeFileSync(path.join(root, 'sitemap.xml'), xml);
   fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${base}sitemap.xml\n`);

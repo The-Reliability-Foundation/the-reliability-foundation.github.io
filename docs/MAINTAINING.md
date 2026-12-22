@@ -94,6 +94,30 @@ Link only to legitimate sources (publisher, author page, arXiv, DOI, official do
 
 To add a new resource **type**, add it to `TRF.resourceTypes` in `data/site.js`.
 
+## Add an interview question
+
+Everything is in `data/interviews.js`. The repository is public, so the bank is **anonymised and never organised by company**.
+
+Before adding a question:
+
+1. Remove company, product, internal system and people names.
+2. Rewrite the scenario in your own words, change the industry detail and the numbers, and keep the skill being tested.
+3. Leave out the interview year, location and anything else that points to a source.
+4. Do not add it if it breaks an agreement someone signed. Anonymising does not undo that.
+
+Do not put original wording or sources in this repository, its issues, pull requests or commit messages.
+
+Each question is a page, like a blog post:
+
+1. Copy `questions/question-template.html` to `questions/<id>.html`. Change `data-id` on the `<body>` line, the `<title>` and the `description`.
+2. Write the question and the answer in Markdown in the two `<script type="text/markdown">` blocks. `##` headings appear in the sidebar. Diagrams use ```` ```mermaid ```` fences.
+3. Add an entry to `data/interviews.js`: `id` (same as the file name), `title`, `description` (the question in a sentence or two), `pubDate`, `authors`, `format`, `difficulty`, `domains`, `tags`.
+4. Run `node scripts/check.mjs`.
+
+For an interactive widget, put `<div data-widget="name"></div>` on its own line in the answer. Widgets are defined in `assets/js/widgets.js`.
+
+New formats go in `TRF.questionFormats`.
+
 ## Add a project
 
 Add an entry to `data/projects.js` (copy an existing one). `status: "completed"` shows it as a case study with an `outcomes` row. `body` is Markdown for the technical approach.

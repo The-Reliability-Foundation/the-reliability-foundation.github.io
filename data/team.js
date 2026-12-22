@@ -15,7 +15,7 @@ TRF.team = [
     group: "founding",
     bio: "Started The Reliability Foundation as an open, GitHub-first home for reliability knowledge across disciplines.",
     domains: ["software", "ai", "financial"],
-    links: {  }
+    links: { linkedin: "https://linkedin.com/in/ansh-sarkar" }
   },
   {
     id: "trf-editorial",

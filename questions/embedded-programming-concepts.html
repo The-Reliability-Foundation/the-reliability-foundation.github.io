@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Core concepts of embedded programming — The Reliability Foundation</title>
+  <meta name="description" content="What do you need to know to write reliable firmware for a microcontroller? Cover the key concepts of embedded programming.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Core concepts of embedded programming">
+  <meta property="og:description" content="What do you need to know to write reliable firmware for a microcontroller? Cover the key concepts of embedded programming.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="embedded-programming-concepts">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Core concepts of embedded programming</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+What do you need to know to write reliable firmware for a microcontroller? Cover the key concepts of embedded programming.
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+Reliable firmware rests on a few ideas: know the **memory map**, access hardware through `volatile` registers, keep **interrupts short**, protect shared data, meet **timing deadlines**, never assume inputs are clean, and recover safely with a **watchdog** and defined fail states.
+
+**Read these first:** [Object-oriented programming in C](oop-in-c.html) for structuring drivers, and [C storage classes, memory and endianness](c-storage-classes-memory-endianness.html) for `static`, `extern`, memory sections and byte order. [Types of software testing](software-testing-types.html) covers SIL, PIL and HIL, and [closed-loop and open-loop testing](closed-loop-open-loop-testing.html) shows them at work.
+
+## The hardware
+
+| Concept | In brief |
+|---|---|
+| Microcontroller vs microprocessor | An MCU has CPU, flash, RAM and peripherals on one chip; an MPU relies on external memory and usually runs a large OS |
+| Harvard vs von Neumann | Separate or shared paths for instructions and data |
+| Flash, SRAM, EEPROM | Program storage, working memory, small rewritable settings |
+| Memory-mapped I/O | Peripheral registers appear at fixed addresses |
+| Clock and reset | Clock source and start-up sequence; brown-out reset stops running on a sagging supply |
+| Boot and start-up | Set the stack, copy `.data` to RAM, zero `.bss`, call `main` |
+| Power modes | Sleep until an interrupt to save energy |
+
+## Registers and bit manipulation
+
+```c
+#define LED_PIN   5u
+#define GPIO_OUT  (*(volatile uint32_t *)0x40020014u)   /* address is device specific */
+
+GPIO_OUT |=  (1u << LED_PIN);          /* set    */
+GPIO_OUT &= ~(1u << LED_PIN);          /* clear  */
+GPIO_OUT ^=  (1u << LED_PIN);          /* toggle */
+if (GPIO_OUT & (1u << LED_PIN)) { }    /* test   */
+```
+
+`volatile` tells the compiler the value can change on its own, so every access must happen. It does **not** make a read-modify-write atomic: an interrupt can land in the middle. Use the chip's set and clear registers where they exist.
+
+Use fixed-width types (`uint8_t`, `int32_t`) and unsigned values for bit work.
+
+<div data-widget="bits"></div>
+
+## Interrupts
+
+- Keep the handler short: capture data, set a flag, leave.
+- No blocking, no `malloc`, no `printf`.
+- Know your **latency** (event to handler) and **jitter** (its variation).
+- Priorities and nesting decide what can interrupt what.
+- Share data safely: a short critical section, an atomic, or a lock-free queue.
+
+A **race condition** is a result that depends on timing. A single-producer, single-consumer ring buffer avoids one between an interrupt and the main loop:
+
+```c
+#include <stdatomic.h>
+#include <stdbool.h>
+#include <stdint.h>
+
+#define RB_SIZE 16u                         /* power of two */
+
+typedef struct {
+    uint8_t data[RB_SIZE];
+    atomic_uint head;                       /* written only by the ISR  */
+    atomic_uint tail;                       /* written only by the main loop */
+} RingBuffer;
+
+static bool rb_put(RingBuffer *rb, uint8_t byte)
+{
+    unsigned head = atomic_load(&rb->head);
+    if (head - atomic_load(&rb->tail) == RB_SIZE)
+        return false;                       /* full: count this as an overrun */
+    rb->data[head % RB_SIZE] = byte;
+    atomic_store(&rb->head, head + 1u);     /* publish after the data is written */
+    return true;
+}
+
+static bool rb_get(RingBuffer *rb, uint8_t *byte)
+{
+    unsigned tail = atomic_load(&rb->tail);
+    if (tail == atomic_load(&rb->head))
+        return false;                       /* empty */
+    *byte = rb->data[tail % RB_SIZE];
+    atomic_store(&rb->tail, tail + 1u);
+    return true;
+}
+```
+
+**Debouncing** filters the rapid on/off chatter of a mechanical switch:
+
+```c
+/* Call every 5 ms. The state changes after 4 matching samples (20 ms). */
+static bool debounce(bool raw)
+{
+    static bool state;
+    static uint8_t count;
+    if (raw == state)
+        count = 0;
+    else if (++count >= 4u) {
+        state = raw;
+        count = 0;
+    }
+    return state;
+}
+```
+
+## Real time and scheduling
+
+**Real time means predictable, not merely fast.** Missing a *hard* deadline is a failure; missing a *soft* one only lowers quality.
+
+| Approach | Notes |
+|---|---|
+| Super loop | Simple; one slow step delays everything |
+| Loop plus interrupts | Common in small systems |
+| Cooperative scheduler | Tasks yield voluntarily |
+| Preemptive RTOS | Priorities; needs careful synchronisation |
+
+- **Mutex** protects a resource and has an owner; a **semaphore** signals or counts.
+- **Priority inversion:** a low-priority task holds a lock a high-priority one needs, while a medium one runs. Priority inheritance is the usual fix. Mars Pathfinder's resets in 1997 are the classic case.
+- **Deadlock:** tasks wait on each other. Take locks in a fixed order.
+- **Rate monotonic scheduling:** shorter period, higher priority. Deadlines are guaranteed if utilisation $U \le n(2^{1/n}-1)$, which tends to 69%.
+- **WCET:** worst-case execution time, not the average, is what counts.
+
+<div data-widget="rms"></div>
+
+## Peripherals and communication
+
+| Peripheral | Use |
+|---|---|
+| GPIO | Digital input and output |
+| Timer, PWM | Delays, periodic ticks, motor and LED control |
+| ADC, DAC | Analogue in and out. Step size is $V_{ref}/2^{N}$; sample above twice the highest frequency (Nyquist) |
+| DMA | Moves data without the CPU; watch buffer ownership and caches |
+
+| Bus | Wires | Typical use |
+|---|---|---|
+| UART | TX, RX | Debug, simple links |
+| SPI | Clock, two data, chip select | Fast sensors, flash |
+| I²C | Two shared, addressed | Low-speed sensors |
+| CAN | Differential pair, prioritised messages | Vehicles, industry |
+| LIN | One wire | Low-cost body electronics |
+| Ethernet | Differential pairs | High bandwidth |
+
+## Numbers
+
+- Without an FPU, use **fixed point**: scale by a power of two.
+- Guard against overflow, truncation and divide by zero.
+- Never compare floating-point values with `==`.
+- A tick counter wraps: write `(uint32_t)(now - start) >= timeout`.
+
+## Reliability and safety
+
+- **Watchdog:** resets the chip if not serviced. Service it only when all critical tasks have checked in, not blindly from a timer interrupt.
+- **Fail safe state:** decide what outputs do on every fault.
+- **Memory:** avoid run-time `malloc`, watch stack depth, consider ECC and the MPU.
+- **Integrity checks:** CRC on messages and firmware images.
+- **Updates:** signed images with a fallback copy.
+- **Coding rules:** MISRA C and static analysis. See [standards by domain](reliability-standards-by-domain.html).
+- **Redundancy:** see [triple modular redundancy](triple-modular-redundancy.html).
+
+**Debugging tools:** JTAG or SWD debugger, oscilloscope, logic analyser and trace. Toggling a spare pin is a cheap way to measure timing.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

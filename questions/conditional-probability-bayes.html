@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conditional probability and Bayes' theorem — The Reliability Foundation</title>
+  <meta name="description" content="Explain conditional probability and Bayes&#x27; theorem in detail. How are they applied?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Conditional probability and Bayes' theorem">
+  <meta property="og:description" content="Explain conditional probability and Bayes&#x27; theorem in detail. How are they applied?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="conditional-probability-bayes">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Conditional probability and Bayes' theorem</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+Explain conditional probability and Bayes' theorem in detail. How are they applied?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+**Conditional probability** is the probability of $A$ once you know $B$ happened:
+
+$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \qquad P(B)>0$$
+
+**Bayes' theorem** reverses the condition, turning "probability of the evidence given the cause" into "probability of the cause given the evidence":
+
+$$P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)}$$
+
+## Building blocks
+
+| Rule | Formula |
+|---|---|
+| Multiplication | $P(A\cap B) = P(A \mid B)P(B) = P(B \mid A)P(A)$ |
+| Chain | $P(A\cap B\cap C) = P(A)\,P(B \mid A)\,P(C \mid A\cap B)$ |
+| Total probability | $P(B) = \sum_i P(B \mid A_i)P(A_i)$, for a partition $A_i$ |
+| Independence | $P(A \mid B) = P(A)$, equivalently $P(A\cap B)=P(A)P(B)$ |
+| Conditional independence | $P(A\cap B \mid C) = P(A \mid C)P(B \mid C)$ |
+
+**Common confusions**
+
+- $P(A \mid B)$ is not $P(B \mid A)$. Swapping them is the *prosecutor's fallacy*.
+- Mutually exclusive events (non-zero probability) are **not** independent: if one happens, the other cannot.
+- Events independent on their own can become dependent once you condition on something.
+
+## Parts of Bayes' theorem
+
+| Term | Name | Meaning |
+|---|---|---|
+| $P(A)$ | Prior | Belief before the evidence |
+| $P(B \mid A)$ | Likelihood | How probable the evidence is if $A$ is true |
+| $P(B)$ | Evidence | Overall probability of seeing $B$ |
+| $P(A \mid B)$ | Posterior | Updated belief |
+
+## Worked example: a fault detector
+
+A fault is present in 0.1% of units. A built-in test detects it 99% of the time and raises a false alarm 1% of the time. It alarms. Is there a fault?
+
+$$P(F \mid +) = \frac{0.99 \times 0.001}{0.99\times0.001 + 0.01\times0.999} = 9.0\%$$
+
+In 100,000 units: 100 are faulty and 99 alarm; 99,900 are healthy and 999 alarm. Only 99 of 1,098 alarms are real. Ignoring the 0.1% prior is the **base rate fallacy**.
+
+### Odds form
+
+$$\text{posterior odds} = \text{prior odds} \times \frac{P(+ \mid F)}{P(+ \mid \bar F)}$$
+
+The likelihood ratio here is 99. A second, conditionally independent alarm takes the odds from 1:999 to $99^2 : 999$, a probability of **90.8%**. If both tests share a cause of false alarms, the gain is much smaller.
+
+<div data-widget="bayes"></div>
+
+## Applications in reliability
+
+### Conditional reliability (used equipment)
+
+$$R(t \mid T) = \frac{R(T+t)}{R(T)}$$
+
+For Weibull $\beta = 2$, $\eta = 1000$ h: a new unit survives 100 h with probability 0.990, but one that has already run 500 h only 0.896. For an exponential life the two are equal (memoryless). The **hazard rate** is itself conditional: the rate of failing now, given survival so far.
+
+### Conditioning on a key component
+
+For a bridge network, condition on whether the bridging element 5 works:
+
+```mermaid
+flowchart LR
+  IN((In)) ---|element 1| X((a))
+  IN ---|element 2| Y((b))
+  X ---|element 3| OUT((Out))
+  Y ---|element 4| OUT
+  X ---|element 5| Y
+```
+
+$$R = R_5 \, P(\text{works} \mid 5\ \text{up}) + (1-R_5)\, P(\text{works} \mid 5\ \text{down})$$
+
+With every element at 0.9, this is $0.9 \times 0.9801 + 0.1 \times 0.9639 = 0.9785$.
+
+### Common cause and dependent failures
+
+If $P(A) = 0.01$ and $P(B \mid A) = 0.1$, both fail with probability 0.001, ten times the 0.0001 that independence would suggest.
+
+### Bayesian updating of a success probability
+
+Start with a uniform Beta(1,1) prior. After 20 trials with no failures the posterior is Beta(21,1): the mean is $21/22 = 0.955$ and $P(p > 0.9) = 1 - 0.9^{21} = 0.89$. In general, Beta($a$,$b$) with $s$ successes and $f$ failures becomes Beta($a+s$, $b+f$).
+
+## Elsewhere
+
+| Tool | Use of conditional probability |
+|---|---|
+| Bayesian networks | Model causes and dependencies; diagnosis |
+| Markov chains | Next state depends on the current one |
+| Naive Bayes | Classification assuming conditional independence |
+| Kalman filter | Recursive Bayesian state estimation |
+| Event trees | Each branch probability is conditional on the earlier ones |
+| Quality inspection | See the [sampling and inspection problem](probability-quality-sampling-inspection.html) |
+
+## Interview checklist
+
+State the events, write what is given, note the prior, use total probability for the denominator, and sanity-check with counts out of 10,000.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

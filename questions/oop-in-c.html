@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Object-oriented programming in C — The Reliability Foundation</title>
+  <meta name="description" content="Is object-oriented programming possible in C? If so, how do you implement it?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Object-oriented programming in C">
+  <meta property="og:description" content="Is object-oriented programming possible in C? If so, how do you implement it?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="oop-in-c">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Object-oriented programming in C</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+Is object-oriented programming possible in C? If so, how do you implement it?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+**Yes.** Object-oriented programming is a way of organising code, not a language feature. C gives you what you need:
+
+| OOP idea | How to do it in C |
+|---|---|
+| Class | `struct` plus functions that take a pointer to it |
+| Encapsulation | Opaque pointer (incomplete type), `static` functions |
+| Inheritance | Base `struct` as the first member of the derived one |
+| Polymorphism | Table of function pointers (a vtable) |
+| Constructor, destructor | `x_init` / `x_free` functions, called by hand |
+
+What you do not get is compiler enforcement: no automatic construction or destruction, no `private` keyword and little type checking on casts. Early C++ compilers (Cfront) translated C++ into C, which shows it can be done.
+
+## Encapsulation: opaque pointers
+
+The header exposes only the name of the type, so callers cannot touch its fields.
+
+```c
+/* counter.h */
+typedef struct Counter Counter;          /* opaque: layout is hidden */
+
+Counter *counter_new(void);
+void     counter_increment(Counter *c);
+int      counter_value(const Counter *c);
+void     counter_free(Counter *c);
+```
+
+```c
+/* counter.c */
+#include <stdlib.h>
+#include "counter.h"
+
+struct Counter { int value; };           /* private to this file */
+
+Counter *counter_new(void)                { return calloc(1, sizeof(Counter)); }
+void     counter_increment(Counter *c)    { c->value++; }
+int      counter_value(const Counter *c)  { return c->value; }
+void     counter_free(Counter *c)         { free(c); }
+```
+
+`c` plays the role of `this`. `counter_new` can return `NULL`, and the caller must check.
+
+## Inheritance and polymorphism
+
+```c
+/* shape.h */
+typedef struct Shape Shape;
+
+/* The vtable: one per "class", shared by all its objects. */
+typedef struct {
+    double (*area)(const Shape *self);
+    const char *name;
+} ShapeOps;
+
+/* The "base class". */
+struct Shape {
+    const ShapeOps *ops;
+};
+
+static inline double shape_area(const Shape *s) { return s->ops->area(s); }
+```
+
+```c
+/* main.c */
+#include <stdio.h>
+#include "shape.h"
+
+typedef struct { Shape base; double r; } Circle;      /* base MUST come first */
+typedef struct { Shape base; double w, h; } Rect;
+
+static double circle_area(const Shape *s)
+{
+    const Circle *c = (const Circle *)s;              /* downcast */
+    return 3.14159265358979 * c->r * c->r;
+}
+
+static double rect_area(const Shape *s)
+{
+    const Rect *q = (const Rect *)s;
+    return q->w * q->h;
+}
+
+static const ShapeOps circle_ops = { circle_area, "circle" };
+static const ShapeOps rect_ops   = { rect_area,   "rect"   };
+
+/* "Constructors": the caller owns the memory, so no malloc is needed. */
+static void circle_init(Circle *c, double r)          { c->base.ops = &circle_ops; c->r = r; }
+static void rect_init(Rect *q, double w, double h)    { q->base.ops = &rect_ops; q->w = w; q->h = h; }
+
+int main(void)
+{
+    Circle c;
+    Rect q;
+    circle_init(&c, 1.0);
+    rect_init(&q, 2.0, 3.0);
+
+    const Shape *shapes[] = { &c.base, &q.base };
+    for (size_t i = 0; i < sizeof shapes / sizeof shapes[0]; i++)
+        printf("%s %.2f\n", shapes[i]->ops->name, shape_area(shapes[i]));
+    return 0;
+}
+```
+
+Output:
+
+```text
+circle 3.14
+rect 6.00
+```
+
+```mermaid
+flowchart LR
+  C[Circle object] -->|ops| CT[circle_ops table]
+  R[Rect object] -->|ops| RT[rect_ops table]
+  CT --> CA[circle_area]
+  RT --> RA[rect_area]
+```
+
+<div data-widget="dispatch"></div>
+
+## Why the cast is legal
+
+The C standard says a pointer to a structure, suitably converted, points to its first member, and the reverse. So a `Circle *` and a pointer to its `base` refer to the same address. If the base is not first, use `offsetof` to step back to the enclosing object, as the Linux kernel's `container_of` macro does:
+
+```c
+#include <stddef.h>
+#define container_of(ptr, type, member) \
+    ((type *)((char *)(ptr) - offsetof(type, member)))
+```
+
+The downcast is unchecked: passing a `Rect` to `circle_area` compiles and gives wrong results. Keeping those functions `static` and reachable only through the matching vtable prevents this.
+
+## Cost
+
+A virtual call is two pointer loads and an indirect call, much the same as in C++. Each object carries one pointer. The indirect call usually prevents inlining.
+
+## Where this is used
+
+| Project | Technique |
+|---|---|
+| Linux kernel | `struct file_operations` and other ops tables, `container_of` |
+| GTK / GLib | GObject, a full object system in C |
+| CPython | Every object starts with a common `PyObject` header |
+| SQLite | `sqlite3_vfs` swaps the operating system layer |
+
+## In safety-critical code
+
+- Prefer caller-owned objects (`x_init`) to `malloc`. MISRA C restricts dynamic memory.
+- Make vtables `const` so they sit in read-only memory and cannot be overwritten at run time.
+- Never leave a function pointer unset; check it or provide a default.
+- Function pointers and pointer casts make static analysis and worst-case timing harder, so document any deviations.
+
+## Related reading
+
+See these ideas at work in [embedded programming concepts](embedded-programming-concepts.html), and continue with [C storage classes, memory and endianness](c-storage-classes-memory-endianness.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

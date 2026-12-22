@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C storage classes, memory, latency and endianness — The Reliability Foundation</title>
+  <meta name="description" content="What are the storage classes in C? Discuss memory layout, latencies, and big-endian and little-endian architectures.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="C storage classes, memory, latency and endianness">
+  <meta property="og:description" content="What are the storage classes in C? Discuss memory layout, latencies, and big-endian and little-endian architectures.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="c-storage-classes-memory-endianness">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>C storage classes, memory, latency and endianness</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+What are the storage classes in C? Discuss memory layout, latencies, and big-endian and little-endian architectures.
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+C's classic storage classes are **`auto`, `register`, `static` and `extern`**. C11 added `_Thread_local` (spelled `thread_local` in C23). A storage class sets an object's **lifetime** (storage duration) and a name's **visibility** (linkage). **Endianness** is the order of bytes in a multi-byte value: little-endian stores the least significant byte first, big-endian the most significant.
+
+## Storage class specifiers
+
+| Specifier | Lifetime | Visibility | Default value | Usual location |
+|---|---|---|---|---|
+| `auto` (default for locals) | Block | Block | Indeterminate | Register or stack |
+| `register` | Block | Block | Indeterminate | Register or stack; `&x` is forbidden |
+| `static` inside a function | Whole program | Block | Zero | `.data` or `.bss` |
+| `static` at file scope | Whole program | This file only | Zero | `.data` or `.bss` |
+| `extern` | Whole program | Across files | Zero (where defined) | `.data` or `.bss` |
+| `_Thread_local` | Thread | Depends on scope | Zero | Thread-local storage |
+
+Points interviewers look for:
+
+- `static` has two meanings: **keep the value** inside a function, **hide the name** at file scope.
+- `extern` declares something defined elsewhere. It normally allocates nothing.
+- `register` is only a hint. Modern compilers choose registers themselves.
+- `typedef` is grouped with these in the grammar but stores nothing.
+- `const` and `volatile` are type qualifiers, not storage classes. `volatile` forces each access to happen, for hardware registers; it does **not** make code thread-safe.
+- C has four storage durations: automatic, static, thread and allocated (`malloc`).
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int global_init = 5;                 /* .data   : static duration, external linkage */
+int global_zero;                     /* .bss    : zero-initialised                  */
+static int file_private = 7;         /* .data   : internal linkage                  */
+const char banner[] = "hi";          /* .rodata : read-only                         */
+
+static int next_id(void)
+{
+    static int id;                   /* .bss    : keeps its value between calls     */
+    return ++id;
+}
+
+int main(void)
+{
+    int local = 1;                   /* stack or a CPU register                     */
+    register int i;                  /* a hint only; &i is not allowed              */
+    int *heap = malloc(sizeof *heap);/* heap    : allocated duration                */
+    if (heap == NULL)
+        return 1;
+
+    for (i = 0; i < 3; i++)
+        next_id();
+
+    *heap = local + global_init + global_zero + file_private;
+    printf("%s %d %d\n", banner, next_id(), *heap);
+    free(heap);
+    return 0;
+}
+```
+
+Section names are the usual toolchain convention, not part of the C standard.
+
+## Memory layout of a program
+
+| Region (high address to low, typically) | Holds | Notes |
+|---|---|---|
+| Stack | Locals, return addresses | Fast, automatic, limited; overflows with deep recursion |
+| (free space) | | |
+| Heap | `malloc` blocks | Flexible; leaks, fragmentation, use-after-free |
+| `.bss` | Zero-initialised statics | Takes no space in the program image |
+| `.data` | Initialised statics | Copied from flash to RAM at start-up on microcontrollers |
+| `.rodata` | Constants, string literals | Can stay in flash |
+| `.text` | Machine code | Read-only |
+
+## Latencies
+
+Orders of magnitude; real figures vary widely between machines.
+
+| Level | Typical latency | Typical size |
+|---|---|---|
+| CPU register | under 1 ns (0 to 1 cycle) | Bytes to a few KB |
+| L1 cache | about 1 ns (3 to 5 cycles) | 32 to 128 KB per core |
+| L2 cache | 3 to 10 ns | 256 KB to a few MB |
+| L3 cache | 10 to 40 ns | MB to hundreds of MB |
+| Main memory (DRAM) | 60 to 120 ns | GB |
+| NVMe SSD | 20 to 100 µs | TB |
+| Spinning disk | 5 to 10 ms | TB |
+| Round trip within a data centre | about 0.5 ms | n/a |
+
+**A storage class does not set latency by itself.** A stack variable and a global both live in RAM and are fast when cached. What matters is **locality**: walking an array in order is far faster than chasing pointers across the heap, and in C a 2D array should be traversed row by row. `malloc` itself has a variable cost, which is one reason real-time code avoids it.
+
+On microcontrollers, SRAM is usually single-cycle while flash may need wait states, so time-critical code is sometimes copied to RAM.
+
+<div data-widget="latency"></div>
+
+## Big and little endian
+
+The value `0x12345678` stored at address 100:
+
+| Address | 100 | 101 | 102 | 103 |
+|---|---|---|---|---|
+| Little-endian | `78` | `56` | `34` | `12` |
+| Big-endian | `12` | `34` | `56` | `78` |
+
+Memory hook: **little-endian puts the little end first**.
+
+| Uses | Order |
+|---|---|
+| x86, x86-64 | Little |
+| ARM | Either; almost always little in practice |
+| RISC-V | Little by default |
+| Network protocols (TCP/IP headers) | Big ("network byte order") |
+| Older PowerPC and SPARC systems, many automotive signals in "Motorola" format | Big |
+
+Endianness affects bytes in memory, not arithmetic or shifts: `x >> 24` gives the top byte on every machine.
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+static int is_little_endian(void)
+{
+    const uint16_t x = 1;
+    unsigned char first;
+    memcpy(&first, &x, 1);
+    return first == 1;
+}
+
+/* Portable: works on any host, because shifts act on values, not bytes. */
+static uint32_t read_be32(const unsigned char *p)
+{
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
+           ((uint32_t)p[2] << 8)  |  (uint32_t)p[3];
+}
+
+int main(void)
+{
+    const unsigned char wire[] = { 0x12, 0x34, 0x56, 0x78 };
+    printf("%s endian, value 0x%08X\n",
+           is_little_endian() ? "little" : "big", (unsigned)read_be32(wire));
+    return 0;
+}
+```
+
+### Common traps
+
+- Sending a `struct` straight over a network: byte order, padding and alignment can all differ. Serialise field by field.
+- Casting a byte buffer to `uint32_t *`: risks misalignment and breaks the aliasing rules. Use `memcpy` or shifts.
+- Relying on bit-field layout, which is implementation-defined.
+- Use `htonl`, `htons`, `ntohl` and `ntohs` for network code. C23 adds `<stdbit.h>`, which reports the native order.
+
+<div data-widget="endian"></div>
+
+## Related reading
+
+See these ideas at work in [embedded programming concepts](embedded-programming-concepts.html), and continue with [object-oriented programming in C](oop-in-c.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

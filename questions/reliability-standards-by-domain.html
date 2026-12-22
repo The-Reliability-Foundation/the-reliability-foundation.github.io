@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reliability and safety standards by domain — The Reliability Foundation</title>
+  <meta name="description" content="Which reliability and safety standards do you know in each domain, including MIL standards and MISRA C? What do they cover?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Reliability and safety standards by domain">
+  <meta property="og:description" content="Which reliability and safety standards do you know in each domain, including MIL standards and MISRA C? What do they cover?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="reliability-standards-by-domain">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Reliability and safety standards by domain</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+Which reliability and safety standards do you know in each domain, including MIL standards and MISRA C? What do they cover?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+If you remember only a handful, remember these: <mark>★ IEC 61508</mark> (functional safety, the parent standard), <mark>★ ISO 26262</mark> (cars), <mark>★ DO-178C</mark> (aircraft software), <mark>★ MIL-STD-882E</mark> (system safety), <mark>★ MIL-HDBK-217F</mark> (failure rate prediction), <mark>★ MISRA C</mark> (safe C code), <mark>★ IEC 62304</mark> (medical software) and <mark>★ IEC 60812</mark> (FMEA).
+
+**Legend:** <mark>★ highlighted</mark> means widely used, easy to remember and likely to impress when used correctly. Editions change, so check the current one before relying on it.
+
+## Memory hooks
+
+| Hook | Remember |
+|---|---|
+| **61508 is the mother** | IEC 61511 (process), IEC 62061 (machinery) and ISO 26262 (road vehicles) are sector adaptations of it |
+| **Levels** | SIL 1–4 (IEC 61508), ASIL A–D (ISO 26262), DAL A–E (DO-178C). SIL 4, ASIL D and DAL A are the strictest |
+| **Air pair** | 178 is software, 254 is hardware |
+| **Plane design pair** | 4754 develops the system, 4761 assesses its safety |
+| **Rail trio** | 50126 (RAMS), 50716 (software), 50129 (safety case) |
+
+<div data-widget="asil"></div>
+
+## General reliability and dependability
+
+| Standard | Covers |
+|---|---|
+| <mark>★ IEC 60812</mark> | FMEA and FMECA |
+| <mark>★ IEC 61025</mark> | Fault tree analysis |
+| IEC 61078 | Reliability block diagrams |
+| IEC 61165 | Markov techniques |
+| IEC 61649 | Weibull analysis |
+| IEC 61014, IEC 61164 | Reliability growth programmes and statistics |
+| IEC 62506 | Accelerated testing |
+| IEC 61882 | HAZOP studies |
+| IEC 60300 series | Dependability management |
+| IEC 60050-192 | Dependability vocabulary |
+| <mark>★ SAE JA1011</mark> | Criteria a process must meet to be called RCM |
+| ISO 31000, IEC 31010 | Risk management and risk assessment techniques |
+| ISO 14224 | Reliability and maintenance data collection (oil and gas, widely borrowed) |
+| ISO 55001 | Asset management |
+
+## Military and defence
+
+| Standard | Covers |
+|---|---|
+| <mark>★ MIL-STD-882E</mark> | System safety: hazard severity, probability and risk acceptance |
+| <mark>★ MIL-HDBK-217F</mark> | Electronic reliability prediction (parts count, parts stress). Dated but still cited |
+| <mark>★ MIL-STD-810H</mark> | Environmental testing: temperature, vibration, shock, humidity, salt fog |
+| MIL-STD-1629A | FMECA procedure. Cancelled in 1998, still widely quoted |
+| MIL-STD-785B | Reliability programme requirements. Cancelled in 1998 |
+| MIL-HDBK-338B | Electronic reliability design handbook |
+| MIL-HDBK-189 | Reliability growth management |
+| MIL-HDBK-781 | Reliability test methods and plans |
+| MIL-HDBK-472 | Maintainability prediction |
+| <mark>★ MIL-STD-461</mark> | Electromagnetic interference requirements |
+| MIL-STD-883, 750, 202 | Test methods for microcircuits, semiconductors and components |
+| MIL-STD-1553 | Dual-redundant data bus |
+| MIL-STD-704 | Aircraft electric power characteristics |
+| MIL-STD-1472 | Human engineering |
+| Def Stan 00-056 (UK) | Safety management for defence systems |
+
+## Aviation and space
+
+| Standard | Covers |
+|---|---|
+| <mark>★ DO-178C</mark> | Airborne software assurance, DAL A to E |
+| <mark>★ DO-254</mark> | Airborne electronic hardware assurance |
+| <mark>★ SAE ARP4754B</mark> | Development of civil aircraft and systems |
+| <mark>★ SAE ARP4761A</mark> | Safety assessment: FHA, FTA, FMEA, common cause |
+| DO-160G | Environmental tests for airborne equipment |
+| DO-330, DO-331, DO-332, DO-333 | Tool qualification, model-based, object-oriented, formal methods |
+| DO-297 | Integrated modular avionics |
+| DO-326A | Airworthiness security |
+| ARINC 653 | Partitioned avionics operating systems |
+| MSG-3 | Scheduled maintenance development |
+| AS9100 | Aerospace quality management |
+| ECSS-Q-ST-30, Q-ST-40 | European space dependability and safety |
+| ECSS-E-ST-40, Q-ST-80 | Space software engineering and product assurance |
+| NASA-STD-8739.8 | Software assurance and software safety |
+
+A newer ARP revision is not automatically the one a regulator recognises: confirm which edition the programme's certification basis names.
+
+## Automotive
+
+| Standard | Covers |
+|---|---|
+| <mark>★ ISO 26262</mark> | Functional safety: hazards from **malfunctions**, ASIL A to D |
+| <mark>★ ISO 21448 (SOTIF)</mark> | Hazards from insufficient intended function, with no fault present |
+| ISO/SAE 21434 | Road vehicle cybersecurity |
+| UNECE R155, R156 | Regulations on cybersecurity and software updates |
+| UL 4600 | Safety cases for autonomous products |
+| ISO/PAS 8800 | Safety and AI in road vehicles |
+| SAE J3016 | Driving automation levels 0 to 5 |
+| AIAG & VDA FMEA Handbook, SAE J1739 | Automotive FMEA |
+| AEC-Q100, Q101, Q200 | Qualification of ICs, discretes and passives |
+| IATF 16949 | Automotive quality management |
+| Automotive SPICE | Software process assessment |
+
+## Industrial, process and machinery
+
+| Standard | Covers |
+|---|---|
+| <mark>★ IEC 61508</mark> | Functional safety of electrical, electronic and programmable systems, SIL 1 to 4 |
+| <mark>★ IEC 61511</mark> | Safety instrumented systems in the process industry |
+| IEC 62061, ISO 13849-1 | Machinery safety control systems (SIL, Performance Level a to e) |
+| ANSI/ISA-18.2 | Alarm management |
+| API RP 580, RP 581 | Risk-based inspection |
+| IEC 60079 series | Explosive atmospheres, important in mining |
+| ISO 17757 | Safety of autonomous earth-moving and mining machines |
+
+<div data-widget="sil"></div>
+
+## Rail and nuclear
+
+| Standard | Covers |
+|---|---|
+| <mark>★ EN 50126</mark> | Railway RAMS: reliability, availability, maintainability, safety |
+| EN 50716 | Railway software; replaces EN 50128 and EN 50657 |
+| EN 50129 | Safety-related electronic signalling systems and safety cases |
+| IEC 61513 | Nuclear instrumentation and control, system level |
+| IEC 60880, IEC 62138 | Nuclear software, by safety category |
+| IEEE 603, IEEE 379 | Safety system criteria and the single-failure criterion |
+| NUREG-0492 | Fault Tree Handbook (a classic reference rather than a standard) |
+
+## Medical
+
+| Standard | Covers |
+|---|---|
+| <mark>★ IEC 62304</mark> | Medical device software life cycle, safety classes A to C |
+| <mark>★ ISO 14971</mark> | Risk management for medical devices |
+| ISO 13485 | Medical device quality management |
+| IEC 60601-1 | Electrical safety and essential performance |
+| IEC 62366-1 | Usability engineering |
+
+## Coding standards and software
+
+| Standard | Covers |
+|---|---|
+| <mark>★ MISRA C:2025</mark> | Restricted, safer subset of C for critical systems |
+| <mark>★ MISRA C++:2023</mark> | Same idea for C++17; absorbs much of AUTOSAR C++14 |
+| <mark>★ SEI CERT C</mark> | Secure coding rules |
+| <mark>★ NASA/JPL "Power of Ten"</mark> | Ten short rules for safety-critical code |
+| CWE | Catalogue of software weakness types |
+| BARR-C | Embedded C coding standard |
+| JSF AV C++ | C++ rules written for the F-35 |
+| ISO/IEC 25010 | Software quality model, including reliability |
+| ISO/IEC/IEEE 12207, 15288 | Software and system life cycle processes |
+| ISO/IEC/IEEE 29119 | Software testing |
+| IEEE 1012 | Verification and validation |
+| <mark>★ IEEE 1633</mark> | Recommended practice on software reliability |
+
+## Electronics and telecom
+
+| Standard | Covers |
+|---|---|
+| <mark>★ JEDEC JESD47</mark> | Stress-test qualification of integrated circuits |
+| JESD22 series | Individual reliability test methods |
+| JEP122 | Semiconductor failure mechanisms and models |
+| Telcordia SR-332 | Telecom reliability prediction |
+| FIDES, SN 29500 | Alternative failure rate prediction methods |
+| IPC-A-610 | Acceptability of electronic assemblies |
+
+## Security, IT services and data centres
+
+| Standard | Covers |
+|---|---|
+| <mark>★ ISO/IEC 27001</mark> | Information security management |
+| IEC 62443 | Industrial control system security |
+| NIST CSF 2.0, SP 800-53 | Cybersecurity framework and controls |
+| ISO/IEC 20000-1 | IT service management |
+| ISO 22301 | Business continuity |
+| Uptime Institute Tiers, TIA-942 | Data centre resilience levels |
+
+## AI, finance and civil
+
+| Standard | Covers |
+|---|---|
+| <mark>★ ISO/IEC 42001</mark> | AI management systems |
+| ISO/IEC 23894 | AI risk management |
+| <mark>★ NIST AI RMF</mark> | Framework to govern, map, measure and manage AI risk |
+| EU AI Act | Law, not a standard: risk-based obligations |
+| <mark>★ SR 26-2</mark> | US model risk management guidance; replaced SR 11-7 in April 2026 |
+| Basel Framework, BCBS 239 | Bank capital, operational risk and risk data |
+| DORA | EU law on digital operational resilience in finance |
+| PCI DSS | Payment card data security |
+| <mark>★ ISO 2394</mark> | General principles of structural reliability |
+| EN 1990 (Eurocode 0) | Basis of structural design |
+| ASCE/SEI 7 | Design loads for buildings |
+| JCSS Probabilistic Model Code | Reliability-based structural design |
+
+## How to sound credible
+
+Name the standard, what it governs and its integrity scale in one sentence: "For an automotive braking ECU I would follow ISO 26262, derive an ASIL from severity, exposure and controllability, and write the code to MISRA C." One correct use beats ten recited numbers.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

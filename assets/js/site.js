@@ -61,8 +61,9 @@
 
   // ── Header ──────────────────────────────────────────────────────
   function isActive(href) {
-    const map = { 'learn.html': ['learn.html', 'path.html'], 'resources.html': ['resources.html', 'resource.html'], 'projects.html': ['projects.html', 'project.html'], 'blog.html': ['blog.html'] };
+    const map = { 'learn.html': ['learn.html', 'path.html', 'interview.html'], 'resources.html': ['resources.html', 'resource.html'], 'projects.html': ['projects.html', 'project.html'], 'blog.html': ['blog.html'] };
     if (page === 'post' && href === 'blog.html') return true;
+    if (page === 'question') return href === 'learn.html';
     return (map[href] || [href]).includes(here);
   }
   function renderHeader() {
@@ -100,6 +101,7 @@
         <p class="label">Learning Paths</p>
         <p class="mega-title">Structured journeys from first principles to advanced practice.</p>
         <a class="link-arrow" href="${u('learn.html')}">All learning paths</a>
+        <a class="link-arrow" href="${u('interview.html')}">Interview prep</a>
         <a class="link-arrow muted" href="${u('contribute.html#propose-domain')}">Propose a new domain</a>
       </div>
       <ul class="mega-domains">${domains.map((d, i) => `<li style="--i:${i}"><a href="${u('path.html#' + d.id)}">${glyph(d.glyph, 34)}<span><strong>${esc(d.title)}</strong><small>${esc(d.summary)}</small></span></a></li>`).join('')}</ul>
@@ -118,7 +120,7 @@
     <ul class="m-list">
       <li><a href="${u('index.html')}">Home</a></li>
       ${T.nav.filter((n) => !n.menu).map((n) => `<li><a href="${u(n.href)}">${esc(n.label)}</a></li>`).join('')}
-      <li><details><summary>Learning Paths</summary><ul><li><a href="${u('learn.html')}">All paths</a></li>${domains.map((d) => `<li><a href="${u('path.html#' + d.id)}">${esc(d.title)}</a></li>`).join('')}</ul></details></li>
+      <li><details><summary>Learning Paths</summary><ul><li><a href="${u('learn.html')}">All paths</a></li><li><a href="${u('interview.html')}">Interview prep</a></li>${domains.map((d) => `<li><a href="${u('path.html#' + d.id)}">${esc(d.title)}</a></li>`).join('')}</ul></details></li>
       <li><details><summary>Resource Hub</summary><ul><li><a href="${u('resources.html')}">All resources</a></li>${counts.filter((t) => t.n).map((t) => `<li><a href="${u('resources.html#type=' + t.k)}">${esc(t.label)}</a></li>`).join('')}</ul></details></li>
     </ul>
     <div class="m-foot"><a href="${u('about.html')}">About</a><a href="${u('contact.html')}">Contact</a><a href="${u('contribute.html')}">Contribute</a><a href="${T.site.github}" rel="noopener">GitHub</a></div>
@@ -233,6 +235,7 @@
       ...T.posts.map((p) => ({ title: p.title, href: 'blog/' + p.id + '.html', type: T.postKind[p.kind], text: [p.description, p.tags.join(' ')].join(' ') })),
       ...T.projects.map((p) => ({ title: p.title, href: 'project.html#' + p.id, type: 'Project', text: [p.summary, p.problem, p.technologies.join(' '), stripMd(p.body)].join(' ') })),
       ...T.resources.map((r) => ({ title: r.title, href: 'resource.html#' + r.id, type: T.resourceTypes[r.type].single, text: [r.description, r.author, r.topics.join(' ')].join(' ') })),
+      ...T.questions.map((q) => ({ title: q.title, href: 'questions/' + q.id + '.html', type: 'Interview question', text: [q.description, q.tags.join(' ')].join(' ') })),
       ...pages,
     ];
   }
@@ -349,6 +352,7 @@
   }
   // Post-process a rendered .prose element: heading ids, code highlighting,
   // copy buttons, Mermaid diagrams, external links.
+  let diagrams = 0;
   function finishProse(el) {
     el.querySelectorAll('h2, h3').forEach((h) => { if (!h.id) h.id = slug(h.textContent); });
     el.querySelectorAll('table').forEach((t) => { if (!t.parentElement.classList.contains('tbl')) { const w = document.createElement('div'); w.className = 'tbl'; t.replaceWith(w); w.append(t); } });
@@ -369,8 +373,13 @@
     });
     el.querySelectorAll('a[href^="http"]').forEach((a) => a.setAttribute('rel', 'noopener'));
     if (window.mermaid && el.querySelector('.mermaid')) {
-      mermaid.initialize({ startOnLoad: false, theme: 'base', securityLevel: 'strict', themeVariables: { fontFamily: 'Instrument Sans Variable, system-ui, sans-serif', fontSize: '14px', primaryColor: '#fbfaf6', primaryBorderColor: '#0d1b2a', primaryTextColor: '#0d1b2a', lineColor: '#1d5b74', secondaryColor: '#ece7db', tertiaryColor: '#f5f2ea' } });
-      mermaid.run({ nodes: el.querySelectorAll('.mermaid') }).catch((e) => console.warn('Mermaid', e));
+      mermaid.initialize({ startOnLoad: false, theme: 'base', securityLevel: 'strict', htmlLabels: false, flowchart: { htmlLabels: false, rankSpacing: 34 }, themeVariables: { fontFamily: 'Instrument Sans Variable, system-ui, sans-serif', fontSize: '14px', primaryColor: '#fbfaf6', primaryBorderColor: '#0d1b2a', primaryTextColor: '#0d1b2a', lineColor: '#1d5b74', secondaryColor: '#ece7db', tertiaryColor: '#f5f2ea' } });
+      // Explicit ids: mermaid.run() derives them from the clock, so diagrams drawn together can collide.
+      el.querySelectorAll('.mermaid').forEach((node) => {
+        mermaid.render('mmd-' + ++diagrams, node.textContent)
+          .then(({ svg }) => (node.innerHTML = svg))
+          .catch((e) => console.warn('Mermaid', e));
+      });
     }
   }
 

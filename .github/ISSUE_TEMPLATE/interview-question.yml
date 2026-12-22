@@ -1,0 +1,25 @@
+name: Submit a practice question
+description: Share an anonymised reliability interview question. This issue is public.
+labels: [interview]
+body:
+  - type: markdown
+    attributes:
+      value: "**This issue is public and stays in its history.** Do not name any company, product, internal system or person. Rewrite the scenario and change its numbers before you post."
+  - type: dropdown
+    id: format
+    attributes: { label: Format, options: [Case study, Task / take-home, System design, Technical, Behavioural, Other] }
+    validations: { required: true }
+  - type: textarea
+    id: question
+    attributes: { label: The anonymised question }
+    validations: { required: true }
+  - type: textarea
+    id: approach
+    attributes: { label: How you would approach it }
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Confirm
+      options:
+        - label: This is anonymised, breaks no agreement I have signed, is not copied from a paid source, and I agree to publish it under CC BY 4.0.
+          required: true

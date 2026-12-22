@@ -37,7 +37,7 @@ TRF.generalNav = [
 TRF.footerNav = [
   { title: 'Foundation', links: [['About', 'about.html'], ['Team & Network', 'team.html'], ['Contact', 'contact.html']] },
   { title: 'Our Work', links: [['Projects & Collaborations', 'projects.html'], ['Blogs & Publications', 'blog.html']] },
-  { title: 'Knowledge', links: [['Learning Paths', 'learn.html'], ['Resource Hub', 'resources.html'], ['Playground', 'playground.html'], ['Search', 'search.html']] },
+  { title: 'Knowledge', links: [['Learning Paths', 'learn.html'], ['Interview prep', 'interview.html'], ['Resource Hub', 'resources.html'], ['Playground', 'playground.html'], ['Search', 'search.html']] },
   { title: 'Contribute', links: [['Contribution guide', 'contribute.html']] },
 ];
 

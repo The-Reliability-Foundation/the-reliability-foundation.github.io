@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Types of software testing and how to find bugs — The Reliability Foundation</title>
+  <meta name="description" content="What are the different types of testing? Cover white box, black box, integration testing, pair programming and how you find bugs.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Types of software testing and how to find bugs">
+  <meta property="og:description" content="What are the different types of testing? Cover white box, black box, integration testing, pair programming and how you find bugs.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="software-testing-types">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Types of software testing and how to find bugs</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+What are the different types of testing? Cover white box, black box, integration testing, pair programming and how you find bugs.
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+Testing is classified along separate axes, so one test can be several "types" at once:
+
+| Axis | Question it answers | Examples |
+|---|---|---|
+| Level | How much of the system? | Unit, integration, system, acceptance |
+| Knowledge | Can you see the code? | White box, black box, grey box |
+| Purpose | What quality is checked? | Functional, performance, security |
+| Execution | Is the code run? | Static, dynamic |
+| Method | Who or what runs it? | Manual, automated, exploratory |
+
+To find bugs: review and analyse the code, test boundaries and failure paths, then **reproduce, isolate, fix and add a regression test**.
+
+## Seven principles (ISTQB)
+
+1. Testing shows the presence of defects, not their absence.
+2. Exhaustive testing is impossible.
+3. Early testing saves time and money.
+4. Defects cluster together.
+5. Tests wear out: repeating the same ones finds less over time.
+6. Testing is context dependent.
+7. A system with no known defects can still be useless (the absence-of-errors fallacy).
+
+**Verification** asks "are we building it right?" **Validation** asks "are we building the right thing?"
+
+## Levels
+
+```mermaid
+flowchart LR
+  R[Requirements] --> D[Design] --> M[Module design] --> C[Code]
+  C --> U[Unit test] --> I[Integration test] --> S[System and acceptance test]
+```
+
+In the V-model each design level has a matching test level: module design with unit tests, design with integration tests, requirements with system and acceptance tests.
+
+| Level | What it checks |
+|---|---|
+| Unit | One function or class in isolation |
+| Component | One module through its interface |
+| Integration | Interfaces between components |
+| System | The complete product against requirements |
+| End to end | A real user journey across systems |
+| Acceptance | Whether the customer will take it |
+
+**Integration strategies:** big bang (all at once, hard to localise faults), top-down (needs stubs), bottom-up (needs drivers), sandwich (both), and continuous integration (merge small changes often).
+
+**Acceptance variants:** user (UAT), operational (backup, restore, monitoring), contractual, regulatory, alpha (in-house) and beta (real users).
+
+**Test doubles:** *dummy* (only fills a parameter), *stub* (returns canned answers), *spy* (records calls), *mock* (verifies expected calls), *fake* (a lightweight working version, such as an in-memory database).
+
+## White, black and grey box
+
+**Black box** design uses the specification only.
+
+| Technique | Idea | Example for "age 18 to 60 is valid" |
+|---|---|---|
+| Equivalence partitioning | One value per class | 10, 35, 70 |
+| Boundary value analysis | Test the edges | 17, 18, 19, 59, 60, 61 |
+| Decision table | Every meaningful rule combination | Discount rules |
+| State transition | Valid and invalid moves | Login locks after 3 failures |
+| Use case | Follow actor scenarios | Checkout |
+| Pairwise / combinatorial | Cover every pair of settings | Browser, OS, language |
+| Classification tree | Structure inputs, then combine | Configurable products |
+
+**White box** design uses the code's structure.
+
+| Coverage | Requires |
+|---|---|
+| Statement | Every statement runs |
+| Branch (decision) | Every branch taken both ways |
+| Condition | Every boolean sub-expression true and false |
+| Condition/decision | Both of the above |
+| MC/DC | Each condition shown to independently change the outcome |
+| Multiple condition | Every combination |
+| Path | Every path; usually infeasible |
+| Data flow | Variable definitions reach their uses |
+
+MC/DC example for `A && (B || C)`: four tests suffice, written (A,B,C): TTF true, FTF false (shows A), TFF false (shows B), TFT true (shows C). DO-178C requires MC/DC at Level A.
+
+100% coverage proves code was run, not that it is right. It cannot find missing requirements.
+
+**Grey box** testing uses partial knowledge, such as the database schema or architecture.
+
+**Experience-based** techniques are error guessing, exploratory testing (design and execute together, in time-boxed charters), checklists, and ad hoc or monkey testing.
+
+<div data-widget="coverage"></div>
+
+## Functional test types
+
+| Type | Purpose |
+|---|---|
+| Smoke | Does the build start and do the basics? |
+| Sanity | Narrow check that a change makes sense |
+| Regression | Did a change break something that worked? |
+| Retest (confirmation) | Is this particular bug fixed? |
+| API | Behaviour of service interfaces |
+| Contract | Consumer and provider agree on messages |
+| GUI | Behaviour through the interface |
+| Database | Integrity, transactions, migrations |
+
+## Non-functional test types
+
+| Performance type | Load pattern |
+|---|---|
+| Load | Expected traffic |
+| Stress | Beyond capacity, to see how it fails and recovers |
+| Spike | Sudden jumps |
+| Soak (endurance) | Long duration, to catch leaks |
+| Volume | Large data sets |
+| Scalability | Behaviour as resources or users grow |
+
+| Security type | What it does |
+|---|---|
+| SAST | Analyses source code |
+| DAST | Attacks the running application |
+| IAST | Instruments the application while tests run |
+| SCA | Finds vulnerable dependencies |
+| Fuzzing | Feeds malformed or random input |
+| Penetration testing | Authorised simulated attack |
+
+Also: **usability**, **accessibility** (WCAG), **compatibility**, **portability**, **installation and upgrade**, **localisation and internationalisation**, **recovery and failover**, **disaster recovery**, **compliance** and **maintainability**.
+
+## Reliability testing
+
+| Type | Purpose |
+|---|---|
+| Fault injection | Force errors and check they are handled |
+| Chaos engineering | Controlled failures in live-like systems |
+| Reliability growth | Test, fix, and track the falling failure rate |
+| Reliability demonstration | Prove a target with stated confidence |
+| HALT / HASS | Accelerated stress to find weaknesses / to screen production (hardware) |
+| Burn-in and ESS | Remove infant mortality (hardware) |
+
+Zero-failure demonstration: to show reliability $R$ with confidence $C$ you need $n = \dfrac{\ln(1-C)}{\ln R}$ independent trials with no failures. For $R=0.99$ and $C=0.95$, $n = 299$.
+
+**Embedded systems** move through MIL (model), SIL (software), PIL (processor) and HIL (hardware in the loop).
+
+<div data-widget="zerofail"></div>
+
+## Static testing: finding bugs without running code
+
+- **Informal review**, **walkthrough** (author leads), **technical review** (peers decide), **inspection** (formal, roles, checklists, metrics).
+- **Code review** on pull requests.
+- **Static analysis**: compiler warnings, linters, MISRA checkers, abstract interpretation.
+- **Formal methods**: model checking, theorem proving, symbolic execution.
+
+**Pair programming** is not a testing type. It is a development practice: a *driver* types while a *navigator* reviews live, so defects are caught as they are written. **Mob programming** extends it to the whole team.
+
+## Advanced techniques
+
+| Technique | Idea |
+|---|---|
+| Mutation testing | Plant small bugs; good tests should catch them |
+| Property-based testing | State invariants and generate many inputs |
+| Metamorphic testing | Check relations between outputs when the right answer is unknown |
+| Differential (back-to-back) | Compare two implementations |
+| Snapshot (golden master) | Compare against a recorded output |
+| Model-based testing | Generate tests from a behaviour model |
+
+## Process and delivery practices
+
+| Practice | Meaning |
+|---|---|
+| TDD | Write a failing test, make it pass, refactor |
+| BDD | Behaviour written as Given / When / Then |
+| ATDD | Acceptance tests agreed before building |
+| Shift left | Test earlier |
+| Shift right | Learn from production safely |
+| Canary release | Expose a small share of users first |
+| Blue-green | Switch between two identical environments |
+| Feature flags, dark launch | Ship code switched off or hidden |
+| A/B testing | Compare variants; measures preference more than correctness |
+
+The **test pyramid** suggests many fast unit tests, fewer integration tests and few end-to-end tests.
+
+**Life cycle:** requirement analysis, planning, design, environment set-up, execution, closure.
+
+## How do you find bugs?
+
+1. **Reproduce** it reliably and record inputs, version and environment.
+2. **Reduce** it to the smallest failing case.
+3. **Isolate**: read logs and stack traces, use a debugger, bisect the history with `git bisect`.
+4. **Hypothesise** and change one thing at a time.
+5. **Fix** the root cause (5 Whys, fishbone diagram), not the symptom.
+6. **Add a regression test** and look for the same mistake elsewhere.
+
+```mermaid
+flowchart LR
+  A[Reproduce] --> B[Reduce] --> C[Isolate] --> D[Fix] --> E[Regression test]
+  D -->|still failing| C
+```
+
+**Where bugs hide:** boundaries and off-by-one errors, empty and huge inputs, null values, error handling paths, concurrency, time zones and leap years, floating point, resource leaks and integer overflow.
+
+**Tools for C and C++:** AddressSanitizer, UndefinedBehaviorSanitizer, ThreadSanitizer, MemorySanitizer, Valgrind, and fuzzers such as libFuzzer and AFL++.
+
+**Intermittent bugs:** add logging and tracing, record the random seed, stress the timing, and suspect races or uninitialised memory.
+
+## Reporting and measuring
+
+A good bug report has a clear title, steps, expected and actual results, environment and evidence. **Severity** is the size of the impact; **priority** is how soon to fix it. A typo in the company name on the home page is low severity but high priority.
+
+| Metric | Meaning |
+|---|---|
+| Defect removal efficiency | Defects found before release divided by all defects found |
+| Defect density | Defects per thousand lines of code |
+| Escape rate | Share of defects reaching production |
+| Mutation score | Share of planted faults detected |
+| MTTD, MTTR | Mean time to detect and to repair |
+
+**Exit criteria** should be agreed in advance: coverage reached, no open critical defects, and residual risk accepted by a named owner.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>
