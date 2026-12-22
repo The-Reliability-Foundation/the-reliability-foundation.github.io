@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Playground — The Reliability Foundation</title>
+  <meta name="description" content="Interactive simulations of real systems — a nuclear reactor, a rocket and a jet engine — where you can break components and watch redundancy work.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Playground">
+  <meta property="og:description" content="How to reach The Reliability Foundation — discussions, issues, email for organisations, and contribution.">
+  <meta property="og:image" content="assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="playground">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="index.html">Home</a> · <a href="learn.html">Learning Paths</a> · <a href="resources.html">Resource Hub</a> · <a href="blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<section class="pg-shell"><div class="wrap pg-wrap">
+  <div class="pg-top">
+    <div class="pg-title"><p class="label label-dot">Playground</p><h1 class="display pg-h">Reliability in the <em>real world.</em></h1></div>
+    <div class="pg-tabs" style="margin:0" role="tablist" aria-label="Simulations">
+    <button role="tab" id="tab-reactor" aria-controls="panel-reactor" data-tab="reactor"><span class="label">01</span>Nuclear reactor</button>
+    <button role="tab" id="tab-rocket" aria-controls="panel-rocket" data-tab="rocket"><span class="label">02</span>Rocket launch</button>
+    <button role="tab" id="tab-engine" aria-controls="panel-engine" data-tab="engine"><span class="label">03</span>Jet engine</button>
+  </div>
+  </div>
+  <section class="pg-panel" id="panel-reactor" role="tabpanel" aria-labelledby="tab-reactor" hidden>
+      <div class="pg-grid">
+        <div class="pg-fig"><figure class="rx" data-reactor>
+        <figcaption class="rx-head"><span class="label">Pressurised-water reactor, simulated live</span><span class="rx-state" data-state><i></i><b>Nominal</b></span></figcaption>
+        <svg viewBox="0 48 820 482" class="rx-svg" role="group" aria-label="Interactive schematic of a nuclear power plant. Three coolant pumps, three temperature sensors and three control-rod banks provide redundancy; a 2-of-3 vote trips the reactor. Activate any pump, sensor or rod bank to fail it and watch the plant ride through.">
+          <defs>
+            <pattern id="rx-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><path d="M0 0v6" stroke="#b4472c" stroke-opacity=".5" stroke-width="2"/></pattern>
+            <radialGradient id="rx-glow" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="#a8c8e5" stop-opacity="1"/><stop offset="1" stop-color="#a8c8e5" stop-opacity="0"/></radialGradient>
+            <path id="p-primary" d="M200 285H334Q350 285 350 301V409Q350 425 334 425H290"/>
+            <path id="p-bus-r" d="M290 395V455"/><path id="p-bus-l" d="M212 395V455M212 425H200"/>
+            <path id="p-br-a" d="M290 395H212"/><path id="p-br-b" d="M290 425H212"/><path id="p-br-c" d="M290 455H212"/>
+            <path id="p-steam" d="M336 232V190H505V250H540"/><path id="p-exh" d="M590 283V336"/><path id="p-feed" d="M540 354H420V330H372"/><path id="p-cw" d="M660 354H703"/>
+          </defs>
+
+          <!-- ground & structures -->
+          <path class="ln soft" d="M0 500H820"/>
+          <path class="ln" d="M30 500V210A220 150 0 0 1 470 210V500"/><path class="ln faint" d="M37 500V210A213 143 0 0 1 463 210V500"/>
+          <rect class="ln" x="100" y="250" width="100" height="220" rx="38"/><rect class="ln faint" x="105" y="255" width="90" height="210" rx="34"/>
+          <rect class="sg-water" x="304" y="300" width="64" height="150" rx="10"/><rect class="ln" x="300" y="232" width="72" height="222" rx="16"/>
+          <path class="ln" d="M540 236L640 206V298L540 266Z"/><path class="ln blades" d="M552 232.4V269.8M563 229.1V273.4M574 225.8V276.9M585 222.5V280.4M596 219.2V283.9M607 215.9V287.4M618 212.6V291.0M629 209.3V294.5"/>
+          <path class="ln" d="M640 252H662"/><circle class="ln" cx="690" cy="252" r="28"/>
+          <rect class="ln" x="540" y="336" width="120" height="36" rx="6"/><path class="ln faint" d="M550 346H650M550 354H650M550 362H650"/>
+          <path class="ln" d="M690 500C700 450 706 410 703 340H749C746 410 752 450 762 500Z"/><path class="ln faint" d="M697 470H755M701 430H751M703 390H749"/>
+          <path class="ln" d="M800 200L784 500M800 200L816 500M788 240H812M792 290H808M784 500H816"/><path class="ln faint" d="M788 240L808 290M812 240L792 290"/>
+
+          <!-- piping (outline, then fill, so junctions merge) -->
+          <g class="pipes-o"><use href="#p-primary"/><use href="#p-bus-r"/><use href="#p-bus-l"/><use href="#p-br-a"/><use href="#p-br-b"/><use href="#p-br-c"/><use href="#p-steam"/><use href="#p-exh"/><use href="#p-feed"/><use href="#p-cw"/></g>
+          <g class="pipes-i"><use href="#p-primary"/><use href="#p-bus-r"/><use href="#p-bus-l"/><use href="#p-br-a"/><use href="#p-br-b"/><use href="#p-br-c"/><use href="#p-steam"/><use href="#p-exh"/><use href="#p-feed"/><use href="#p-cw"/></g>
+          <path class="ln faint" d="M300 285H334Q350 285 350 301V409Q350 425 334 425H300"/>
+
+          <!-- core -->
+          <g class="tipzone" data-tip="core" role="img" aria-label="Reactor core"><rect class="core-glow" data-glow x="96" y="340" width="108" height="130" fill="url(#rx-glow)"/><g data-fuel><rect class="fuel" x="113" y="360" width="6" height="90"/><rect class="fuel" x="123" y="360" width="6" height="90"/><rect class="fuel" x="133" y="360" width="6" height="90"/><rect class="fuel" x="143" y="360" width="6" height="90"/><rect class="fuel" x="153" y="360" width="6" height="90"/><rect class="fuel" x="163" y="360" width="6" height="90"/><rect class="fuel" x="173" y="360" width="6" height="90"/><rect class="fuel" x="183" y="360" width="6" height="90"/></g><rect class="hit" x="104" y="352" width="92" height="104"/></g>
+
+          <!-- protection system wiring -->
+          <g class="wires">
+            <path class="sig" data-sig="0" d="M225 247V142H552V130H574"/><path class="sig" data-sig="1" d="M250 247V130H574"/><path class="sig" data-sig="2" d="M275 247V118H552V130H574"/>
+            <path class="trip" data-trip d="M606 130H632V100H151V150M126 150H176M126 150V166M151 150V166M176 150V166"/>
+          </g>
+          
+          <g class="part bank" data-part="bank0" data-kind="bank" data-i="0" tabindex="0" role="button">
+            <line class="shaft" x1="121" x2="121" y1="184" y2="230"/><line class="shaft" x1="131" x2="131" y1="184" y2="230"/><rect class="rod" x="119.5" y="230" width="3" height="100"/><rect class="rod" x="129.5" y="230" width="3" height="100"/>
+            <rect class="body" x="116" y="166" width="20" height="18"/><text class="num-t" x="126" y="178.5" text-anchor="middle">1</text>
+            <rect class="hit" x="110" y="160" width="32" height="32"/>
+          </g>
+          <g class="part bank" data-part="bank1" data-kind="bank" data-i="1" tabindex="0" role="button">
+            <line class="shaft" x1="141" x2="141" y1="184" y2="230"/><line class="shaft" x1="161" x2="161" y1="184" y2="230"/><rect class="rod" x="139.5" y="230" width="3" height="100"/><rect class="rod" x="159.5" y="230" width="3" height="100"/>
+            <rect class="body" x="141" y="166" width="20" height="18"/><text class="num-t" x="151" y="178.5" text-anchor="middle">2</text>
+            <rect class="hit" x="135" y="160" width="32" height="32"/>
+          </g>
+          <g class="part bank" data-part="bank2" data-kind="bank" data-i="2" tabindex="0" role="button">
+            <line class="shaft" x1="171" x2="171" y1="184" y2="230"/><line class="shaft" x1="181" x2="181" y1="184" y2="230"/><rect class="rod" x="169.5" y="230" width="3" height="100"/><rect class="rod" x="179.5" y="230" width="3" height="100"/>
+            <rect class="body" x="166" y="166" width="20" height="18"/><text class="num-t" x="176" y="178.5" text-anchor="middle">3</text>
+            <rect class="hit" x="160" y="160" width="32" height="32"/>
+          </g>
+          
+          <g class="part sensor" data-part="sensor0" data-kind="sensor" data-i="0" tabindex="0" role="button">
+            <path class="ln stub" d="M225 263V285"/>
+            <rect class="body" x="216" y="247" width="18" height="16"/><text class="num-t" x="225" y="258.5" text-anchor="middle">T1</text>
+            <rect class="hit" x="213" y="243" width="24" height="24"/>
+          </g>
+          <g class="part sensor" data-part="sensor1" data-kind="sensor" data-i="1" tabindex="0" role="button">
+            <path class="ln stub" d="M250 263V285"/>
+            <rect class="body" x="241" y="247" width="18" height="16"/><text class="num-t" x="250" y="258.5" text-anchor="middle">T2</text>
+            <rect class="hit" x="238" y="243" width="24" height="24"/>
+          </g>
+          <g class="part sensor" data-part="sensor2" data-kind="sensor" data-i="2" tabindex="0" role="button">
+            <path class="ln stub" d="M275 263V285"/>
+            <rect class="body" x="266" y="247" width="18" height="16"/><text class="num-t" x="275" y="258.5" text-anchor="middle">T3</text>
+            <rect class="hit" x="263" y="243" width="24" height="24"/>
+          </g>
+          <g class="voter tipzone" data-tip="voter" role="img" aria-label="Two-out-of-three trip vote"><path class="body" d="M590 114L606 130L590 146L574 130Z"/><text class="num-t" x="590" y="133.2" text-anchor="middle">2/3</text><rect class="hit" x="570" y="110" width="40" height="40"/></g>
+
+          <!-- coolant pumps -->
+          
+          <g class="part pump" data-part="pump0" data-kind="pump" data-i="0" tabindex="0" role="button">
+            <circle class="ring" cx="251" cy="395" r="13.5"/>
+            <circle class="body" cx="251" cy="395" r="9"/><text class="num-t" x="251" y="398.4" text-anchor="middle">A</text>
+            <circle class="hit" cx="251" cy="395" r="15"/>
+          </g>
+          <g class="part pump" data-part="pump1" data-kind="pump" data-i="1" tabindex="0" role="button">
+            <circle class="ring" cx="251" cy="425" r="13.5"/>
+            <circle class="body" cx="251" cy="425" r="9"/><text class="num-t" x="251" y="428.4" text-anchor="middle">B</text>
+            <circle class="hit" cx="251" cy="425" r="15"/>
+          </g>
+          <g class="part pump" data-part="pump2" data-kind="pump" data-i="2" tabindex="0" role="button">
+            <circle class="ring" cx="251" cy="455" r="13.5"/>
+            <circle class="body" cx="251" cy="455" r="9"/><text class="num-t" x="251" y="458.4" text-anchor="middle">C</text>
+            <circle class="hit" cx="251" cy="455" r="15"/>
+          </g>
+
+          <!-- secondary side & grid -->
+          <g class="tipzone" data-tip="turbine" role="img" aria-label="Turbine"><rect class="hit" x="540" y="206" width="100" height="92"/></g>
+          <g class="tipzone" data-tip="gen" role="img" aria-label="Generator"><g data-gen><path class="ln" d="M690 252L690 226M690 252L667.3 265M690 252L712.7 265"/></g><rect class="hit" x="662" y="224" width="56" height="56"/></g>
+          <path class="grid-line" data-grid d="M718 252H800"/>
+          <g class="tipzone" data-tip="sg" role="img" aria-label="Steam generator"><rect class="hit" x="300" y="232" width="72" height="222"/></g>
+          <g class="tipzone" data-tip="tower" role="img" aria-label="Cooling tower"><rect class="hit" x="696" y="340" width="60" height="160"/></g>
+
+          <g data-plume></g>
+          <g data-packets></g>
+
+          <!-- labels -->
+          <g class="lbls">
+            <text class="lbl" x="42" y="232">containment</text>
+            <text class="lbl" x="150" y="490" text-anchor="middle">reactor vessel</text>
+            <text class="lbl" x="108" y="177" text-anchor="end">rod banks</text>
+            <text class="lbl" x="250" y="306" text-anchor="middle">outlet sensors</text>
+            <text class="lbl" x="251" y="480" text-anchor="middle">pumps</text>
+            <text class="lbl" x="336" y="472" text-anchor="middle">steam generator</text>
+            <text class="lbl" x="590" y="162" text-anchor="middle">trip logic</text>
+            <text class="lbl" x="440" y="182" text-anchor="middle">steam</text>
+            <text class="lbl" x="512" y="346" text-anchor="middle">feedwater</text>
+            <text class="lbl" x="590" y="198" text-anchor="middle">turbine</text>
+            <text class="lbl" x="690" y="298" text-anchor="middle">generator</text>
+            <text class="lbl" x="600" y="390" text-anchor="middle">condenser</text>
+            <text class="lbl" x="726" y="516" text-anchor="middle">cooling tower</text>
+            <text class="lbl" x="800" y="516" text-anchor="middle">grid</text>
+          </g>
+        </svg>
+        <div class="rx-tip" data-tip-box role="status"></div>
+        <div class="rx-read">
+          <div><span class="label">Core temperature</span><span class="num v"><span data-temp>315</span><small>°C</small></span></div>
+          <div><span class="label">Grid output</span><span class="num v"><span data-mwe>1,000</span><small>MWe</small></span></div>
+          <div><span class="label">Component availability</span><span class="num v" data-comp>100.00%</span></div>
+          <div><span class="label">Safety-function availability</span><span class="num v ok" data-sys>100.00%</span></div>
+        </div>
+        <div class="rx-foot">
+          <div class="rx-log" aria-live="off"><span class="label">Event log</span><ol data-log><li>t+0.0s  plant online — 3/3 pumps, 3/3 channels, 3/3 rod banks</li></ol></div>
+          <div class="rx-ctl"><span class="rx-hint">Click a pump, sensor or rod bank to fail it.</span><div><button type="button" data-act="fail">Fail something</button><button type="button" data-act="scram">Scram</button><button type="button" data-act="repair">Repair all</button></div></div>
+        </div>
+      </figure></div>
+        <aside class="pg-side">
+          <p class="label">The reliability idea</p>
+          <h2 class="h3">Redundancy that votes</h3>
+          <div class="muted pg-body"><p>Three independent temperature channels feed a 2-out-of-3 vote. One faulty channel can neither shut the plant down by mistake nor stop a real shutdown. Three pumps share the cooling duty, and any two are enough.</p></div>
+          <p class="label" style="margin-top:1.5rem">Try this</p>
+          <ol class="pg-try"><li>Fail one pump: output does not move. The other two carry the load.</li><li>Fail two pumps: the core heats, two channels agree, and the rods drop.</li><li>Fail two sensors that read high: the plant trips safely, because the logic fails towards shutdown.</li></ol>
+          <p class="sample-note" style="margin-top:1.5rem">Simplified models for intuition, not engineering analysis.</p>
+        </aside>
+      </div>
+    </section><section class="pg-panel" id="panel-rocket" role="tabpanel" aria-labelledby="tab-rocket" hidden>
+      <div class="pg-grid">
+        <div class="pg-fig"><figure class="rx alt" data-rocket-sim>
+        <figcaption class="rx-head"><span class="label">Launch vehicle — nine engines, three flight computers</span><span class="rx-state" data-state><i></i><b>On the pad</b></span></figcaption>
+        <svg viewBox="0 0 820 470" class="rx-svg" role="group" aria-label="Interactive rocket launch. Nine engines can fail one by one while the rest throttle up; three flight computers vote on steering. Activate any engine or computer to fail it.">
+          <g data-ticks><g data-tick="1"><path class="ln faint" d="M30 0H520"/><text class="lbl" x="526" y="3.5">1 km</text></g><g data-tick="2"><path class="ln faint" d="M30 0H520"/><text class="lbl" x="526" y="3.5">2 km</text></g><g data-tick="5"><path class="ln faint" d="M30 0H520"/><text class="lbl" x="526" y="3.5">5 km</text></g><g data-tick="10"><path class="ln faint" d="M30 0H520"/><text class="lbl" x="526" y="3.5">10 km</text></g><g data-tick="20"><path class="ln faint" d="M30 0H520"/><text class="lbl" x="526" y="3.5">20 km</text></g><g data-tick="50"><path class="ln faint" d="M30 0H520"/><text class="lbl" x="526" y="3.5">50 km</text></g><g data-tick="100"><path class="ln faint" d="M30 0H520"/><text class="lbl" x="526" y="3.5">100 km</text></g><g data-tick="200"><path class="ln faint" d="M30 0H520"/><text class="lbl" x="526" y="3.5">200 km</text></g><g data-tick="300"><path class="ln faint" d="M30 0H520"/><text class="lbl" x="526" y="3.5">300 km</text></g></g>
+          <g data-ground><path class="ln soft" d="M0 0H540"/><path class="ln" d="M330 0V-190M330 -190H300M330 -150H300M330 -110H300M330 -70H300M330 -30H300"/><path class="ln faint" d="M0 4H540M0 8H540"/></g>
+          <g data-rocket>
+            <g data-flames></g>
+            <path class="ln fin" d="M-18 -34L-36 2L-18 -4ZM18 -34L36 2L18 -4Z"/>
+            <path class="rk-body" d="M-18 0V-170Q-18 -205 0 -228Q18 -205 18 -170V0Z"/>
+            <path class="ln" d="M-18 -112H18M-18 -128H18"/>
+            <path class="ln" d="M-14 0L-17 9H-7L-4 0M-3 0L-6 9H6L3 0M4 0L7 9H17L14 0"/>
+          </g>
+          <g data-boom></g>
+          <g class="lbls"><text class="lbl" x="44" y="30">altitude (log scale)</text><text class="lbl" x="650" y="52" text-anchor="middle">engines, seen from below</text><text class="lbl" x="650" y="270" text-anchor="middle">flight computers</text><text class="lbl" x="650" y="408" text-anchor="middle">steering = median of three</text></g>
+          <g class="sp">
+          <g class="part engine" data-part="eng0" data-kind="engine" data-i="0" tabindex="0" role="button"><circle class="body" cx="600" cy="100" r="17"/><circle class="ln" cx="600" cy="100" r="8"/><text class="num-t" x="600" y="103.4" text-anchor="middle">1</text><circle class="hit" cx="600" cy="100" r="20"/></g>
+          <g class="part engine" data-part="eng1" data-kind="engine" data-i="1" tabindex="0" role="button"><circle class="body" cx="650" cy="100" r="17"/><circle class="ln" cx="650" cy="100" r="8"/><text class="num-t" x="650" y="103.4" text-anchor="middle">2</text><circle class="hit" cx="650" cy="100" r="20"/></g>
+          <g class="part engine" data-part="eng2" data-kind="engine" data-i="2" tabindex="0" role="button"><circle class="body" cx="700" cy="100" r="17"/><circle class="ln" cx="700" cy="100" r="8"/><text class="num-t" x="700" y="103.4" text-anchor="middle">3</text><circle class="hit" cx="700" cy="100" r="20"/></g>
+          <g class="part engine" data-part="eng3" data-kind="engine" data-i="3" tabindex="0" role="button"><circle class="body" cx="600" cy="150" r="17"/><circle class="ln" cx="600" cy="150" r="8"/><text class="num-t" x="600" y="153.4" text-anchor="middle">4</text><circle class="hit" cx="600" cy="150" r="20"/></g>
+          <g class="part engine" data-part="eng4" data-kind="engine" data-i="4" tabindex="0" role="button"><circle class="body" cx="650" cy="150" r="17"/><circle class="ln" cx="650" cy="150" r="8"/><text class="num-t" x="650" y="153.4" text-anchor="middle">5</text><circle class="hit" cx="650" cy="150" r="20"/></g>
+          <g class="part engine" data-part="eng5" data-kind="engine" data-i="5" tabindex="0" role="button"><circle class="body" cx="700" cy="150" r="17"/><circle class="ln" cx="700" cy="150" r="8"/><text class="num-t" x="700" y="153.4" text-anchor="middle">6</text><circle class="hit" cx="700" cy="150" r="20"/></g>
+          <g class="part engine" data-part="eng6" data-kind="engine" data-i="6" tabindex="0" role="button"><circle class="body" cx="600" cy="200" r="17"/><circle class="ln" cx="600" cy="200" r="8"/><text class="num-t" x="600" y="203.4" text-anchor="middle">7</text><circle class="hit" cx="600" cy="200" r="20"/></g>
+          <g class="part engine" data-part="eng7" data-kind="engine" data-i="7" tabindex="0" role="button"><circle class="body" cx="650" cy="200" r="17"/><circle class="ln" cx="650" cy="200" r="8"/><text class="num-t" x="650" y="203.4" text-anchor="middle">8</text><circle class="hit" cx="650" cy="200" r="20"/></g>
+          <g class="part engine" data-part="eng8" data-kind="engine" data-i="8" tabindex="0" role="button"><circle class="body" cx="700" cy="200" r="17"/><circle class="ln" cx="700" cy="200" r="8"/><text class="num-t" x="700" y="203.4" text-anchor="middle">9</text><circle class="hit" cx="700" cy="200" r="20"/></g></g>
+          <path class="sig" data-sig="0" d="M590 320V345H650"/><path class="sig" data-sig="1" d="M650 320V345"/><path class="sig" data-sig="2" d="M710 320V345H650"/>
+          <g class="voter" data-tip="vote" role="img" aria-label="Steering vote"><path class="body" d="M650 340L666 358L650 376L634 358Z"/><text class="num-t" x="650" y="361.2" text-anchor="middle">2/3</text><rect class="hit" x="630" y="338" width="40" height="40"/></g>
+          <g class="sp">
+          <g class="part fc" data-part="fc0" data-kind="fc" data-i="0" tabindex="0" role="button"><rect class="body" x="570" y="290" width="40" height="30"/><text class="num-t" x="590" y="309" text-anchor="middle">FCA</text><rect class="hit" x="566" y="286" width="48" height="38"/></g>
+          <g class="part fc" data-part="fc1" data-kind="fc" data-i="1" tabindex="0" role="button"><rect class="body" x="630" y="290" width="40" height="30"/><text class="num-t" x="650" y="309" text-anchor="middle">FCB</text><rect class="hit" x="626" y="286" width="48" height="38"/></g>
+          <g class="part fc" data-part="fc2" data-kind="fc" data-i="2" tabindex="0" role="button"><rect class="body" x="690" y="290" width="40" height="30"/><text class="num-t" x="710" y="309" text-anchor="middle">FCC</text><rect class="hit" x="686" y="286" width="48" height="38"/></g></g>
+          <path class="ln" d="M650 376V396"/>
+        </svg>
+        <div class="rx-tip" data-tip-box role="status"></div>
+        <div class="rx-read">
+          <div><span class="label">Altitude</span><span class="num v"><span data-alt>0.0</span><small>km</small></span></div>
+          <div><span class="label">Velocity</span><span class="num v"><span data-vel>0</span><small>m/s</small></span></div>
+          <div><span class="label">Thrust</span><span class="num v"><span data-thr>0</span><small>%</small></span></div>
+          <div><span class="label">Propellant</span><span class="num v"><span data-fuel>100</span><small>%</small></span></div>
+        </div>
+        <div class="rx-foot">
+          <div class="rx-log" aria-live="off"><span class="label">Flight log</span><ol data-log><li>t+0s  vehicle on the pad — 9/9 engines, 3/3 computers</li></ol></div>
+          <div class="rx-ctl"><span class="rx-hint">Click an engine or computer to fail it, then launch.</span><div><button type="button" data-act="launch">Launch</button><button type="button" data-act="fail">Fail something</button><button type="button" data-act="repair">Repair all</button><button type="button" data-act="reset">Reset</button></div></div>
+        </div>
+      </figure></div>
+        <aside class="pg-side">
+          <p class="label">The reliability idea</p>
+          <h2 class="h3">Engine-out capability and triple-modular computers</h3>
+          <div class="muted pg-body"><p>Nine engines run at 80% throttle, which leaves headroom: when one fails, the survivors throttle up and the trajectory does not change. Three flight computers steer by median vote, so a single rogue computer is outvoted. Radiation upsets are transient, so they reboot and rejoin.</p></div>
+          <p class="label" style="margin-top:1.5rem">Try this</p>
+          <ol class="pg-try"><li>Fail one engine and launch. The flight log shows the compensation, and the result matches a clean flight.</li><li>Fail four engines before launch. Thrust is below weight, so the vehicle never leaves the pad.</li><li>Fail two flight computers at once. The vote can now be wrong, and range safety ends the flight.</li></ol>
+          <p class="sample-note" style="margin-top:1.5rem">Simplified models for intuition, not engineering analysis.</p>
+        </aside>
+      </div>
+    </section><section class="pg-panel" id="panel-engine" role="tabpanel" aria-labelledby="tab-engine" hidden>
+      <div class="pg-grid">
+        <div class="pg-fig"><figure class="rx alt" data-engine-sim>
+        <figcaption class="rx-head"><span class="label">Turbofan — dual fuel pumps, dual-channel FADEC, one main bearing</span><span class="rx-state" data-state><i></i><b>Running</b></span></figcaption>
+        <svg viewBox="0 0 820 430" class="rx-svg" role="group" aria-label="Interactive jet engine. Two fuel pumps and two control channels are redundant; the main bearing and the turbine blades are single points of failure. Activate a part to fail it.">
+          <path class="ln" d="M60 150C60 110 100 88 150 88H610C670 88 720 118 775 170M60 250C60 290 100 312 150 312H610C670 312 720 282 775 230"/>
+          <path class="ln faint" d="M170 150L340 172H560L700 178L760 190M170 250L340 228H560L700 222L760 210"/>
+          <path class="ln" d="M70 200Q100 172 112 150V250Q100 228 70 200Z"/>
+          <path class="ln blades fan" data-fan d="M100 108V292M108 108V292M116 108V292"/>
+          <path class="ln blades" data-comp d="M182 151.6V248.4M194 153.1V246.9M206 154.7V245.3M218 156.2V243.8M230 157.8V242.2M242 159.4V240.6M254 160.9V239.1M266 162.5V237.5M278 164.0V236.0M290 165.6V234.4M302 167.2V232.8M314 168.7V231.3M326 170.3V229.7M338 171.8V228.2"/>
+          <rect class="ln" x="345" y="168" width="100" height="64" rx="14"/>
+          <g data-flame><path class="flame" d="M360 200Q380 176 400 200Q420 224 432 200Q420 186 400 200Q380 214 360 200Z"/></g>
+          <path class="ln" d="M455 172L560 150V250L455 228Z"/><path class="ln blades" data-turb d="M466 147.8V252.2M478 145.4V254.6M490 143.0V257.0M502 140.6V259.4M514 138.2V261.8M526 135.8V264.2M538 133.4V266.6M550 131.0V269.0"/>
+          <path class="ln" d="M112 200H560"/>
+          <path class="ln faint" d="M560 150L700 178V222L560 250"/>
+          <g data-exhaust><path class="ln exh" d="M720 175H800M730 200H810M720 225H800"/></g>
+          <!-- fuel system -->
+          <rect class="ln" x="90" y="345" width="80" height="40" rx="6"/><rect class="tank" data-tank x="94" y="349" width="72" height="32" rx="4"/>
+          <defs><path id="e-in" d="M170 365H225"/><path id="e-bus" d="M225 335V395M305 335V395"/><path id="e-ba" d="M225 335H305"/><path id="e-bb" d="M225 395H305"/><path id="e-out" d="M305 365H395V232"/></defs>
+          <g class="pipes-o"><use href="#e-in"/><use href="#e-bus"/><use href="#e-ba"/><use href="#e-bb"/><use href="#e-out"/></g><g class="pipes-i"><use href="#e-in"/><use href="#e-bus"/><use href="#e-ba"/><use href="#e-bb"/><use href="#e-out"/></g>
+          <path class="ln" d="M386 300L395 292L404 300L395 308Z"/>
+          <path class="sig" data-sig="0" d="M470 348H410V300H404"/><path class="sig" data-sig="1" d="M470 385H420V300H404"/>
+          <g data-packets></g>
+          <g class="part pump" data-part="pump0" data-kind="pump" data-i="0" tabindex="0" role="button"><circle class="ring" cx="265" cy="335" r="13.5"/><circle class="body" cx="265" cy="335" r="9"/><text class="num-t" x="265" y="338.4" text-anchor="middle">A</text><circle class="hit" cx="265" cy="335" r="15"/></g><g class="part pump" data-part="pump1" data-kind="pump" data-i="1" tabindex="0" role="button"><circle class="ring" cx="265" cy="395" r="13.5"/><circle class="body" cx="265" cy="395" r="9"/><text class="num-t" x="265" y="398.4" text-anchor="middle">B</text><circle class="hit" cx="265" cy="395" r="15"/></g>
+          <g class="part fadec" data-part="fadec0" data-kind="fadec" data-i="0" tabindex="0" role="button"><rect class="body" x="470" y="335" width="76" height="26"/><text class="num-t" x="508" y="351.4" text-anchor="middle">FADEC A</text><rect class="hit" x="466" y="331" width="84" height="34"/></g><g class="part fadec" data-part="fadec1" data-kind="fadec" data-i="1" tabindex="0" role="button"><rect class="body" x="470" y="372" width="76" height="26"/><text class="num-t" x="508" y="388.4" text-anchor="middle">FADEC B</text><rect class="hit" x="466" y="368" width="84" height="34"/></g>
+          <g class="part bearing" data-part="bearing" data-kind="bearing" data-i="0" tabindex="0" role="button"><rect class="body" x="140" y="188" width="18" height="24"/><text class="num-t" x="149" y="203" text-anchor="middle">B</text><rect class="hit" x="134" y="182" width="30" height="36"/></g>
+          <g class="part blade" data-part="blade" data-kind="blade" data-i="0" tabindex="0" role="button"><rect class="hit" x="455" y="150" width="105" height="100"/><rect class="bladebox" x="455" y="150" width="105" height="100"/></g>
+          <g class="lbls"><text class="lbl" x="95" y="78">fan</text><text class="lbl" x="255" y="140" text-anchor="middle">compressor</text><text class="lbl" x="395" y="158" text-anchor="middle">combustor</text><text class="lbl" x="508" y="140" text-anchor="middle">turbine</text><text class="lbl" x="745" y="260" text-anchor="middle">exhaust</text><text class="lbl" x="130" y="402" text-anchor="middle">fuel tank</text><text class="lbl" x="265" y="418" text-anchor="middle">fuel pumps</text><text class="lbl" x="508" y="420" text-anchor="middle">engine control</text><text class="lbl" x="149" y="230" text-anchor="middle">bearing</text><text class="lbl" x="508" y="268" text-anchor="middle">blades</text><text class="lbl" x="395" y="326" text-anchor="middle">fuel valve</text></g>
+        </svg>
+        <div class="rx-tip" data-tip-box role="status"></div>
+        <div class="rx-read">
+          <div><span class="label">Thrust</span><span class="num v"><span data-thrust>0</span><small>kN</small></span></div>
+          <div><span class="label">Exhaust gas temp.</span><span class="num v"><span data-egt>0</span><small>°C</small></span></div>
+          <div><span class="label">Component availability</span><span class="num v" data-comp>100.00%</span></div>
+          <div><span class="label">Engine availability</span><span class="num v ok" data-sys>100.00%</span></div>
+        </div>
+        <div class="rx-foot">
+          <div class="rx-log" aria-live="off"><span class="label">Event log</span><ol data-log><li>t+0s  engine running — 2/2 pumps, 2/2 control channels</li></ol></div>
+          <div class="rx-ctl"><label class="rx-lever"><span class="rx-hint">Throttle <b data-lever-n>70</b>%</span><input type="range" min="10" max="100" value="70" data-lever aria-label="Throttle"></label><div><button type="button" data-act="fail">Fail something</button><button type="button" data-act="repair">Repair all</button></div></div>
+        </div>
+      </figure></div>
+        <aside class="pg-side">
+          <p class="label">The reliability idea</p>
+          <h2 class="h3">Redundant parts and single points of failure</h3>
+          <div class="muted pg-body"><p>Two fuel pumps and two control channels are redundant, so losing one costs little. The main bearing and the turbine blades have no spare: when they fail the engine is degraded or stopped. Good design puts the redundancy where failures are likely and keeps the unspared parts few and well inspected.</p></div>
+          <p class="label" style="margin-top:1.5rem">Try this</p>
+          <ol class="pg-try"><li>Fail pump A: thrust is capped near 60% at full throttle, but the engine keeps running.</li><li>Fail both FADEC channels with the throttle high: the thrust lever stops responding and nothing limits the temperature.</li><li>Fail the main bearing: vibration trips the engine at once.</li></ol>
+          <p class="sample-note" style="margin-top:1.5rem">Simplified models for intuition, not engineering analysis.</p>
+        </aside>
+      </div>
+    </section>
+</div></section>
+    <section class="founder-strip" aria-label="Founder">
+    <div class="wrap"><span class="label">Founded by</span><div class="fcard compact" data-founder></div></div>
+  </section>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="data/site.js"></script>
+  <script src="data/domains.js"></script>
+  <script src="data/resources.js"></script>
+  <script src="data/blog.js"></script>
+  <script src="data/projects.js"></script>
+  <script src="data/team.js"></script>
+  <script src="assets/js/site.js"></script>
+
+  <script src="assets/js/visuals.js"></script>
+  <script src="assets/js/sims.js"></script>
+  <script src="assets/js/pages.js"></script>
+</body>
+</html>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Resource Hub — The Reliability Foundation</title>
   <meta name="description" content="A curated technical library on reliability: research papers, books, lecture notes, tools, datasets, tutorials and interview preparation.">
-  <meta name="theme-color" content="#f5f2ea">
+  <meta name="theme-color" content="#fbfbfa">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Reliability Foundation">
@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/css/style.css">
 
-  <script>document.documentElement.classList.add('js')</script>
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
 </head>
 <body data-page="resources">
   <a class="skip" href="#main">Skip to content</a>
@@ -59,9 +59,12 @@
     </div>
     <div class="rlist" data-list></div>
     <div class="none" data-none hidden><p class="h3">Nothing matches — yet.</p><p class="muted">Know a good resource for this? <a href="https://github.com/reliability-foundation/website/issues/new?template=suggest-resource.yml" data-link="issue:suggest-resource.yml">Suggest it on GitHub</a>.</p></div>
-    <div class="suggest"><p><strong>Missing something?</strong> <span class="muted">Resources are added by pull request to data/resources.js, or by opening an issue.</span></p><a class="btn btn-ghost" href="https://github.com/reliability-foundation/website/issues/new?template=suggest-resource.yml" data-link="issue:suggest-resource.yml" rel="noopener">Suggest a resource <span class="arr">↗</span></a></div>
+    <div class="suggest"><p><strong>Missing something?</strong> <span class="muted">Resources are added by pull request to data/resources.js, or by opening an issue.</span></p><a class="btn btn-ghost" href="https://github.com/reliability-foundation/website/issues/new?template=suggest-resource.yml" data-link="issue:suggest-resource.yml" rel="noopener">Suggest a resource</a></div>
   </div>
 </div></section>
+    <section class="founder-strip" aria-label="Founder">
+    <div class="wrap"><span class="label">Founded by</span><div class="fcard compact" data-founder></div></div>
+  </section>
   </main>
   <div id="site-footer"></div>
 

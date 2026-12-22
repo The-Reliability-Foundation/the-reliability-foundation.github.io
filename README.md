@@ -36,7 +36,7 @@ assets/js/site.js              header, mega-menus, footer, search, animations, M
 assets/js/pages.js             fills each page from the data files
 assets/js/visuals.js           the two animated homepage figures
 assets/vendor/                 marked, KaTeX, Prism, Mermaid — stored locally, no CDN needed
-assets/fonts/                  Newsreader, Instrument Sans, IBM Plex Mono — self-hosted
+assets/fonts/                  Instrument Sans, IBM Plex Mono — self-hosted
 
 scripts/check.mjs              content checker (needs only Node, nothing to install)
 docs/MAINTAINING.md            step-by-step: add a domain, article, resource, project, person

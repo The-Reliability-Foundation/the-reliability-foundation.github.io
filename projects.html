@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projects & Collaborations — The Reliability Foundation</title>
   <meta name="description" content="Research projects, open-source tools, collaborations and advisory engagements of The Reliability Foundation.">
-  <meta name="theme-color" content="#f5f2ea">
+  <meta name="theme-color" content="#fbfbfa">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Reliability Foundation">
@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/css/style.css">
 
-  <script>document.documentElement.classList.add('js')</script>
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
 </head>
 <body data-page="projects">
   <a class="skip" href="#main">Skip to content</a>
@@ -44,8 +44,11 @@
 <section class="section-sm dark"><div class="wrap cta">
   <h2 class="h2">Have a problem worth solving <span class="fade">in public?</span></h2>
   <div class="cta-r"><p class="muted">Propose a research question, a tool, or a collaboration. Organisations interested in an independent reliability review can start through the contact page.</p>
-  <div class="cta-b"><a class="btn" href="https://github.com/reliability-foundation/website/issues/new?template=propose-project.yml" data-link="issue:propose-project.yml" rel="noopener">Propose a project <span class="arr">↗</span></a><a class="btn btn-ghost" href="contact.html">Advisory enquiries <span class="arr">→</span></a></div></div>
+  <div class="cta-b"><a class="btn" href="https://github.com/reliability-foundation/website/issues/new?template=propose-project.yml" data-link="issue:propose-project.yml" rel="noopener">Propose a project</a><a class="btn btn-ghost" href="contact.html">Advisory enquiries</a></div></div>
 </div></section>
+    <section class="founder-strip" aria-label="Founder">
+    <div class="wrap"><span class="label">Founded by</span><div class="fcard compact" data-founder></div></div>
+  </section>
   </main>
   <div id="site-footer"></div>
 

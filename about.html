@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About — The Reliability Foundation</title>
   <meta name="description" content="The Reliability Foundation is an independent, open-source research and knowledge initiative advancing reliability engineering across disciplines.">
-  <meta name="theme-color" content="#f5f2ea">
+  <meta name="theme-color" content="#fbfbfa">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Reliability Foundation">
@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/css/style.css">
 
-  <script>document.documentElement.classList.add('js')</script>
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
 </head>
 <body data-page="about">
   <a class="skip" href="#main">Skip to content</a>
@@ -57,8 +57,8 @@
 <section class="section"><div class="wrap">
   <div class="sec-head"><p class="label">Audiences</p><div><h2 class="h2" data-reveal>One site, <span class="fade">two kinds of visitor.</span></h2></div></div>
   <div class="two">
-    <div data-reveal><h3 class="h3">For organisations</h3><p class="muted">Credible, referenced technical work; transparent methods; an advisory practice whose approach you can read before you call.</p><a class="link-arrow" href="projects.html">See our work <span class="arr">→</span></a></div>
-    <div data-reveal style="--d:1"><h3 class="h3">For students and engineers</h3><p class="muted">Structured paths, the best free material we can find, interview preparation, and a place to contribute with review from people further along.</p><a class="link-arrow" href="learn.html">Start learning <span class="arr">→</span></a></div>
+    <div data-reveal><h3 class="h3">For organisations</h3><p class="muted">Credible, referenced technical work; transparent methods; an advisory practice whose approach you can read before you call.</p><a class="link-arrow" href="projects.html">See our work</a></div>
+    <div data-reveal style="--d:1"><h3 class="h3">For students and engineers</h3><p class="muted">Structured paths, the best free material we can find, interview preparation, and a place to contribute with review from people further along.</p><a class="link-arrow" href="learn.html">Start learning</a></div>
   </div>
 </div></section>
 <section class="section-sm wash"><div class="wrap gov">
@@ -66,6 +66,9 @@
   <div class="prose"><p>The Foundation is an independent initiative. It does not claim affiliation with any university, company or public body, and contributors list only affiliations they are entitled to state.</p>
   <p>Decisions about content are made in public through GitHub issues and pull requests. Advisory engagements, if any, are disclosed on the projects page; their methods are published wherever the client agrees.</p></div>
 </div></section>
+    <section class="founder-strip" aria-label="Founder">
+    <div class="wrap"><span class="label">Founded by</span><div class="fcard compact" data-founder></div></div>
+  </section>
   </main>
   <div id="site-footer"></div>
 

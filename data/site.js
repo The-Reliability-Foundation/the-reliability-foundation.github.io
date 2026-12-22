@@ -21,12 +21,13 @@ TRF.site = {
 };
 
 // Primary navigation. "menu" items get a mega-menu generated from data.
-TRF.nav = [
-  { label: 'Team & Network', href: 'team.html' },
-  { label: 'Projects & Collaborations', href: 'projects.html' },
-  { label: 'Blogs', href: 'blog.html' },
-  { label: 'Learning Paths', href: 'learn.html', menu: 'domains' },
-  { label: 'Resource Hub', href: 'resources.html', menu: 'resources' },
+TRF.nav = [   // rank: lower hides first when the bar runs out of room (it moves into "More")
+  { label: 'Team & Network', href: 'team.html', rank: 1 },
+  { label: 'Projects & Collaborations', href: 'projects.html', rank: 2 },
+  { label: 'Blogs', href: 'blog.html', rank: 3 },
+  { label: 'Learning Paths', href: 'learn.html', menu: 'domains', rank: 6 },
+  { label: 'Resource Hub', href: 'resources.html', menu: 'resources', rank: 5 },
+  { label: 'Playground', href: 'playground.html', rank: 4 },
 ];
 TRF.generalNav = [
   { label: 'Home', href: 'index.html' },
@@ -36,7 +37,7 @@ TRF.generalNav = [
 TRF.footerNav = [
   { title: 'Foundation', links: [['About', 'about.html'], ['Team & Network', 'team.html'], ['Contact', 'contact.html']] },
   { title: 'Our Work', links: [['Projects & Collaborations', 'projects.html'], ['Blogs & Publications', 'blog.html']] },
-  { title: 'Knowledge', links: [['Learning Paths', 'learn.html'], ['Resource Hub', 'resources.html'], ['Search', 'search.html']] },
+  { title: 'Knowledge', links: [['Learning Paths', 'learn.html'], ['Resource Hub', 'resources.html'], ['Playground', 'playground.html'], ['Search', 'search.html']] },
   { title: 'Contribute', links: [['Contribution guide', 'contribute.html']] },
 ];
 

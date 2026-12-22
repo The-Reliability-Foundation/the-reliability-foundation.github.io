@@ -71,7 +71,7 @@ console.log(`✓ Content OK — ${T.domains.length} domains, ${T.resources.lengt
 const site = process.argv[2];
 if (site) {
   const base = site.replace(/\/?$/, '/');
-  const pages = ['', 'about.html', 'contact.html', 'contribute.html', 'team.html', 'projects.html', 'blog.html', 'learn.html', 'resources.html', 'search.html', ...T.posts.map((p) => `blog/${p.id}.html`)];
+  const pages = ['', 'about.html', 'contact.html', 'contribute.html', 'team.html', 'projects.html', 'blog.html', 'learn.html', 'resources.html', 'search.html', 'playground.html', ...T.posts.map((p) => `blog/${p.id}.html`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${base}${p}</loc></url>`).join('\n')}\n</urlset>\n`;
   fs.writeFileSync(path.join(root, 'sitemap.xml'), xml);
   fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${base}sitemap.xml\n`);

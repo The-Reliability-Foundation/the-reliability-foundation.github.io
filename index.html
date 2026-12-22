@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Reliability Foundation — Building systems that deserve to be relied upon</title>
   <meta name="description" content="An independent, open-source research and knowledge initiative advancing reliability engineering and the science of reliable systems.">
-  <meta name="theme-color" content="#f5f2ea">
+  <meta name="theme-color" content="#fbfbfa">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Reliability Foundation">
@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="assets/css/style.css">
 
-  <script>document.documentElement.classList.add('js')</script>
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
 </head>
 <body data-page="home">
   <a class="skip" href="#main">Skip to content</a>
@@ -31,42 +31,137 @@
       <h1 class="display h-hero" data-split>Building systems that <em>deserve</em> to be relied upon.</h1>
       <p class="lede" data-reveal style="--d:4">Advancing the science and practice of reliability through research, engineering, open knowledge, and collaboration.</p>
       <div class="hero-cta" data-reveal style="--d:6">
-        <a class="btn" href="#work">Explore Our Work <span class="arr">→</span></a>
-        <a class="btn btn-ghost" href="#knowledge">Explore the Knowledge Hub <span class="arr">→</span></a>
+        <a class="btn" href="#work">Explore Our Work</a>
+        <a class="btn btn-ghost" href="#knowledge">Explore the Knowledge Hub</a>
       </div>
     </div>
     <div class="hero-vis" data-reveal style="--d:3">
-      <figure class="hd" data-hero-diagram>
-        <figcaption class="hd-head"><span class="label">Fig. 0 — Triple-modular redundancy, simulated live</span><span class="state" data-state><i></i><b>Nominal</b></span></figcaption>
-        <svg viewBox="0 0 720 440" class="hd-svg" role="img" aria-label="A system with three redundant replicas. When one replica fails, traffic flows through the other two and the service stays up.">
+      <figure class="rx" data-reactor>
+        <figcaption class="rx-head"><span class="label">Fig. 0 — Pressurised-water reactor, simulated live</span><span class="rx-state" data-state><i></i><b>Nominal</b></span></figcaption>
+        <svg viewBox="0 48 820 482" class="rx-svg" role="group" aria-label="Interactive schematic of a nuclear power plant. Three coolant pumps, three temperature sensors and three control-rod banks provide redundancy; a 2-of-3 vote trips the reactor. Activate any pump, sensor or rod bank to fail it and watch the plant ride through.">
           <defs>
-            <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="rgba(233,229,218,.12)"/></pattern>
-            <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v7" stroke="rgba(214,104,74,.45)" stroke-width="2"/></pattern>
+            <pattern id="rx-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><path d="M0 0v6" stroke="#b4472c" stroke-opacity=".5" stroke-width="2"/></pattern>
+            <radialGradient id="rx-glow" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="#a8c8e5" stop-opacity="1"/><stop offset="1" stop-color="#a8c8e5" stop-opacity="0"/></radialGradient>
+            <path id="p-primary" d="M200 285H334Q350 285 350 301V409Q350 425 334 425H290"/>
+            <path id="p-bus-r" d="M290 395V455"/><path id="p-bus-l" d="M212 395V455M212 425H200"/>
+            <path id="p-br-a" d="M290 395H212"/><path id="p-br-b" d="M290 425H212"/><path id="p-br-c" d="M290 455H212"/>
+            <path id="p-steam" d="M336 232V190H505V250H540"/><path id="p-exh" d="M590 283V336"/><path id="p-feed" d="M540 354H420V330H372"/><path id="p-cw" d="M660 354H703"/>
           </defs>
-          <rect width="720" height="440" fill="url(#dots)"/>
+
+          <!-- ground & structures -->
+          <path class="ln soft" d="M0 500H820"/>
+          <path class="ln" d="M30 500V210A220 150 0 0 1 470 210V500"/><path class="ln faint" d="M37 500V210A213 143 0 0 1 463 210V500"/>
+          <rect class="ln" x="100" y="250" width="100" height="220" rx="38"/><rect class="ln faint" x="105" y="255" width="90" height="210" rx="34"/>
+          <rect class="sg-water" x="304" y="300" width="64" height="150" rx="10"/><rect class="ln" x="300" y="232" width="72" height="222" rx="16"/>
+          <path class="ln" d="M540 236L640 206V298L540 266Z"/><path class="ln blades" d="M552 232.4V269.8M563 229.1V273.4M574 225.8V276.9M585 222.5V280.4M596 219.2V283.9M607 215.9V287.4M618 212.6V291.0M629 209.3V294.5"/>
+          <path class="ln" d="M640 252H662"/><circle class="ln" cx="690" cy="252" r="28"/>
+          <rect class="ln" x="540" y="336" width="120" height="36" rx="6"/><path class="ln faint" d="M550 346H650M550 354H650M550 362H650"/>
+          <path class="ln" d="M690 500C700 450 706 410 703 340H749C746 410 752 450 762 500Z"/><path class="ln faint" d="M697 470H755M701 430H751M703 390H749"/>
+          <path class="ln" d="M800 200L784 500M800 200L816 500M788 240H812M792 290H808M784 500H816"/><path class="ln faint" d="M788 240L808 290M812 240L792 290"/>
+
+          <!-- piping (outline, then fill, so junctions merge) -->
+          <g class="pipes-o"><use href="#p-primary"/><use href="#p-bus-r"/><use href="#p-bus-l"/><use href="#p-br-a"/><use href="#p-br-b"/><use href="#p-br-c"/><use href="#p-steam"/><use href="#p-exh"/><use href="#p-feed"/><use href="#p-cw"/></g>
+          <g class="pipes-i"><use href="#p-primary"/><use href="#p-bus-r"/><use href="#p-bus-l"/><use href="#p-br-a"/><use href="#p-br-b"/><use href="#p-br-c"/><use href="#p-steam"/><use href="#p-exh"/><use href="#p-feed"/><use href="#p-cw"/></g>
+          <path class="ln faint" d="M300 285H334Q350 285 350 301V409Q350 425 334 425H300"/>
+
+          <!-- core -->
+          <g class="tipzone" data-tip="core" role="img" aria-label="Reactor core"><rect class="core-glow" data-glow x="96" y="340" width="108" height="130" fill="url(#rx-glow)"/><g data-fuel><rect class="fuel" x="113" y="360" width="6" height="90"/><rect class="fuel" x="123" y="360" width="6" height="90"/><rect class="fuel" x="133" y="360" width="6" height="90"/><rect class="fuel" x="143" y="360" width="6" height="90"/><rect class="fuel" x="153" y="360" width="6" height="90"/><rect class="fuel" x="163" y="360" width="6" height="90"/><rect class="fuel" x="173" y="360" width="6" height="90"/><rect class="fuel" x="183" y="360" width="6" height="90"/></g><rect class="hit" x="104" y="352" width="92" height="104"/></g>
+
+          <!-- protection system wiring -->
           <g class="wires">
-            <path d="M36 220H80M190 220H230"/>
-            <path data-wire="a" d="M230 220V106H280M420 106H450V220H466"/>
-            <path data-wire="b" d="M230 220H280M420 220H466"/>
-            <path data-wire="c" d="M230 220V334H280M420 334H450V220H466"/>
-            <path d="M494 220H530M640 220H690"/>
+            <path class="sig" data-sig="0" d="M225 247V142H552V130H574"/><path class="sig" data-sig="1" d="M250 247V130H574"/><path class="sig" data-sig="2" d="M275 247V118H552V130H574"/>
+            <path class="trip" data-trip d="M606 130H632V100H151V150M126 150H176M126 150V166M151 150V166M176 150V166"/>
           </g>
-          <g class="routes"><path data-route="a" d="M36 220H230V106H450V220H690"/><path data-route="b" d="M36 220H690"/><path data-route="c" d="M36 220H230V334H450V220H690"/></g>
+          
+          <g class="part bank" data-part="bank0" data-kind="bank" data-i="0" tabindex="0" role="button">
+            <line class="shaft" x1="121" x2="121" y1="184" y2="230"/><line class="shaft" x1="131" x2="131" y1="184" y2="230"/><rect class="rod" x="119.5" y="230" width="3" height="100"/><rect class="rod" x="129.5" y="230" width="3" height="100"/>
+            <rect class="body" x="116" y="166" width="20" height="18"/><text class="num-t" x="126" y="178.5" text-anchor="middle">1</text>
+            <rect class="hit" x="110" y="160" width="32" height="32"/>
+          </g>
+          <g class="part bank" data-part="bank1" data-kind="bank" data-i="1" tabindex="0" role="button">
+            <line class="shaft" x1="141" x2="141" y1="184" y2="230"/><line class="shaft" x1="161" x2="161" y1="184" y2="230"/><rect class="rod" x="139.5" y="230" width="3" height="100"/><rect class="rod" x="159.5" y="230" width="3" height="100"/>
+            <rect class="body" x="141" y="166" width="20" height="18"/><text class="num-t" x="151" y="178.5" text-anchor="middle">2</text>
+            <rect class="hit" x="135" y="160" width="32" height="32"/>
+          </g>
+          <g class="part bank" data-part="bank2" data-kind="bank" data-i="2" tabindex="0" role="button">
+            <line class="shaft" x1="171" x2="171" y1="184" y2="230"/><line class="shaft" x1="181" x2="181" y1="184" y2="230"/><rect class="rod" x="169.5" y="230" width="3" height="100"/><rect class="rod" x="179.5" y="230" width="3" height="100"/>
+            <rect class="body" x="166" y="166" width="20" height="18"/><text class="num-t" x="176" y="178.5" text-anchor="middle">3</text>
+            <rect class="hit" x="160" y="160" width="32" height="32"/>
+          </g>
+          
+          <g class="part sensor" data-part="sensor0" data-kind="sensor" data-i="0" tabindex="0" role="button">
+            <path class="ln stub" d="M225 263V285"/>
+            <rect class="body" x="216" y="247" width="18" height="16"/><text class="num-t" x="225" y="258.5" text-anchor="middle">T1</text>
+            <rect class="hit" x="213" y="243" width="24" height="24"/>
+          </g>
+          <g class="part sensor" data-part="sensor1" data-kind="sensor" data-i="1" tabindex="0" role="button">
+            <path class="ln stub" d="M250 263V285"/>
+            <rect class="body" x="241" y="247" width="18" height="16"/><text class="num-t" x="250" y="258.5" text-anchor="middle">T2</text>
+            <rect class="hit" x="238" y="243" width="24" height="24"/>
+          </g>
+          <g class="part sensor" data-part="sensor2" data-kind="sensor" data-i="2" tabindex="0" role="button">
+            <path class="ln stub" d="M275 263V285"/>
+            <rect class="body" x="266" y="247" width="18" height="16"/><text class="num-t" x="275" y="258.5" text-anchor="middle">T3</text>
+            <rect class="hit" x="263" y="243" width="24" height="24"/>
+          </g>
+          <g class="voter tipzone" data-tip="voter" role="img" aria-label="Two-out-of-three trip vote"><path class="body" d="M590 114L606 130L590 146L574 130Z"/><text class="num-t" x="590" y="133.2" text-anchor="middle">2/3</text><rect class="hit" x="570" y="110" width="40" height="40"/></g>
+
+          <!-- coolant pumps -->
+          
+          <g class="part pump" data-part="pump0" data-kind="pump" data-i="0" tabindex="0" role="button">
+            <circle class="ring" cx="251" cy="395" r="13.5"/>
+            <circle class="body" cx="251" cy="395" r="9"/><text class="num-t" x="251" y="398.4" text-anchor="middle">A</text>
+            <circle class="hit" cx="251" cy="395" r="15"/>
+          </g>
+          <g class="part pump" data-part="pump1" data-kind="pump" data-i="1" tabindex="0" role="button">
+            <circle class="ring" cx="251" cy="425" r="13.5"/>
+            <circle class="body" cx="251" cy="425" r="9"/><text class="num-t" x="251" y="428.4" text-anchor="middle">B</text>
+            <circle class="hit" cx="251" cy="425" r="15"/>
+          </g>
+          <g class="part pump" data-part="pump2" data-kind="pump" data-i="2" tabindex="0" role="button">
+            <circle class="ring" cx="251" cy="455" r="13.5"/>
+            <circle class="body" cx="251" cy="455" r="9"/><text class="num-t" x="251" y="458.4" text-anchor="middle">C</text>
+            <circle class="hit" cx="251" cy="455" r="15"/>
+          </g>
+
+          <!-- secondary side & grid -->
+          <g class="tipzone" data-tip="turbine" role="img" aria-label="Turbine"><rect class="hit" x="540" y="206" width="100" height="92"/></g>
+          <g class="tipzone" data-tip="gen" role="img" aria-label="Generator"><g data-gen><path class="ln" d="M690 252L690 226M690 252L667.3 265M690 252L712.7 265"/></g><rect class="hit" x="662" y="224" width="56" height="56"/></g>
+          <path class="grid-line" data-grid d="M718 252H800"/>
+          <g class="tipzone" data-tip="sg" role="img" aria-label="Steam generator"><rect class="hit" x="300" y="232" width="72" height="222"/></g>
+          <g class="tipzone" data-tip="tower" role="img" aria-label="Cooling tower"><rect class="hit" x="696" y="340" width="60" height="160"/></g>
+
+          <g data-plume></g>
           <g data-packets></g>
-          <g class="node io"><circle cx="36" cy="220" r="7"/><text x="36" y="250" text-anchor="middle">input</text></g>
-          <g class="node io"><circle cx="690" cy="220" r="7"/><text x="690" y="250" text-anchor="middle">output</text></g>
-          <g class="blk"><rect x="80" y="192" width="110" height="56"/><text x="135" y="216" text-anchor="middle" class="t1">Ingest</text><text x="135" y="234" text-anchor="middle" class="t2">λ = 1e-6 /h</text></g>
-          <g class="blk rep" data-rep="a"><rect x="280" y="78" width="140" height="56"/><rect class="hatch" x="280" y="78" width="140" height="56" fill="url(#hatch)"/><text x="350" y="102" text-anchor="middle" class="t1">Replica α</text><text x="350" y="120" text-anchor="middle" class="t2" data-rep-status>operational</text></g>
-          <g class="blk rep" data-rep="b"><rect x="280" y="192" width="140" height="56"/><rect class="hatch" x="280" y="192" width="140" height="56" fill="url(#hatch)"/><text x="350" y="216" text-anchor="middle" class="t1">Replica β</text><text x="350" y="234" text-anchor="middle" class="t2" data-rep-status>operational</text></g>
-          <g class="blk rep" data-rep="c"><rect x="280" y="306" width="140" height="56"/><rect class="hatch" x="280" y="306" width="140" height="56" fill="url(#hatch)"/><text x="350" y="330" text-anchor="middle" class="t1">Replica γ</text><text x="350" y="348" text-anchor="middle" class="t2" data-rep-status>operational</text></g>
-          <g class="blk vote"><path d="M480 206 494 220 480 234 466 220Z"/><text x="480" y="262" text-anchor="middle" class="t2">2-of-3 vote</text></g>
-          <g class="blk"><rect x="530" y="192" width="110" height="56"/><text x="585" y="216" text-anchor="middle" class="t1">Serve</text><text x="585" y="234" text-anchor="middle" class="t2">SLO 99.95%</text></g>
-          <g class="anno"><path d="M350 46V60"/><text x="350" y="38" text-anchor="middle">parallel redundancy</text></g>
+
+          <!-- labels -->
+          <g class="lbls">
+            <text class="lbl" x="42" y="232">containment</text>
+            <text class="lbl" x="150" y="490" text-anchor="middle">reactor vessel</text>
+            <text class="lbl" x="108" y="177" text-anchor="end">rod banks</text>
+            <text class="lbl" x="250" y="306" text-anchor="middle">outlet sensors</text>
+            <text class="lbl" x="251" y="480" text-anchor="middle">pumps</text>
+            <text class="lbl" x="336" y="472" text-anchor="middle">steam generator</text>
+            <text class="lbl" x="590" y="162" text-anchor="middle">trip logic</text>
+            <text class="lbl" x="440" y="182" text-anchor="middle">steam</text>
+            <text class="lbl" x="512" y="346" text-anchor="middle">feedwater</text>
+            <text class="lbl" x="590" y="198" text-anchor="middle">turbine</text>
+            <text class="lbl" x="690" y="298" text-anchor="middle">generator</text>
+            <text class="lbl" x="600" y="390" text-anchor="middle">condenser</text>
+            <text class="lbl" x="726" y="516" text-anchor="middle">cooling tower</text>
+            <text class="lbl" x="800" y="516" text-anchor="middle">grid</text>
+          </g>
         </svg>
-        <div class="hd-read">
+        <div class="rx-tip" data-tip-box role="status"></div>
+        <div class="rx-read">
+          <div><span class="label">Core temperature</span><span class="num v"><span data-temp>315</span><small>°C</small></span></div>
+          <div><span class="label">Grid output</span><span class="num v"><span data-mwe>1,000</span><small>MWe</small></span></div>
           <div><span class="label">Component availability</span><span class="num v" data-comp>100.00%</span></div>
-          <div><span class="label">System availability</span><span class="num v accent" data-sys>100.00%</span></div>
-          <div class="log" aria-live="off"><span class="label">Event log</span><ol data-log><li>t+0.0s  system online — 3/3 replicas</li></ol></div>
+          <div><span class="label">Safety-function availability</span><span class="num v ok" data-sys>100.00%</span></div>
+        </div>
+        <div class="rx-foot">
+          <div class="rx-log" aria-live="off"><span class="label">Event log</span><ol data-log><li>t+0.0s  plant online — 3/3 pumps, 3/3 channels, 3/3 rod banks</li></ol></div>
+          <div class="rx-ctl"><span class="rx-hint">Click a pump, sensor or rod bank to fail it.</span><div><button type="button" data-act="fail">Fail something</button><button type="button" data-act="scram">Scram</button><button type="button" data-act="repair">Repair all</button></div></div>
         </div>
       </figure>
     </div>
@@ -79,6 +174,24 @@
       <div data-reveal style="--d:4"><dt class="label">Licence</dt><dd class="num">Open<small>CC BY 4.0 · MIT</small></dd></div>
     </dl>
   </div>
+</section>
+
+
+<!-- A2. NETWORK -->
+<section class="net" aria-label="Where our network works">
+  <div class="wrap net-in">
+    <p class="net-lede">People in our network work, and have worked, at companies across aerospace, defence, power and mobility, including:</p>
+    <div class="marquee" data-marquee>
+      <div class="marquee-track" data-marquee-track>
+        <img src="assets/img/logos/skyroot.svg" alt="Skyroot Aerospace" height="40" loading="lazy">
+        <img src="assets/img/logos/eaton.svg" alt="Eaton" height="40" loading="lazy">
+        <img src="assets/img/logos/tesla.svg" alt="Tesla" height="46" class="lg-tall" loading="lazy">
+        <img src="assets/img/logos/boeing.svg" alt="Boeing" height="40" loading="lazy">
+        <img src="assets/img/logos/drdo.png" alt="DRDO" height="46" class="lg-tall" loading="lazy">
+      </div>
+    </div>
+  </div>
+  <div class="wrap"><p class="net-note">Logos are trademarks of their owners. They show where members of our network work or have worked, and do not imply endorsement or partnership.</p></div>
 </section>
 
 <!-- B. INTRODUCTION -->
@@ -103,7 +216,7 @@
         <div data-reveal><h3>Knowledge is fragmented.</h3><p class="muted">Software, AI, finance and structures each rediscover the same ideas — redundancy, margins, failure modes — under different names.</p></div>
         <div data-reveal style="--d:1"><h3>Expertise is closed.</h3><p class="muted">The best practice sits in internal wikis, paid standards and the heads of senior engineers. Students meet it late, if at all.</p></div>
         <div data-reveal style="--d:2"><h3>Theory and practice drift apart.</h3><p class="muted">Models assume constant failure rates; real systems age, interact and fail together. We connect the mathematics to the incident report.</p></div>
-        <a class="link-arrow" href="about.html" data-reveal style="--d:3">More about the Foundation <span class="arr">→</span></a>
+        <a class="link-arrow" href="about.html" data-reveal style="--d:3">More about the Foundation</a>
       </div>
     </div>
   </div>
@@ -131,11 +244,11 @@
     </div>
     <div class="bento">
       <a class="b-feature" href="projects.html" data-featured data-reveal></a>
-      <a class="b-cell" href="projects.html" data-reveal style="--d:1"><h3>Research</h3><p class="muted">Questions at the edge of reliability: evaluation variance in AI, failure data from the field, models that survive contact with reality.</p><span class="b-arr" aria-hidden="true">↗</span></a>
-      <a class="b-cell" href="blog.html" data-reveal style="--d:2"><h3>Technical publications</h3><p class="muted">Articles, research summaries and tutorials with equations, code and references — written to be checked.</p><span class="b-arr" aria-hidden="true">↗</span></a>
-      <a class="b-cell" href="projects.html" data-reveal style="--d:3"><h3>Open-source tools</h3><p class="muted">Small, tested, documented libraries and notebooks under permissive licences.</p><span class="b-arr" aria-hidden="true">↗</span></a>
-      <a class="b-cell" href="projects.html" data-reveal style="--d:4"><h3>Collaborations</h3><p class="muted">Joint work with student teams, researchers and practitioners, run in public on GitHub.</p><span class="b-arr" aria-hidden="true">↗</span></a>
-      <a class="b-cell" href="project.html#advisory-practice" data-reveal style="--d:5"><h3>Consulting &amp; advisory</h3><p class="muted">Independent reliability reviews whose methods and lessons are returned to the commons.</p><span class="b-arr" aria-hidden="true">↗</span></a>
+      <a class="b-cell" href="projects.html" data-reveal style="--d:1"><h3>Research</h3><p class="muted">Questions at the edge of reliability: evaluation variance in AI, failure data from the field, models that survive contact with reality.</p></a>
+      <a class="b-cell" href="blog.html" data-reveal style="--d:2"><h3>Technical publications</h3><p class="muted">Articles, research summaries and tutorials with equations, code and references — written to be checked.</p></a>
+      <a class="b-cell" href="projects.html" data-reveal style="--d:3"><h3>Open-source tools</h3><p class="muted">Small, tested, documented libraries and notebooks under permissive licences.</p></a>
+      <a class="b-cell" href="projects.html" data-reveal style="--d:4"><h3>Collaborations</h3><p class="muted">Joint work with student teams, researchers and practitioners, run in public on GitHub.</p></a>
+      <a class="b-cell" href="project.html#advisory-practice" data-reveal style="--d:5"><h3>Consulting &amp; advisory</h3><p class="muted">Independent reliability reviews whose methods and lessons are returned to the commons.</p></a>
     </div>
   </div>
 </section>
@@ -149,8 +262,8 @@
         <h2 class="h2" data-reveal>Knowledge, <em>openly held.</em></h2>
         <p class="lede" data-reveal style="--d:1">Everything we learn is published: structured learning paths from fundamentals to research frontier, and a curated library of the best material we can find — free to read, free to improve.</p>
         <div class="kh-doors">
-          <a href="learn.html" data-reveal style="--d:2"><span class="label">Learning Paths</span><strong data-n-domains>Structured journeys</strong><span class="muted">Beginner → intermediate → advanced, with maths, case studies and interview prep.</span><span class="arr">→</span></a>
-          <a href="resources.html" data-reveal style="--d:3"><span class="label">Resource Hub</span><strong data-n-resources>Curated resources</strong><span class="muted">Papers, books, tools, datasets and notes — filter by domain, type and level.</span><span class="arr">→</span></a>
+          <a href="learn.html" data-reveal style="--d:2"><span class="label">Learning Paths</span><strong data-n-domains>Structured journeys</strong><span class="muted">Beginner, intermediate, advanced, with maths, case studies and interview prep.</span></a>
+          <a href="resources.html" data-reveal style="--d:3"><span class="label">Resource Hub</span><strong data-n-resources>Curated resources</strong><span class="muted">Papers, books, tools, datasets and notes — filter by domain, type and level.</span></a>
         </div>
       </div>
       <div class="kh-vis" data-reveal style="--d:2">
@@ -160,8 +273,9 @@
         </figure>
       </div>
     </div>
-    <div class="rail-head"><p class="label">Start a path</p><div class="rail-ctl"><button data-rail="-1" aria-label="Previous">←</button><button data-rail="1" aria-label="Next">→</button></div></div>
-    <ul class="rail" data-rail-track tabindex="0" aria-label="Learning paths"></ul>
+    <div class="rail-head"><p class="label">Start a path</p><span class="rail-hint">drag or swipe</span></div>
+    <div class="rail-wrap" data-rail-wrap><ul class="rail" data-rail-track tabindex="0" aria-label="Learning paths"></ul></div>
+    <div class="rail-prog" aria-hidden="true"><i data-rail-bar></i></div>
   </div>
 </section>
 
@@ -170,7 +284,7 @@
   <div class="wrap">
     <div class="sec-head">
       <p class="label">Latest publications</p>
-      <div class="pubs-h"><h2 class="h2" data-reveal>From the journal.</h2><a class="link-arrow" href="blog.html">All publications <span class="arr">→</span></a></div>
+      <div class="pubs-h"><h2 class="h2" data-reveal>From the journal.</h2><a class="link-arrow" href="blog.html">All publications</a></div>
     </div>
     <div class="pub-grid" data-pubs></div>
     <p class="sample-note">Articles shown are sample content for the launch build.</p>
@@ -202,10 +316,18 @@
       <div data-reveal style="--d:3"><h3>Professionals &amp; alumni</h3><p class="muted">Review content, mentor contributors and help connect the Foundation to industry practice.</p></div>
     </div>
     <div class="com-cta" data-reveal>
-      <a class="btn" href="https://github.com/reliability-foundation" data-link="github" rel="noopener">Contribute on GitHub <span class="arr">↗</span></a>
-      <a class="btn btn-ghost" href="contribute.html">Read the contribution guide <span class="arr">→</span></a>
-      <a class="link-arrow" href="https://github.com/reliability-foundation/website/discussions" data-link="discussions" rel="noopener">Join the discussions <span class="arr">↗</span></a>
+      <a class="btn" href="https://github.com/reliability-foundation" data-link="github" rel="noopener">Contribute on GitHub</a>
+      <a class="btn btn-ghost" href="contribute.html">Read the contribution guide</a>
+      <a class="link-arrow" href="https://github.com/reliability-foundation/website/discussions" data-link="discussions" rel="noopener">Join the discussions</a>
     </div>
+  </div>
+</section>
+
+<!-- H. FOUNDER -->
+<section class="section-sm founder rule-top">
+  <div class="wrap founder-in">
+    <p class="label">Founder</p>
+    <div class="fcard" data-founder></div>
   </div>
 </section>
   </main>

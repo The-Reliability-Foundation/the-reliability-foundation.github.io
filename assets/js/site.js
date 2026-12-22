@@ -26,6 +26,18 @@
   };
   const sortedDomains = () => [...T.domains].sort((a, b) => a.order - b.order);
   const domainById = (id) => T.domains.find((d) => d.id === id);
+  // first visit of the session: the mark animates on a loading screen until the page is ready
+  (function () {
+    const root = document.documentElement;
+    if (!root.classList.contains('loading')) return;
+    const t0 = performance.now(), min = matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1200;
+    const fin = () => setTimeout(() => {
+      root.classList.add('done');
+      setTimeout(() => { root.classList.remove('loading', 'done'); try { sessionStorage.setItem('trf-seen', '1'); } catch (e) {} }, 650);
+    }, Math.max(0, min - (performance.now() - t0)));
+    document.readyState === 'complete' ? fin() : addEventListener('load', fin);
+  })();
+
   const page = document.body.dataset.page || '';
   const here = location.pathname.split('/').pop() || 'index.html';
 
@@ -44,7 +56,7 @@
     network: '<circle cx="24" cy="24" r="4"/><circle cx="8" cy="10" r="3"/><circle cx="40" cy="10" r="3"/><circle cx="8" cy="38" r="3"/><circle cx="40" cy="38" r="3"/><path d="M10.5 12 21 21M37.5 12 27 21M10.5 36 21 27M37.5 36 27 27" opacity=".55"/>',
   };
   const glyph = (name, size = 48) => `<svg class="glyph" width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" aria-hidden="true">${G[name] || G.network}</svg>`;
-  const logo = (compact) => `<span class="logo"><svg class="mark" viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="4" cy="16" r="2.6" fill="currentColor" stroke="none"/><circle cx="28" cy="16" r="2.6" fill="currentColor" stroke="none"/><path class="p1" d="M6 16h3V8h14v8h3"/><path class="p2" d="M9 16v8h14v-8"/><rect x="12.5" y="5.5" width="7" height="5"/><rect x="12.5" y="21.5" width="7" height="5"/></svg>${compact ? '' : '<span class="words"><span class="the">The</span> Reliability Foundation</span>'}</span>`;
+  const logo = (compact) => `<span class="logo"><span class="mark" aria-hidden="true"></span>${compact ? '' : '<span class="words"><span class="the">The</span> Reliability Foundation</span>'}</span>`;
   const ghIcon = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
 
   // ── Header ──────────────────────────────────────────────────────
@@ -72,9 +84,11 @@
     <div class="wrap bar-in">
       <a href="${u('index.html')}" class="brand" aria-label="The Reliability Foundation — home">${logo()}</a>
       <nav class="primary" aria-label="Main"><ul>
-        ${T.nav.map((it) => it.menu
-          ? `<li class="pi has-menu" data-menu="${it.menu}"><button class="pl" aria-expanded="false" aria-controls="mega-${it.menu}"${cur(it.href)}>${esc(it.label)}<svg class="chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 3.5 5 6.5 8 3.5"/></svg></button></li>`
-          : `<li class="pi"><a class="pl" href="${u(it.href)}"${cur(it.href)}>${esc(it.label)}</a></li>`).join('')}
+        ${T.nav.map((it, i) => it.menu
+          ? `<li class="pi has-menu" data-menu="${it.menu}" data-id="${i}" data-rank="${it.rank || 0}"><button class="pl" aria-expanded="false" aria-controls="mega-${it.menu}"${cur(it.href)}>${esc(it.label)}</button></li>`
+          : `<li class="pi" data-id="${i}" data-rank="${it.rank || 0}"><a class="pl" href="${u(it.href)}"${cur(it.href)}>${esc(it.label)}</a></li>`).join('')}
+        <li class="pi more" hidden><button class="pl" aria-expanded="false" aria-haspopup="true" aria-controls="more-list">More</button>
+          <ul class="more-list" id="more-list" hidden>${T.nav.map((it, i) => `<li data-id="${i}" hidden><a href="${u(it.href)}"${cur(it.href)}>${esc(it.label)}</a></li>`).join('')}</ul></li>
       </ul></nav>
       <div class="tools">
         <button class="search-btn" data-search-open aria-label="Search the site"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><span>Search</span><kbd>/</kbd></button>
@@ -85,8 +99,8 @@
       <div class="mega-intro">
         <p class="label">Learning Paths</p>
         <p class="mega-title">Structured journeys from first principles to advanced practice.</p>
-        <a class="link-arrow" href="${u('learn.html')}">All learning paths <span class="arr">→</span></a>
-        <a class="link-arrow muted" href="${u('contribute.html#propose-domain')}">Propose a new domain <span class="arr">→</span></a>
+        <a class="link-arrow" href="${u('learn.html')}">All learning paths</a>
+        <a class="link-arrow muted" href="${u('contribute.html#propose-domain')}">Propose a new domain</a>
       </div>
       <ul class="mega-domains">${domains.map((d, i) => `<li style="--i:${i}"><a href="${u('path.html#' + d.id)}">${glyph(d.glyph, 34)}<span><strong>${esc(d.title)}</strong><small>${esc(d.summary)}</small></span></a></li>`).join('')}</ul>
     </div></div>
@@ -94,8 +108,8 @@
       <div class="mega-intro">
         <p class="label">Resource Hub</p>
         <p class="mega-title">A curated technical library — papers, books, tools and notes.</p>
-        <a class="link-arrow" href="${u('resources.html')}">Browse all ${T.resources.length} resources <span class="arr">→</span></a>
-        <a class="link-arrow muted" href="${u('contribute.html#suggest-resource')}">Suggest a resource <span class="arr">→</span></a>
+        <a class="link-arrow" href="${u('resources.html')}">Browse all ${T.resources.length} resources</a>
+        <a class="link-arrow muted" href="${u('contribute.html#suggest-resource')}">Suggest a resource</a>
       </div>
       <ul class="mega-types">${counts.map((t, i) => `<li style="--i:${i}"><a href="${u('resources.html#type=' + t.k)}"><span>${esc(t.label)}</span><span class="n">${pad2(t.n)}</span></a></li>`).join('')}</ul>
     </div></div>
@@ -107,13 +121,37 @@
       <li><details><summary>Learning Paths</summary><ul><li><a href="${u('learn.html')}">All paths</a></li>${domains.map((d) => `<li><a href="${u('path.html#' + d.id)}">${esc(d.title)}</a></li>`).join('')}</ul></details></li>
       <li><details><summary>Resource Hub</summary><ul><li><a href="${u('resources.html')}">All resources</a></li>${counts.filter((t) => t.n).map((t) => `<li><a href="${u('resources.html#type=' + t.k)}">${esc(t.label)}</a></li>`).join('')}</ul></details></li>
     </ul>
-    <div class="m-foot"><a href="${u('about.html')}">About</a><a href="${u('contact.html')}">Contact</a><a href="${u('contribute.html')}">Contribute</a><a href="${T.site.github}" rel="noopener">GitHub ↗</a></div>
+    <div class="m-foot"><a href="${u('about.html')}">About</a><a href="${u('contact.html')}">Contact</a><a href="${u('contribute.html')}">Contribute</a><a href="${T.site.github}" rel="noopener">GitHub</a></div>
   </div></div>
 </header>`;
     wireHeader(document.querySelector('[data-hdr]'));
   }
 
   function wireHeader(hdr) {
+    // Responsive bar: first shrink Search to an icon, then move the least important links into "More".
+    // Only phones and tablets (<= 860px, handled in CSS) get the full menu button.
+    const barIn = hdr.querySelector('.bar-in');
+    const items = [...hdr.querySelectorAll('.primary li.pi:not(.more)')];
+    const more = hdr.querySelector('.pi.more'), moreList = more.querySelector('.more-list'), moreBtn = more.querySelector('button');
+    const closeMore = () => { moreList.hidden = true; moreBtn.setAttribute('aria-expanded', 'false'); };
+    moreBtn.addEventListener('click', (e) => { e.stopPropagation(); const o = moreList.hidden; moreList.hidden = !o; moreBtn.setAttribute('aria-expanded', String(o)); });
+    document.addEventListener('click', closeMore);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMore(); });
+    const fit = () => {
+      hdr.classList.remove('tight', 'compact'); closeMore();
+      items.forEach((li) => (li.hidden = false)); more.hidden = true; moreList.querySelectorAll('li').forEach((li) => (li.hidden = true));
+      const q = (c) => barIn.querySelector(c).getBoundingClientRect();
+      const over = () => { const b = q('.brand'), n = q('.primary'), t = q('.tools'); return n.width > 0 && (n.left < b.right + 20 || n.right > t.left - 20 || t.right > document.documentElement.clientWidth - 8 || barIn.scrollWidth > barIn.clientWidth + 1); };
+      if (!over()) return;
+      hdr.classList.add('tight'); if (!over()) return;
+      more.hidden = false;
+      for (const li of [...items].sort((a, b) => a.dataset.rank - b.dataset.rank)) {
+        if (!over()) return;
+        li.hidden = true; moreList.querySelector(`li[data-id="${li.dataset.id}"]`).hidden = false;
+      }
+      if (over()) hdr.classList.add('compact');
+    };
+    fit(); addEventListener('resize', fit); document.fonts?.ready.then(fit);
     const onScroll = () => hdr.classList.toggle('scrolled', scrollY > 40);
     onScroll(); addEventListener('scroll', onScroll, { passive: true });
     let openKey = null, closeTimer;
@@ -164,11 +202,11 @@
   <div class="wrap">
     <div class="top"><div class="statement">
       <p class="big">Institutional in presentation. <span class="fade">Open in knowledge.</span> Collaborative in spirit.</p>
-      <div class="ctas"><a class="btn" href="${S.github}" rel="noopener">Contribute on GitHub <span class="arr">↗</span></a><a class="btn btn-ghost" href="${u('contact.html')}">Contact the Foundation <span class="arr">→</span></a></div>
+      <div class="ctas"><a class="btn" href="${S.github}" rel="noopener">Contribute on GitHub</a><a class="btn btn-ghost" href="${u('contact.html')}">Contact the Foundation</a></div>
     </div></div>
     <div class="cols">
       <div class="brandcol"><a href="${u('index.html')}" aria-label="Home">${logo()}</a><p class="muted small">${esc(S.description)}</p></div>
-      ${T.footerNav.map((c) => `<nav aria-label="${esc(c.title)}"><p class="label">${esc(c.title)}</p><ul>${c.links.map(([l, h]) => `<li><a href="${u(h)}">${esc(l)}</a></li>`).join('')}${c.title === 'Contribute' ? `<li><a href="${S.github}" rel="noopener">GitHub organisation ↗</a></li><li><a href="${GH.discussions}" rel="noopener">Discussions ↗</a></li><li><a href="${GH.issue('report-error.yml')}" rel="noopener">Report an error ↗</a></li>` : ''}</ul></nav>`).join('')}
+      ${T.footerNav.map((c) => `<nav aria-label="${esc(c.title)}"><p class="label">${esc(c.title)}</p><ul>${c.links.map(([l, h]) => `<li><a href="${u(h)}">${esc(l)}</a></li>`).join('')}${c.title === 'Contribute' ? `<li><a href="${S.github}" rel="noopener">GitHub organisation</a></li><li><a href="${GH.discussions}" rel="noopener">Discussions</a></li><li><a href="${GH.issue('report-error.yml')}" rel="noopener">Report an error</a></li>` : ''}</ul></nav>`).join('')}
       <nav aria-label="Learning paths"><p class="label">Learning Paths</p><ul>${sortedDomains().map((d) => `<li><a href="${u('path.html#' + d.id)}">${esc(d.title)}</a></li>`).join('')}</ul></nav>
     </div>
     <div class="legal">
@@ -188,6 +226,7 @@
       ['Contribute', 'contribute.html', 'Page', 'github pull request issue fork workflow standards licensing'],
       ['Contact', 'contact.html', 'Page', 'email discussions advisory organisations'],
       ['Team & Network', 'team.html', 'Page', 'people founding reviewers advisors students alumni open seats'],
+      ['Playground', 'playground.html', 'Page', 'simulation interactive nuclear reactor rocket jet engine redundancy failure voting'],
     ].map(([title, href, type, text]) => ({ title, href, type, text }));
     return [
       ...T.domains.map((d) => ({ title: d.title, href: 'path.html#' + d.id, type: 'Learning path', text: [d.summary, d.topics.join(' '), stripMd(d.body), (d.levels.beginner || []).concat(d.levels.intermediate || [], d.levels.advanced || []).map((m) => m.title + ' ' + m.detail).join(' '), (d.interview || []).map((q) => q.q).join(' ')].join(' ') })),

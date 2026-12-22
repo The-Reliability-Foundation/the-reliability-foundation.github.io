@@ -15,7 +15,7 @@
   const year = (d) => d.slice(0, 4);
   const levelsCount = (d) => ['beginner', 'intermediate', 'advanced'].reduce((s, l) => s + (d.levels[l] || []).length, 0);
   const statusTag = (s) => `<span class="status status-${s}">${T.projectStatus[s]}</span>`;
-  const notFound = (what, back, label) => `<section class="section"><div class="wrap"><p class="label">Not found</p><h1 class="display h1">This ${what} does not exist.</h1><p class="lede" style="margin:1.5rem 0">It may have been renamed or removed.</p><a class="btn" href="${u(back)}">${label} <span class="arr">→</span></a></div></section>`;
+  const notFound = (what, back, label) => `<section class="section"><div class="wrap"><p class="label">Not found</p><h1 class="display h1">This ${what} does not exist.</h1><p class="lede" style="margin:1.5rem 0">It may have been renamed or removed.</p><a class="btn" href="${u(back)}">${label}</a></div></section>`;
   const hashParts = () => decodeURIComponent(location.hash.slice(1)).split('/');
 
   // Resource row (Resource Hub, learning paths, related lists)
@@ -44,7 +44,7 @@
       a.innerHTML = `<div class="bf-top"><span class="label">Featured project · ${T.projectKind[fp.kind]}</span>${statusTag(fp.status)}</div>
         <h3 class="h3">${esc(fp.title)}</h3><p class="muted">${esc(fp.summary)}</p>
         <div class="tags">${fp.technologies.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-        <span class="link-arrow">Read the case <span class="arr">→</span></span>
+        <span class="link-arrow">Read the case</span>
         <svg class="bf-art" viewBox="0 0 400 160" aria-hidden="true"><path pathLength="1" d="M0 150C60 148 90 140 130 120S200 40 250 20 340 8 400 6"/><path pathLength="1" d="M0 150C70 149 120 145 170 130S260 70 310 48 370 30 400 26"/></svg>`;
     }
     set('[data-n-domains]', ds.length + ' structured journeys');
@@ -53,8 +53,21 @@
     set('[data-pubs]', posts.map((p, i) => `<a class="pub${i === 0 ? ' lead' : ''}" href="${u('blog/' + p.id + '.html')}" data-reveal style="--d:${i}">
       <span class="pub-meta label"><span class="tag tag-accent">${T.postKind[p.kind]}</span><time datetime="${p.pubDate}">${fmtDate(p.pubDate)}</time><span>${p.readingTime || ''}</span></span>
       <strong class="pub-t ${i === 0 ? 'display' : 'h3'}">${esc(p.title)}</strong><span class="muted">${esc(p.description)}</span></a>`).join(''));
-    const track = $('[data-rail-track]');
-    $$('[data-rail]').forEach((b) => b.addEventListener('click', () => track.scrollBy({ left: Number(b.dataset.rail) * track.clientWidth * 0.6, behavior: 'smooth' })));
+    const mq = $('[data-marquee-track]');   // duplicate the logos once so the loop is seamless
+    if (mq) [...mq.children].forEach((n) => { const c = n.cloneNode(true); c.alt = ''; c.setAttribute('aria-hidden', 'true'); mq.append(c); });
+    const track = $('[data-rail-track]'), wrap = $('[data-rail-wrap]'), bar = $('[data-rail-bar]');
+    // no scrollbar, no arrow buttons: drag, swipe, trackpad or keyboard; a hairline shows progress
+    const sync = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const w = Math.min(1, track.clientWidth / track.scrollWidth) * 100;
+      bar.style.setProperty('--w', w + '%'); bar.style.setProperty('--x', (max > 0 ? (track.scrollLeft / max) * (100 / w * 100 - 100) : 0) + '%');
+      wrap.classList.toggle('end', max <= 2 || track.scrollLeft >= max - 4);
+    };
+    track.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync(); setTimeout(sync, 400);
+    let down = null, moved = 0;
+    track.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button) return; down = { x: e.clientX, l: track.scrollLeft }; moved = 0; });
+    addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - down.x; moved = Math.max(moved, Math.abs(dx)); if (moved > 4) { track.classList.add('drag'); track.scrollLeft = down.l - dx; } });
+    addEventListener('pointerup', () => { down = null; setTimeout(() => track.classList.remove('drag'), 0); });
     track.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') track.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 300, behavior: 'smooth' }); });
   }
 
@@ -65,7 +78,7 @@
     set('[data-paths]', rows.map(({ d, b, i, a, r, p }, k) => `<li data-reveal style="--d:${k}"><a href="${u('path.html#' + d.id)}">
       <span class="pd">${glyph(d.glyph, 44)}<span><strong class="h3">${esc(d.title)}</strong><span class="muted">${esc(d.summary)}</span></span></span>
       <span class="bars" aria-label="${b} beginner, ${i} intermediate, ${a} advanced modules"><span class="bar b" style="--w:${(b / max) * 100}%"></span><span class="bar i" style="--w:${(i / max) * 100}%"></span><span class="bar a" style="--w:${(a / max) * 100}%"></span><span class="label">${b + i + a} modules</span></span>
-      <span class="n num"><span class="lbl label">Resources</span>${pad2(r)}</span><span class="n num"><span class="lbl label">Projects</span>${pad2(p)}</span><span class="go" aria-hidden="true">→</span></a></li>`).join(''));
+      <span class="n num"><span class="lbl label">Resources</span>${pad2(r)}</span><span class="n num"><span class="lbl label">Projects</span>${pad2(p)}</span></a></li>`).join(''));
     set('[data-n-domains-text]', sortedDomains().length === 6 ? 'six fields' : sortedDomains().length + ' fields');
   }
 
@@ -101,7 +114,7 @@
         <p class="lede" data-reveal style="--d:3">${esc(d.summary)}</p>
         <div class="tags" data-reveal style="--d:4">${d.topics.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
       </div>
-      <div class="dh-glyph" data-reveal style="--d:2" aria-hidden="true">${glyph(d.glyph, 260)}</div>
+      <div class="dh-sim" data-dsim></div>
     </div>
     <dl class="dh-facts">
       <div><dt class="label">Modules</dt><dd class="num"><span data-count="${levelsCount(d)}" data-pad="2">0</span></dd></div>
@@ -120,21 +133,22 @@
     <section id="curriculum" class="blk"><h2 class="h2s">Curriculum</h2><div class="levels" data-observe>
       ${L.map((l, li) => `<div class="lv lv-${l}" style="--li:${li}"><div class="lv-head"><span class="label">Level ${li + 1}</span><h3 class="h3">${T.levels[l]}</h3></div><ol>${(d.levels[l] || []).length ? d.levels[l].map((m, mi) => `<li><span class="mi num">${li + 1}.${mi + 1}</span><div><strong>${esc(m.title)}</strong><p class="muted">${esc(m.detail)}</p></div></li>`).join('') : `<li class="empty muted">Modules for this level are being written. <a href="${u('contribute.html')}">Help write them</a>.</li>`}</ol></div>`).join('')}
     </div></section>
-    <section id="resources" class="blk"><div class="h2row"><h2 class="h2s">Resources</h2><a class="link-arrow" href="${u('resources.html#domain=' + d.id)}">Open in Resource Hub <span class="arr">→</span></a></div>
+    <section id="resources" class="blk"><div class="h2row"><h2 class="h2s">Resources</h2><a class="link-arrow" href="${u('resources.html#domain=' + d.id)}">Open in Resource Hub</a></div>
       ${byType.length ? byType.map((g) => `<div class="rgroup"><p class="label rg-h">${T.resourceTypes[g.t].label} <span>${g.items.length}</span></p>${g.items.map((r) => resourceRow(r, true)).join('')}</div>`).join('') : `<p class="muted">No resources yet. <a href="${GH.issue('suggest-resource.yml')}">Suggest one</a>.</p>`}
     </section>
     ${d.applications?.length ? `<section id="applications" class="blk"><h2 class="h2s">Industry applications</h2><div class="apps">${d.applications.map((a, i) => `<div data-reveal style="--d:${i}"><p class="label">${esc(a.sector)}</p><p>${esc(a.text)}</p></div>`).join('')}</div></section>` : ''}
-    ${d.caseStudies?.length ? `<section id="case-studies" class="blk"><h2 class="h2s">Case studies</h2>${d.caseStudies.map((c) => `<article class="case" data-reveal><p class="case-yr num">${esc(c.year || '')}</p><div><h3 class="h3">${esc(c.title)}</h3><p class="muted">${esc(c.summary)}</p><p class="lesson"><span class="label">Lesson</span>${esc(c.lesson)}</p>${c.url ? `<a class="link-arrow" href="${c.url}" rel="noopener">Source <span class="arr">↗</span></a>` : ''}</div></article>`).join('')}</section>` : ''}
+    ${d.caseStudies?.length ? `<section id="case-studies" class="blk"><h2 class="h2s">Case studies</h2>${d.caseStudies.map((c) => `<article class="case" data-reveal><p class="case-yr num">${esc(c.year || '')}</p><div><h3 class="h3">${esc(c.title)}</h3><p class="muted">${esc(c.summary)}</p><p class="lesson"><span class="label">Lesson</span>${esc(c.lesson)}</p>${c.url ? `<a class="link-arrow" href="${c.url}" rel="noopener">Source</a>` : ''}</div></article>`).join('')}</section>` : ''}
     <section id="projects" class="blk"><h2 class="h2s">Projects</h2>${projects.length ? `<div class="projs">${projects.map((p) => `<a href="${u('project.html#' + p.id)}" class="proj" data-reveal><span class="pj-top"><span class="label">${T.projectKind[p.kind]}</span>${statusTag(p.status)}</span><strong class="h3">${esc(p.title)}</strong><span class="muted">${esc(p.summary)}</span></a>`).join('')}</div>` : `<p class="muted">No projects in this domain yet. <a href="${GH.issue('propose-project.yml')}">Propose one</a>.</p>`}</section>
     ${d.interview?.length ? `<section id="interview" class="blk"><h2 class="h2s">Interview questions</h2><div class="qa">${d.interview.map((q) => `<details><summary><span class="tag lvq-${q.level || 'beginner'}">${T.levels[q.level || 'beginner']}</span><span class="qq">${esc(q.q)}</span><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>${esc(q.a)}</p></div></details>`).join('')}</div></section>` : ''}
     <section id="reading" class="blk"><h2 class="h2s">Further reading</h2>
-      ${posts.length ? `<ul class="posts">${posts.map((p) => `<li><a href="${u('blog/' + p.id + '.html')}"><span class="label">${fmtDate(p.pubDate)}</span><span>${esc(p.title)}</span><span class="arr">→</span></a></li>`).join('')}</ul>` : ''}
+      ${posts.length ? `<ul class="posts">${posts.map((p) => `<li><a href="${u('blog/' + p.id + '.html')}"><span class="label">${fmtDate(p.pubDate)}</span><span>${esc(p.title)}</span></a></li>`).join('')}</ul>` : ''}
       <div class="improve"><p><strong>Improve this path.</strong> <span class="muted">Every module, question and reference on this page lives in one entry of data/domains.js. Fix an error or add a module with a pull request.</span></p>
-        <div class="imp-l"><a class="btn btn-ghost" href="${GH.edit('data/domains.js')}" rel="noopener">Edit on GitHub <span class="arr">↗</span></a><a class="link-arrow" href="${GH.issue('report-error.yml')}" rel="noopener">Report an error <span class="arr">↗</span></a></div></div>
+        <div class="imp-l"><a class="btn btn-ghost" href="${GH.edit('data/domains.js')}" rel="noopener">Edit on GitHub</a><a class="link-arrow" href="${GH.issue('report-error.yml')}" rel="noopener">Report an error</a></div></div>
     </section>
-    <nav class="pn" aria-label="Other learning paths">${prev ? `<a href="#${prev.id}"><span class="label">← Previous path</span><span class="h3">${esc(prev.title)}</span></a>` : '<span></span>'}${next ? `<a class="nx" href="#${next.id}"><span class="label">Next path →</span><span class="h3">${esc(next.title)}</span></a>` : ''}</nav>
+    <nav class="pn" aria-label="Other learning paths">${prev ? `<a href="#${prev.id}"><span class="label">Previous path</span><span class="h3">${esc(prev.title)}</span></a>` : '<span></span>'}${next ? `<a class="nx" href="#${next.id}"><span class="label">Next path</span><span class="h3">${esc(next.title)}</span></a>` : ''}</nav>
   </div>
 </div>`;
+    window.TRF_DSIM?.(d.id, document.querySelector('[data-dsim]'));
     const ov = $('#overview'); ov.innerHTML = renderMarkdown(d.body || ''); finishProse(ov);
     // section index highlighting
     const links = $$('[data-sidx-link]');
@@ -153,7 +167,7 @@
     const lead = posts[0];
     if (lead) set('[data-lead]', `<a class="lead" href="${u('blog/' + lead.id + '.html')}" data-reveal>
       <div class="lead-l"><span class="meta label"><span class="tag tag-accent">${T.postKind[lead.kind]}</span>Latest</span><h2 class="display lead-t">${esc(lead.title)}</h2></div>
-      <div class="lead-r"><p class="lede">${esc(lead.description)}</p><p class="label">${esc(names(lead))} · ${fmtDate(lead.pubDate)}${lead.readingTime ? ' · ' + lead.readingTime : ''}</p><span class="link-arrow">Read <span class="arr">→</span></span></div></a>`);
+      <div class="lead-r"><p class="lede">${esc(lead.description)}</p><p class="label">${esc(names(lead))} · ${fmtDate(lead.pubDate)}${lead.readingTime ? ' · ' + lead.readingTime : ''}</p><span class="link-arrow">Read</span></div></a>`);
     const kinds = [...new Set(posts.map((p) => p.kind))];
     const doms = sortedDomains().filter((d) => posts.some((p) => p.domains.includes(d.id)));
     set('[data-filters]', `<button class="chip on" data-f="all" aria-pressed="true">All</button>${kinds.map((k) => `<button class="chip" data-f="k:${k}" aria-pressed="false">${T.postKind[k]}</button>`).join('')}<span class="sep" aria-hidden="true"></span>${doms.map((d) => `<button class="chip" data-f="d:${d.id}" aria-pressed="false">${esc(d.short)}</button>`).join('')}`);
@@ -220,8 +234,7 @@
       return `<li data-kind="${p.kind}" data-reveal style="--d:${i % 3}"><a href="${u('project.html#' + p.id)}">
         <span class="pl-yr num">${y1}${y2 && y2 !== y1 ? '–' + y2 : ''}</span>
         <span class="pl-main"><span class="pl-top"><span class="label">${T.projectKind[p.kind]}</span>${statusTag(p.status)}</span><strong class="pl-t">${esc(p.title)}</strong><span class="muted">${esc(p.summary)}</span></span>
-        <span class="pl-side"><span class="tags">${p.domains.map((x) => `<span class="tag">${esc(domainById(x)?.short || x)}</span>`).join('')}</span><span class="label">${esc(p.technologies.slice(0, 3).join(' · '))}</span></span>
-        <span class="pl-go" aria-hidden="true">↗</span></a></li>`;
+        <span class="pl-side"><span class="tags">${p.domains.map((x) => `<span class="tag">${esc(domainById(x)?.short || x)}</span>`).join('')}</span><span class="label">${esc(p.technologies.slice(0, 3).join(' · '))}</span></span></a></li>`;
     }).join(''));
     const chips = $$('.chip');
     chips.forEach((c) => c.addEventListener('click', () => {
@@ -256,14 +269,14 @@
     <div><dt class="label">Domains</dt><dd class="tags">${ds.map((d) => `<a class="tag" href="${u('path.html#' + d.id)}">${esc(d.short)}</a>`).join('')}</dd></div>
     <div><dt class="label">Contributors</dt><dd>${esc((p.contributors || []).join(', '))}</dd></div>
     <div><dt class="label">Technologies</dt><dd class="tags">${p.technologies.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</dd></div>
-    <div><dt class="label">Repository</dt><dd>${p.repo ? `<a href="${p.repo}" rel="noopener">GitHub ↗</a>` : '<span class="muted">Not yet public</span>'}</dd></div>
+    <div><dt class="label">Repository</dt><dd>${p.repo ? `<a href="${p.repo}" rel="noopener">GitHub</a>` : '<span class="muted">Not yet public</span>'}</dd></div>
   </dl></aside>
   <div class="main">
     ${p.sample ? '<p class="sample-note">Sample project for the launch build.</p>' : ''}
     <section class="problem" data-reveal><p class="label">Problem statement</p><p class="pq">${esc(p.problem)}</p></section>
     <div class="prose" data-md></div>
     ${p.publications?.length ? `<section class="pubs"><p class="label">Publications & related material</p><ul>${p.publications.map((x) => `<li><a href="${x.url}">${esc(x.title)}</a></li>`).join('')}</ul></section>` : ''}
-    ${p.collaborate ? `<section class="collab"><p class="label">Collaboration opportunities</p><p>${esc(p.collaborate)}</p><div class="cb"><a class="btn" href="${p.repo || GH.discussions}" rel="noopener">Get involved <span class="arr">↗</span></a><a class="link-arrow" href="${u('contact.html')}">Contact the team <span class="arr">→</span></a></div></section>` : ''}
+    ${p.collaborate ? `<section class="collab"><p class="label">Collaboration opportunities</p><p>${esc(p.collaborate)}</p><div class="cb"><a class="btn" href="${p.repo || GH.discussions}" rel="noopener">Get involved</a><a class="link-arrow" href="${u('contact.html')}">Contact the team</a></div></section>` : ''}
   </div>
 </div>
 ${others.length ? `<section class="section-sm wash more"><div class="wrap"><p class="label mh">Other projects</p><div class="mg">${others.map((o) => `<a href="#${o.id}" data-reveal>${statusTag(o.status)}<strong class="h3">${esc(o.title)}</strong><span class="muted">${esc(o.summary)}</span></a>`).join('')}</div></div></section>` : ''}`;
@@ -351,8 +364,8 @@ ${others.length ? `<section class="section-sm wash more"><div class="wrap"><p cl
       <h1 class="display t" data-split>${esc(r.title)}</h1>
       <p class="lede" data-reveal style="--d:3">${esc(r.description)}</p>
       <div class="acts" data-reveal style="--d:4">
-        ${href ? `<a class="btn" href="${href}"${r.url ? ' rel="noopener"' : ''}>${r.url ? 'Open at source' : 'Open'} <span class="arr">${r.url ? '↗' : '→'}</span></a>` : `<span class="nolink muted">${r.origin === 'foundation' ? 'In preparation — contributions welcome.' : 'No free online edition. Check your library or the publisher.'}</span>`}
-        <a class="link-arrow" href="${GH.issue('report-error.yml')}" rel="noopener">Report a broken link <span class="arr">↗</span></a>
+        ${href ? `<a class="btn" href="${href}"${r.url ? ' rel="noopener"' : ''}>${r.url ? 'Open at source' : 'Open'}</a>` : `<span class="nolink muted">${r.origin === 'foundation' ? 'In preparation — contributions welcome.' : 'No free online edition. Check your library or the publisher.'}</span>`}
+        <a class="link-arrow" href="${GH.issue('report-error.yml')}" rel="noopener">Report a broken link</a>
       </div>
     </div>
     <dl class="meta" data-reveal style="--d:3">
@@ -383,9 +396,9 @@ ${related.length ? `<section class="section-sm"><div class="wrap"><p class="labe
           <div class="cb"><p class="label">${p.open ? 'Open seat' : esc(p.role)}</p><h3 class="nm">${esc(p.open ? p.role : p.name)}</h3>
             ${p.bio ? `<p class="muted bio">${esc(p.bio)}</p>` : ''}
             ${(p.domains || []).length ? `<div class="tags">${p.domains.map((d) => `<span class="tag">${esc(domainById(d)?.short || d)}</span>`).join('')}</div>` : ''}
-            ${p.open ? `<a class="link-arrow" href="${u('contribute.html')}">How to join <span class="arr">→</span></a>` : `<div class="links">${Object.entries(p.links || {}).map(([k, v]) => `<a href="${v}" rel="noopener">${{ github: 'GitHub', linkedin: 'LinkedIn', site: 'Website' }[k] || k} ↗</a>`).join('')}</div>`}
+            ${p.open ? `<a class="link-arrow" href="${u('contribute.html')}">How to join</a>` : `<div class="links">${Object.entries(p.links || {}).map(([k, v]) => `<a href="${v}" rel="noopener">${{ github: 'GitHub', linkedin: 'LinkedIn', site: 'Website' }[k] || k} ↗</a>`).join('')}</div>`}
           </div></article>`).join('')}
-        ${list.length ? '' : `<div class="card empty"><p class="muted">No one listed yet.</p><a class="link-arrow" href="${u('contribute.html')}">Be the first <span class="arr">→</span></a></div>`}
+        ${list.length ? '' : `<div class="card empty"><p class="muted">No one listed yet.</p><a class="link-arrow" href="${u('contribute.html')}">Be the first</a></div>`}
       </div></section>`;
     }).join(''));
   }
@@ -400,14 +413,27 @@ ${related.length ? `<section class="section-sm"><div class="wrap"><p class="labe
     run(); input.focus();
   }
 
+  // founder card: any [data-founder] element, on any page; the whole card links to the team page
+  function founder() {
+    const fo = T.team.find((p) => p.role === 'Founder' && p.listed !== false);
+    $$('[data-founder]').forEach((n) => {
+      n.innerHTML = fo ? `<a class="f-cover" href="${u('team.html')}" aria-label="${esc(fo.name)}, Founder. Meet the team"></a><div class="f-ph num" aria-hidden="true">${esc(fo.name.split(' ').map((w) => w[0]).join('').slice(0, 2))}</div>
+      <div><h2 class="f-name">${esc(fo.name)}</h2><span class="label f-role">Founder, The Reliability Foundation</span>
+      ${fo.bio ? `<p class="f-bio">${esc(fo.bio)}</p>` : ''}
+      <div class="f-links"><a class="link-arrow" href="${u('team.html')}">Meet the team</a><a class="link-arrow muted" href="${u('about.html')}">Why the Foundation exists</a></div></div>` : '';
+    });
+  }
+
   const R = { home, learn, path, blog, post, projects, project, resources, resource, team, search };
   const pg = document.body.dataset.page;
+  founder();   // every page that has a [data-founder] slot
   if (R[pg]) {
     R[pg]();
     if (['path', 'project', 'resource'].includes(pg)) addEventListener('hashchange', () => {
       const h = decodeURIComponent(location.hash.slice(1));
       if (h && !h.includes('/') && document.getElementById(h)) return; // in-page anchor (e.g. skip link)
       R[pg]();
+      founder();
     });
   }
 })();
