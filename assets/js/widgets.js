@@ -357,6 +357,677 @@
     },
   };
 
+  // ── reliability basics ────────────────────────────────────────
+  W.mission = {
+    title: 'Try it: reliability over a mission',
+    controls: [range('m', 'MTBF of one part (hours)', 1000, 50000, 500, 10000), range('t', 'Mission time (hours)', 0, 20000, 100, 1000), range('n', 'Parts in series', 1, 20, 1, 1), check('par', 'Duplicate the whole chain in parallel', false)],
+    draw: (v) => {
+      const R = (t) => { const one = exp((-v.n * t) / v.m); return v.par ? 1 - (1 - one) ** 2 : one; };
+      return chart([{ f: R, name: 'R(t)' }], { x1: 20000, y1: 1.02, xlabel: 'hours', label: 'Reliability against time', mark: [v.t, R(v.t)] })
+        + stats([['Reliability for this mission', pct(R(v.t), 2)], ['Chance of failure', pct(1 - R(v.t), 2)]]);
+    },
+  };
+  W.availability = {
+    title: 'Try it: MTBF, MTTR and availability',
+    controls: [range('f', 'MTBF (hours)', 10, 10000, 10, 2500), range('r', 'MTTR (hours)', 0.1, 100, 0.1, 5)],
+    draw: (v) => {
+      const a = v.f / (v.f + v.r), down = (1 - a) * 8760;
+      return stats([['Availability', pct(a, 3)], ['Downtime per year', down >= 48 ? fix(down / 24, 1) + ' days' : down >= 1 ? fix(down, 1) + ' hours' : fix(down * 60, 1) + ' minutes'], ['Failures per year', fix(8760 / (v.f + v.r), 1)], ['Chance of running one MTBF without failure', '36.8%']])
+        + bars([['Up', a, pct(a, 2)], ['Down', 1 - a, pct(1 - a, 2), true]], 1);
+    },
+  };
+  W.km = {
+    title: 'Try it: tick the units that failed (unticked = censored)',
+    controls: [150, 200, 320, 410, 500, 610, 700, 820, 900, 1000].map((t, i) => check('u' + i, `${t} h failed`, [0, 2, 3, 5, 7].includes(i))),
+    draw: (v) => {
+      const times = [150, 200, 320, 410, 500, 610, 700, 820, 900, 1000];
+      const curve = (rows) => {
+        let s = 1, n = rows.length;
+        const steps = [];
+        for (const [t, failed] of rows) { if (failed) { s *= 1 - 1 / n; steps.push([t, s]); } n--; }
+        return { at: (x) => steps.reduce((acc, [t, val]) => (x >= t ? val : acc), 1), median: steps.find(([, val]) => val <= 0.5 + 1e-9)?.[0] };
+      };
+      const all = times.map((t, i) => [t, v['u' + i]]), km = curve(all), naive = curve(all.filter((r) => r[1]));
+      const med = (c) => (c.median ? c.median + ' h' : 'not reached');
+      return chart([{ f: km.at, name: 'Kaplan–Meier' }, { f: naive.at, name: 'censored dropped' }], { x1: 1100, y1: 1.02, xlabel: 'hours', label: 'Survival curves with and without censored units' })
+        + stats([['Median life (Kaplan–Meier)', med(km)], ['Median if censored are dropped', med(naive)], ['Survival at 1,000 h', fix(km.at(1000), 3)]]);
+    },
+  };
+  W.criticality = {
+    title: 'Try it: rank the same failure modes three ways',
+    controls: [select('by', 'Rank by', [['rpn', 'RPN'], ['sev', 'Severity first, then RPN'], ['cm', 'Criticality Cm (1,000 h)']]), range('s', 'Brake leak: severity', 1, 10, 1, 10), range('o', 'Brake leak: occurrence', 1, 10, 1, 2), range('d', 'Brake leak: detection', 1, 10, 1, 4)],
+    draw: (v) => {
+      // [name, S, O, D, failure rate per hour, mode ratio alpha, effect probability beta]
+      const modes = [['Brake hydraulic leak', v.s, v.o, v.d, v.o * 1e-6, 0.4, 1], ['Screen freeze', 5, 8, 6, 2e-5, 0.6, 0.5], ['Sensor drift', 8, 6, 6, 8e-6, 0.5, 0.5], ['Connector corrosion', 6, 5, 7, 6e-6, 0.3, 0.3], ['Fan bearing wear', 4, 7, 3, 1.5e-5, 0.7, 0.2]]
+        .map(([name, s, o, d, l, al, be]) => ({ name, s, rpn: s * o * d, cm: be * al * l * 1000 }));
+      const key = { rpn: (m) => m.rpn, sev: (m) => m.s * 10000 + m.rpn, cm: (m) => m.cm }[v.by];
+      const ranked = [...modes].sort((a, b) => key(b) - key(a));
+      const value = (m) => (v.by === 'cm' ? m.cm : v.by === 'sev' ? m.s : m.rpn);
+      const label = (m) => (v.by === 'cm' ? m.cm.toExponential(1) : v.by === 'sev' ? `S ${m.s}, RPN ${m.rpn}` : String(m.rpn));
+      return stats([['Most critical', ranked[0].name]]) + bars(ranked.map((m) => [m.name, value(m), label(m), m.name.startsWith('Brake')]), max(...modes.map(value)))
+        + '<p>Ratings and rates are invented for illustration. For Cm, the brake leak rate is taken as occurrence × 10⁻⁶ per hour.</p>';
+    },
+  };
+  W.fitcompare = {
+    title: 'Try it: same B10 and B50, different tails',
+    controls: [range('b', 'Weibull shape β', 0.8, 5, 0.1, 2), range('e', 'Weibull scale η (hours)', 200, 3000, 100, 1000), range('p', 'Zoom: show failures up to (%)', 1, 100, 1, 10)],
+    draw: (v) => {
+      const q = (F) => v.e * (-log(1 - F)) ** (1 / v.b), mu = log(q(0.5)), s = (mu - log(q(0.1))) / 1.2815516;
+      const wb = (t) => 100 * (1 - exp(-((t / v.e) ** v.b))), ln = (t) => (t > 0 ? 100 * Phi((log(t) - mu) / s) : 0);
+      const h = (x) => Math.round(x).toLocaleString('en') + ' h';
+      return chart([{ f: wb, name: 'Weibull % failed' }, { f: ln, name: 'lognormal % failed' }], { x1: q(Math.min(v.p / 100, 0.99)), y1: v.p, xlabel: 'hours', label: 'Percentage failed against time for both distributions' })
+        + stats([['B1: Weibull', h(q(0.01))], ['B1: lognormal', h(exp(mu - 2.3263479 * s))], ['B0.1: Weibull', h(q(0.001))], ['B0.1: lognormal', h(exp(mu - 3.0902323 * s))]]);
+    },
+  };
+
+  // ── LED bulb studies ──────────────────────────────────────────
+  W.alt = {
+    title: 'Try it: acceleration factor for the LED test',
+    controls: [range('u', 'Use temperature (°C)', 25, 85, 1, 65), range('t', 'Test temperature (°C)', 60, 125, 1, 100), range('ea', 'Activation energy (eV)', 0.3, 1.2, 0.05, 0.7), range('h', 'Test duration (hours)', 500, 6000, 100, 2000)],
+    draw: (v) => {
+      const af = (t) => exp((v.ea / 8.617e-5) * (1 / (v.u + 273.15) - 1 / (t + 273.15))), a = af(v.t);
+      const warn = v.t <= v.u ? 'Test is not hotter than use: no acceleration' : v.t > 105 ? 'Above the 105 °C capacitor rating: new failure mechanisms likely' : 'Within the capacitor rating';
+      return chart([{ f: af, name: 'acceleration factor' }], { x0: 60, x1: 125, xlabel: 'test temperature (°C)', label: 'Acceleration factor against test temperature', mark: [max(60, v.t), af(max(60, v.t))] })
+        + stats([['Acceleration factor', fix(a, 1)], ['Equivalent use hours', Math.round(a * v.h).toLocaleString('en')], ['Check', warn]]);
+    },
+  };
+  W.predict = {
+    title: 'Try it: a series prediction for the bulb',
+    controls: [range('led', 'LEDs: failures per million hours', 0, 20, 0.5, 2), range('cap', 'Driver capacitor', 0, 20, 0.5, 5), range('el', 'Other driver electronics', 0, 20, 0.5, 2), range('sj', 'Solder joints', 0, 20, 0.5, 1), range('t', 'Required life (hours)', 1000, 50000, 1000, 15000)],
+    draw: (v) => {
+      const parts = [['LEDs', v.led], ['Driver capacitor', v.cap], ['Other electronics', v.el], ['Solder joints', v.sj]];
+      const l = parts.reduce((a, p) => a + p[1], 0), top = max(...parts.map((p) => p[1]), 1e-9);
+      return bars(parts.map(([n, x]) => [n, x, l ? pct(x / l, 0) : '0%', x === top && l > 0]), top)
+        + stats([['Total failure rate', `${fix(l, 1)} per million h`], ['MTBF', l ? Math.round(1e6 / l).toLocaleString('en') + ' h' : 'no failures assumed'], ['Reliability at required life', pct(exp((-l * v.t) / 1e6))]])
+        + '<p>Constant failure rates are assumed, so wear-out is not captured. The default rates are invented.</p>';
+    },
+  };
+  W.improve = {
+    title: 'Try it: apply design fixes to the capacitor',
+    controls: [range('t', 'Starting hot spot temperature (°C)', 60, 100, 1, 85), check('hs', 'Better heatsink (−10 °C)', false), check('mv', 'Move capacitor from heat source (−5 °C)', false), check('hr', 'Long-life capacitor (10,000 h rating instead of 5,000 h)', false), range('d', 'Use per day (hours)', 1, 24, 1, 6)],
+    draw: (v) => {
+      const life = (temp, base) => base * 2 ** ((105 - temp) / 10);
+      const before = life(v.t, 5000), temp = v.t - (v.hs ? 10 : 0) - (v.mv ? 5 : 0), after = life(temp, v.hr ? 10000 : 5000);
+      const row = (name, h) => [name, h, `${Math.round(h).toLocaleString('en')} h`];
+      return bars([row('Before', before), row('After', after)], max(before, after))
+        + stats([['Hot spot', `${temp} °C`], ['Life multiplier', '×' + fix(after / before, 1)], ['Years at your daily use', fix(after / (v.d * 365), 1)]])
+        + '<p>Rule-of-thumb estimate for capacitor wear-out only. Very long projections are not reliable.</p>';
+    },
+  };
+
+  // ── Python ────────────────────────────────────────────────────
+  const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  W.containers = {
+    title: 'Try it: the same items in four containers',
+    controls: [{ k: 't', l: 'Items (commas)', text: true, max: 60, v: '3,1,3,2' }, range('n', 'Container size for a lookup', 10, 1000000, 10, 1000)],
+    draw: (v) => {
+      const items = v.t.split(',').map((x) => x.trim()).filter(Boolean);
+      const uniq = [...new Set(items)], counts = uniq.map((u) => `${escHtml(u)}: ${items.filter((x) => x === u).length}`);
+      const row = (name, text) => `<tr><th scope="row">${name}</th><td><code>${text}</code></td></tr>`;
+      const list = items.map(escHtml).join(', ');
+      return `<table><tbody>${row('list', `[${list}]`)}${row('tuple', `(${list}${items.length === 1 ? ',' : ''})`)}${row('set', uniq.length ? `{${uniq.map(escHtml).join(', ')}}` : 'set()')}${row('dict (counts)', `{${counts.join(', ')}}`)}</tbody></table>`
+        + stats([['Worst-case comparisons: list or tuple', v.n.toLocaleString('en')], ['Typical comparisons: set or dict', 'about 1']])
+        + '<p>Sets have no order; the order shown is only for reading.</p>';
+    },
+  };
+  W.lambdasort = {
+    title: 'Try it: change the lambda',
+    controls: [select('k', 'sorted(parts, key=…)', [['name', 'lambda p: p[0]'], ['hours', 'lambda p: p[1]'], ['desc', 'lambda p: -p[1]'], ['len', 'lambda p: len(p[0])']], 'hours')],
+    draw: (v) => {
+      const parts = [['pump', 4200], ['fan', 1500], ['seal', 2600], ['bearing', 3100]];
+      const key = { name: (p) => p[0], hours: (p) => p[1], desc: (p) => -p[1], len: (p) => p[0].length }[v.k];
+      const sorted = [...parts].sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0));
+      return `<table><thead><tr><th>Part</th><th>Hours</th><th>Key returned</th></tr></thead><tbody>${sorted.map((p) => `<tr><td>${p[0]}</td><td>${p[1]}</td><td><code>${key(p)}</code></td></tr>`).join('')}</tbody></table>`;
+    },
+  };
+  const SHAPES = ['()', '(3,)', '(4,)', '(1, 3)', '(3, 1)', '(4, 1)', '(4, 3)', '(2, 1, 3)', '(2, 4, 1)'].map((s) => [s, s === '()' ? 'scalar ()' : s]);
+  W.broadcast = {
+    title: 'Try it: will these shapes broadcast?',
+    controls: [select('a', 'Shape of A', SHAPES, '(4, 3)'), select('b', 'Shape of B', SHAPES, '(3,)')],
+    draw: (v) => {
+      const dims = (s) => s.match(/\d+/g)?.map(Number) || [];
+      const a = dims(v.a), b = dims(v.b), n = max(a.length, b.length);
+      const pad = (x) => Array(n - x.length).fill(null).concat(x);
+      const pa = pad(a), pb = pad(b);
+      const out = pa.map((x, i) => { const p = x ?? 1, q = pb[i] ?? 1; return p === q || q === 1 ? p : p === 1 ? q : null; });
+      const ok = out.every((x) => x !== null);
+      const cells = (list) => list.map((x) => `<td>${x ?? '–'}</td>`).join('');
+      return (n ? `<table><tbody><tr><th scope="row">A</th>${cells(pa)}</tr><tr><th scope="row">B</th>${cells(pb)}</tr><tr><th scope="row">Result</th>${out.map((x) => `<td>${x ?? '✗'}</td>`).join('')}</tr></tbody></table>` : '')
+        + stats([['A + B', ok ? `shape (${out.join(', ')}${out.length === 1 ? ',' : ''})` : 'ValueError: cannot broadcast']]);
+    },
+  };
+  W.outliers = {
+    title: 'Try it: move the suspect value',
+    controls: [range('x', 'Suspect value', 0, 100, 1, 95), range('n', 'Copies of the suspect', 1, 4, 1, 1), select('m', 'Rule', [['z', 'z-score > 3'], ['iqr', 'IQR fences (1.5)'], ['mod', 'Modified z > 3.5']])],
+    draw: (v) => {
+      const data = [10, 12, 11, 13, 12, 11, 10, 12, 13, ...Array(v.n).fill(v.x)];
+      const q = (arr, p) => { const s = [...arr].sort((a, b) => a - b), h = (s.length - 1) * p, l = Math.floor(h); return s[l] + (h - l) * (s[Math.ceil(h)] - s[l]); };
+      const mean = data.reduce((a, x) => a + x, 0) / data.length, sd = sqrt(data.reduce((a, x) => a + (x - mean) ** 2, 0) / (data.length - 1));
+      const med = q(data, 0.5), mad = q(data.map((x) => Math.abs(x - med)), 0.5), q1 = q(data, 0.25), q3 = q(data, 0.75), iqr = q3 - q1;
+      const bad = { z: (x) => Math.abs(x - mean) / sd > 3, iqr: (x) => x < q1 - 1.5 * iqr || x > q3 + 1.5 * iqr, mod: (x) => mad > 0 && (0.6745 * Math.abs(x - med)) / mad > 3.5 }[v.m];
+      const seen = {};
+      const dots = data.map((x) => { seen[x] = (seen[x] || 0) + 1; return `<circle cx="${20 + x * 6.2}" cy="${70 - (seen[x] - 1) * 11}" r="5" fill="${bad(x) ? '#b4532a' : '#1d5b74'}"/>`; }).join('');
+      return `<svg viewBox="0 0 660 100" role="img" aria-label="Dot plot of the data; flagged points in orange"><path class="axis" d="M20 80H640"/>${[0, 25, 50, 75, 100].map((t) => `<text x="${20 + t * 6.2}" y="95" text-anchor="middle">${t}</text>`).join('')}${dots}</svg>`
+        + stats([['Flagged', data.filter(bad).length], ['z of the suspect', fix((v.x - mean) / sd, 2)], ['Mean / median', `${fix(mean, 1)} / ${fix(med, 1)}`]]);
+    },
+  };
+  W.correlation = {
+    title: 'Try it: shape, noise and units',
+    controls: [select('s', 'Relationship', [['lin', 'linear'], ['sq', 'U-shaped'], ['exp', 'curved but rising']]), range('m', 'Slope or strength', -3, 3, 0.1, 1.5), range('e', 'Noise', 0, 10, 0.5, 2), select('u', 'Units of x', [['1', 'hours'], ['60', 'minutes']])],
+    draw: (v) => {
+      let seed = 11;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const pts = Array.from({ length: 80 }, (_, i) => {
+        const x = -4 + (8 * i) / 79, noise = sqrt(-2 * log(rnd())) * Math.cos(2 * PI * rnd()) * v.e;
+        const base = v.s === 'lin' ? x : v.s === 'sq' ? (x * x) / 2 - 2.7 : exp(x / 1.5) - 2;
+        return [(x + 4) * +v.u, v.m * base + noise];
+      });
+      const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+      const cov = (a, b) => { const ma = mean(a), mb = mean(b); return a.reduce((s, x, i) => s + (x - ma) * (b[i] - mb), 0) / (a.length - 1); };
+      const corr = (a, b) => cov(a, b) / sqrt(cov(a, a) * cov(b, b) || 1);
+      const rank = (a) => { const s = [...a].sort((p, q) => p - q); return a.map((x) => (s.indexOf(x) + s.lastIndexOf(x)) / 2); };
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), lo = min(...ys), span = max(...ys) - lo || 1;
+      const dots = pts.map((p) => `<circle cx="${20 + (p[0] / (8 * +v.u)) * 620}" cy="${200 - ((p[1] - lo) / span) * 180}" r="3.5" fill="#1d5b74"/>`).join('');
+      return `<svg viewBox="0 0 660 215" role="img" aria-label="Scatter plot of y against x"><path class="axis" d="M20 10V205H645"/>${dots}</svg>`
+        + stats([['Covariance', fix(cov(xs, ys), 2)], ['Pearson r', fix(corr(xs, ys), 3)], ['Spearman rank', fix(corr(rank(xs), rank(ys)), 3)]]);
+    },
+  };
+  W.applymap = {
+    title: 'Try it: how the cost grows with rows',
+    controls: [range('p', 'Rows = 10^p', 1, 7, 1, 6)],
+    draw: (v) => {
+      const n = 10 ** v.p, t = (ms) => (ms >= 1000 ? fix(ms / 1000, 1) + ' s' : ms >= 1 ? fix(ms, 0) + ' ms' : 'under 1 ms');
+      const map = (n * 210) / 1e6, vec = (n * 5) / 1e6;
+      return bars([['map / apply', map, t(map), true], ['vectorised', vec, t(vec)]], map)
+        + stats([['Rows', n.toLocaleString('en')], ['Python calls with map or apply', n.toLocaleString('en')]])
+        + '<p>Estimated by scaling the one-million-row measurement in a straight line. Small inputs carry a fixed overhead that this ignores.</p>';
+    },
+  };
+
+  // ── projects, allocation, software, C and hardware ────────────
+  W.pitch = {
+    title: 'Try it: check your two-minute answer',
+    controls: [['context', 'Context', 20], ['role', 'Your role', 15], ['problem', 'The problem', 20], ['method', 'Method and why', 40], ['result', 'A measured result', 15], ['reflect', 'Limits and lessons', 10]].map(([k, l]) => check(k, l, k === 'context' || k === 'method')),
+    draw: (v) => {
+      const parts = [['context', 'Context', 20], ['role', 'Your role', 15], ['problem', 'The problem', 20], ['method', 'Method and why', 40], ['result', 'A measured result', 15], ['reflect', 'Limits and lessons', 10]];
+      const secs = parts.reduce((a, [k, , s]) => a + (v[k] ? s : 0), 0), missing = parts.filter(([k]) => !v[k]).map((p) => p[1]);
+      return bars([['Time covered', secs, `${secs} of 120 s`]], 120) + stats([['Still missing', missing.join(', ') || 'nothing: now practise it aloud']]);
+    },
+  };
+  W.allocation = {
+    title: 'Try it: allocate a system target',
+    controls: [range('R', 'System reliability target', 0.8, 0.999, 0.001, 0.95), range('a', 'Drive: difficulty', 1, 10, 1, 8), range('b', 'Sensing: difficulty', 1, 10, 1, 5), range('c', 'Power: difficulty', 1, 10, 1, 3), select('m', 'Method', [['w', 'Weighted by difficulty'], ['e', 'Equal']])],
+    draw: (v) => {
+      const d = [['Drive', v.a], ['Sensing', v.b], ['Power', v.c]], total = d.reduce((s, x) => s + x[1], 0);
+      const alloc = d.map(([n, x]) => [n, v.R ** (v.m === 'e' ? 1 / 3 : x / total)]);
+      return `<table><thead><tr><th>Subsystem</th><th>Allocated reliability</th><th>Allowed unreliability</th></tr></thead><tbody>${alloc.map(([n, r]) => `<tr><th scope="row">${n}</th><td>${fix(r, 4)}</td><td>${pct(1 - r, 2)}</td></tr>`).join('')}</tbody></table>`
+        + stats([['Product of allocations', fix(alloc.reduce((s, x) => s * x[1], 1), 4)]]);
+    },
+  };
+  W.gammaupdate = {
+    title: 'Try it: update a failure rate',
+    controls: [range('a', 'Prior failures a', 1, 10, 1, 2), range('b', 'Prior hours b', 1000, 100000, 1000, 10000), range('r', 'Test failures r', 0, 10, 1, 1), range('T', 'Test hours T', 0, 100000, 1000, 20000)],
+    draw: (v) => {
+      const dens = (a, b) => (x) => { const u = x * 1e-4; let f = 1; for (let i = 1; i < a; i++) f *= i; return u >= 0 ? (b ** a * u ** (a - 1) * exp(-b * u)) / f * 1e-4 : 0; };
+      const pa = v.a + v.r, pb = v.b + v.T;
+      const x1 = max((v.a + 3 * sqrt(v.a)) / v.b, (pa + 3 * sqrt(pa)) / pb) / 1e-4;
+      return chart([{ f: dens(v.a, v.b), name: 'prior' }, { f: dens(pa, pb), name: 'posterior' }], { x1, xlabel: 'failure rate (× 0.0001 per hour)', label: 'Prior and posterior density of the failure rate' })
+        + stats([['Prior mean (per hour)', (v.a / v.b).toExponential(2)], ['Posterior mean', (pa / pb).toExponential(2)], ['Survive 1,000 h', pct((pb / (pb + 1000)) ** pa)]]);
+    },
+  };
+  W.coolant = {
+    title: 'Try it: the coolant system block diagram',
+    controls: [range('ps', 'Power supply', 0.8, 0.999, 0.001, 0.98), range('pu', 'Each pump', 0.5, 0.999, 0.001, 0.9), select('n', 'Pumps fitted (one needed)', [['1', '1'], ['2', '2'], ['3', '3']], '2'), range('se', 'Each sensor (2 of 3)', 0.5, 0.999, 0.001, 0.95), range('co', 'Controller', 0.8, 0.999, 0.001, 0.99), range('hx', 'Heat exchanger', 0.8, 0.999, 0.001, 0.97)],
+    draw: (v) => {
+      const blocks = [['Power supply', v.ps], ['Pumps', 1 - (1 - v.pu) ** +v.n], ['Sensors', 3 * v.se ** 2 - 2 * v.se ** 3], ['Controller', v.co], ['Heat exchanger', v.hx]];
+      const worst = max(...blocks.map((b) => 1 - b[1]));
+      return bars(blocks.map(([n, r]) => [n, 1 - r, `R = ${fix(r, 4)}`, 1 - r === worst]), worst)
+        + stats([['System reliability', fix(blocks.reduce((s, b) => s * b[1], 1), 4)], ['Weakest block', blocks.find((b) => 1 - b[1] === worst)[0]]]);
+    },
+  };
+  W.growth = {
+    title: 'Try it: software reliability growth',
+    controls: [range('a', 'Total expected faults a', 10, 300, 5, 100), range('b', 'Detection rate b (per hour)', 0.001, 0.05, 0.001, 0.01), range('t', 'Test time so far (hours)', 0, 600, 10, 300), range('x', 'Mission length (hours)', 1, 50, 1, 10)],
+    draw: (v) => {
+      const mu = (t) => v.a * (1 - exp(-v.b * t)), rest = v.a - mu(v.t);
+      return chart([{ f: mu, name: 'failures found' }, { f: () => v.a, name: 'total a' }], { x1: 600, y1: v.a * 1.1, xlabel: 'test hours', label: 'Cumulative failures against test time', mark: [v.t, mu(v.t)] })
+        + stats([['Faults remaining (expected)', fix(rest, 1)], ['Failure intensity now', `${fix(v.b * rest, 3)} per hour`], ['No failure in the mission', pct(exp(-(mu(v.t + v.x) - mu(v.t))))]]);
+    },
+  };
+  W.padding = {
+    title: 'Try it: member order and padding',
+    controls: [['m1', 'First member', '1'], ['m2', 'Second member', '4'], ['m3', 'Third member', '1'], ['m4', 'Fourth member', '2']].map(([k, l, v]) => select(k, l, [['1', 'char (1 byte)'], ['2', 'short (2)'], ['4', 'int (4)'], ['8', 'double (8)']], v)),
+    draw: (v) => {
+      const sizes = [v.m1, v.m2, v.m3, v.m4].map(Number), cells = [];
+      sizes.forEach((s, i) => { while (cells.length % s) cells.push('·'); for (let j = 0; j < s; j++) cells.push(i + 1); });
+      while (cells.length % max(...sizes)) cells.push('·');
+      const used = sizes.reduce((a, b) => a + b, 0);
+      return `<div class="qw-bits">${cells.map((c, i) => `<span class="${c === '·' ? '' : 'on'}"><small>${i}</small>${c}</span>`).join('')}</div>`
+        + stats([['sizeof', `${cells.length} bytes`], ['Padding', `${cells.length - used} bytes`]]) + '<p>Numbers show which member owns each byte; dots are padding. Assumes each type is aligned to its own size, as on common 64-bit machines.</p>';
+    },
+  };
+  W.uart = {
+    title: 'Try it: build a UART frame',
+    controls: [range('d', 'Data byte', 0, 255, 1, 65), select('p', 'Parity', [['N', 'none'], ['E', 'even'], ['O', 'odd']]), select('s', 'Stop bits', [['1', '1'], ['2', '2']]), select('b', 'Baud', [['9600', '9600'], ['115200', '115200'], ['921600', '921600']], '115200')],
+    draw: (v) => {
+      const data = Array.from({ length: 8 }, (_, i) => (v.d >> i) & 1), ones = data.reduce((a, x) => a + x, 0);
+      const bits = [['idle', 1], ['start', 0], ...data.map((x, i) => ['D' + i, x])];
+      if (v.p !== 'N') bits.push(['par', v.p === 'E' ? ones % 2 : 1 - (ones % 2)]);
+      for (let i = 0; i < +v.s; i++) bits.push(['stop', 1]);
+      const w = 640 / bits.length, y = (x) => (x ? 20 : 70);
+      let d = `M10 ${y(1)}`;
+      bits.forEach(([, x], i) => { d += `V${y(x)}H${10 + (i + 1) * w}`; });
+      const n = bits.length - 1, us = (n / +v.b) * 1e6;
+      return `<svg viewBox="0 0 660 112" role="img" aria-label="UART signal level for each bit of the frame"><path d="${d}" fill="none" stroke="#1d5b74" stroke-width="2.5"/>${bits.map(([l, x], i) => `<text x="${10 + (i + 0.5) * w}" y="90" text-anchor="middle">${l}</text><text x="${10 + (i + 0.5) * w}" y="106" text-anchor="middle">${x}</text>`).join('')}</svg>`
+        + stats([['Byte', `0x${v.d.toString(16).padStart(2, '0').toUpperCase()}`], ['Bits per frame', n], ['Time per frame', fix(us, 1) + ' µs'], ['Bytes per second', Math.floor(+v.b / n).toLocaleString('en')]]);
+    },
+  };
+  W.gates = {
+    title: 'Try it: a gate as logic and as failure probability',
+    controls: [select('g', 'Gate', [['AND', 'AND'], ['OR', 'OR'], ['NAND', 'NAND'], ['NOR', 'NOR'], ['XOR', 'XOR']]), check('a', 'Input A is true', true), check('b', 'Input B is true', false), range('p', 'P(failure A)', 0, 1, 0.01, 0.1), range('q', 'P(failure B)', 0, 1, 0.01, 0.2)],
+    draw: (v) => {
+      const logic = { AND: (a, b) => a && b, OR: (a, b) => a || b, NAND: (a, b) => !(a && b), NOR: (a, b) => !(a || b), XOR: (a, b) => a !== b }[v.g];
+      // probability the gate output is true: add up the four input combinations
+      const P = [[true, true], [true, false], [false, true], [false, false]].reduce((s, [a, b]) => s + (logic(a, b) ? (a ? v.p : 1 - v.p) * (b ? v.q : 1 - v.q) : 0), 0);
+      return stats([['Logic output', logic(v.a, v.b) ? '1 (true)' : '0 (false)'], ['P(output event), independent inputs', fix(P, 4)], ['Fault tree use', v.g === 'AND' ? 'All inputs must fail' : v.g === 'OR' ? 'Any input failing is enough' : v.g === 'XOR' ? 'Exactly one (rare in practice)' : 'Unusual: inverting gates are avoided']]);
+    },
+  };
+
+  // ── flight system case studies ────────────────────────────────
+  W.droop = {
+    title: 'Try it: will the servo current reset the computer?',
+    controls: [range('i', 'Servo current step (A)', 0.5, 6, 0.5, 3), range('r', 'Shared supply resistance (Ω)', 0.02, 0.5, 0.02, 0.2), range('c', 'Hold-up capacitance (µF)', 100, 20000, 100, 500), range('t', 'Current pulse length (ms)', 0.5, 20, 0.5, 5), check('sep', 'Servo on its own supply', false)],
+    draw: (v) => {
+      const drop = v.sep ? 0 : v.i * v.r, rc = v.r * v.c * 1e-3; // ms
+      const volt = (t) => { const s = t - 2; if (s < 0) return 5; return s <= v.t ? 5 - drop * (1 - exp(-s / rc)) : 5 - drop * (1 - exp(-v.t / rc)) * exp(-(s - v.t) / rc); };
+      const low = volt(2 + v.t);
+      return chart([{ f: volt, name: 'computer rail (V)' }, { f: () => 4.5, name: 'reset threshold' }], { x1: 30, y1: 5.5, xlabel: 'milliseconds', label: 'Supply voltage during a servo current pulse' })
+        + stats([['Lowest voltage', fix(low, 2) + ' V'], ['Result', low < 4.5 ? 'Computer resets' : 'Stays up']]) + '<p>A simple resistance and capacitance model. Wiring inductance and regulator behaviour are left out.</p>';
+    },
+  };
+  W.stale = {
+    title: 'Try it: load the processor and watch data age',
+    controls: [range('e', 'Estimator run time, typical (ms)', 1, 9, 0.5, 4), range('j', 'Extra run time under load, up to (ms)', 0, 6, 0.5, 3), range('s', 'Control task reads at (ms into a 10 ms period)', 2, 9.5, 0.5, 6), check('chk', 'Reject data older than the current cycle', false)],
+    draw: (v) => {
+      let seed = 5, stale = 0;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const cells = Array.from({ length: 200 }, () => { const late = v.e + v.j * rnd() > v.s; stale += late; return late; });
+      const color = (late) => (!late ? '#1d5b74' : v.chk ? '#d9b44a' : '#b4532a');
+      return `<svg viewBox="0 0 600 100" role="img" aria-label="200 control cycles coloured by data freshness">${cells.map((late, i) => `<rect x="${(i % 40) * 15}" y="${Math.floor(i / 40) * 20}" width="13" height="17" fill="${color(late)}"/>`).join('')}</svg>`
+        + '<p class="qw-key"><span style="--k:#1d5b74">fresh data used</span><span style="--k:#d9b44a">stale, rejected</span><span style="--k:#b4532a">stale, sent to servo</span></p>'
+        + stats([['Late cycles', `${stale} of 200`], ['Stale commands reaching the servo', v.chk ? 0 : stale], ['What the check does', v.chk ? 'Holds the last command and counts the event' : 'Nothing: the check is off']]);
+    },
+  };
+  W.avchain = {
+    title: 'Try it: meet the flight requirement',
+    controls: [range('a', 'Inertial unit (FIT)', 0, 400, 10, 180), range('b', 'Sensor interface (FIT)', 0, 400, 10, 90), range('c', 'Flight computer (FIT)', 0, 400, 10, 220), range('d', 'Servo drive (FIT)', 0, 400, 10, 260), range('p', 'Power supply (FIT)', 0, 400, 10, 120), range('h', 'Flight time (hours)', 0.5, 10, 0.5, 2), check('dc', 'Second flight computer', false), check('dp', 'Second power supply', false), range('beta', 'Common cause share β', 0, 0.2, 0.01, 0)],
+    draw: (v) => {
+      const F = (fit) => -Math.expm1(-fit * 1e-9 * v.h);
+      const pair = (fit, on) => (on ? F(fit * (1 - v.beta)) ** 2 + F(fit * v.beta) : F(fit));
+      const blocks = [['Inertial unit', F(v.a)], ['Sensor interface', F(v.b)], ['Flight computer', pair(v.c, v.dc)], ['Servo drive', F(v.d)], ['Power supply', pair(v.p, v.dp)]];
+      const q = 1 - blocks.reduce((s, b) => s * (1 - b[1]), 1), top = max(...blocks.map((b) => b[1]), 1e-30);
+      return bars(blocks.map(([n, x]) => [n, x, x.toExponential(1), x === top]), top)
+        + stats([['Failure probability', q.toExponential(3)], ['Reliability', (1 - q).toFixed(8)], ['Requirement R ≥ 0.999999', q <= 1e-6 ? 'Met' : 'Not met']]);
+    },
+  };
+  W.hil = {
+    title: 'Try it: inject a fault and see which monitor notices',
+    controls: [select('f', 'Injected fault', [['none', 'none'], ['bias', 'sensor reads 10 m high'], ['late', 'sensor data 1.5 s late'], ['gain', 'servo delivers 40% of command'], ['model', 'vehicle model has an extra 1.5 m/s² sink']])],
+    draw: (v) => {
+      const dt = 0.05, hs = [], hist = [];
+      let h = 0, w = 0, sensor = 0, actuator = 0, model = 0;
+      for (let k = 0; k <= 800; k++) {
+        hist.push([h, w]);
+        const [hm0, wm] = v.f === 'late' ? hist[Math.max(0, k - 30)] : [h, w];
+        const hm = hm0 + (v.f === 'bias' ? 10 : 0);
+        const cmd = max(-5, min(5, 0.4 * (100 - hm) - 1.2 * wm));
+        const applied = v.f === 'gain' ? 0.4 * cmd : cmd;
+        const extra = v.f === 'model' ? -1.5 : 0;
+        hs.push(h);
+        // each monitor compares the two sides of one boundary
+        sensor = max(sensor, Math.abs(hm - h)); actuator = max(actuator, Math.abs(applied - cmd)); model = max(model, Math.abs(extra));
+        w += dt * (applied - 0.2 * w + extra); h += dt * w;
+      }
+      const flag = (x, limit) => (x > limit ? '⚠ differs' : 'agrees');
+      return chart([{ f: (t) => hs[Math.round(t / dt)], name: 'height (m)' }, { f: () => 100, name: 'target' }], { x1: 40, y1: 160, xlabel: 'seconds', label: 'Height against time with the injected fault' })
+        + stats([['Messages delivered', 'yes'], ['Command within ±5', 'yes'], ['Sensor vs true state', flag(sensor, 2)], ['Command vs servo output', flag(actuator, 0.5)], ['Vehicle model vs reference', flag(model, 0.5)]])
+        + '<p>The first two checks pass for every fault. The last three need an independent reference at each boundary.</p>';
+    },
+  };
+  W.evidence = {
+    title: 'Try it: how much does a test prove?',
+    controls: [range('l', 'Predicted rate, the prior (FIT)', 100, 3000, 100, 800), range('n', 'Units tested', 1, 200, 1, 20), range('t', 'Hours each', 100, 5000, 100, 1000), range('af', 'Acceleration factor', 1, 50, 1, 10), range('r', 'Relevant failures', 0, 5, 1, 0)],
+    draw: (v) => {
+      // Gamma prior worth one failure; posterior shape 1 + r
+      const shape = 1 + v.r, hours = 1e9 / v.l + v.n * v.t * v.af;
+      const cdf = (x) => { let term = 1, sum = 1; for (let k = 1; k < shape; k++) { term *= x / k; sum += term; } return 1 - exp(-x) * sum; };
+      let lo = 0, hi = 60;
+      for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (cdf(mid) < 0.9) lo = mid; else hi = mid; }
+      const fit = (x) => Math.round((x / hours) * 1e9).toLocaleString('en') + ' FIT';
+      return stats([['Equivalent test hours', (v.n * v.t * v.af).toLocaleString('en')], ['Posterior mean rate', fit(shape)], ['90% upper bound', fit(lo)]]);
+    },
+  };
+
+  // ── project-based questions ───────────────────────────────────
+  const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gauss = (r) => sqrt(-2 * log(r())) * Math.cos(2 * PI * r());
+  const tbl = (head, rows) => `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const grid = (flags, hot, label) => `<svg viewBox="0 0 600 ${Math.ceil(flags.length / 40) * 17}" role="img" aria-label="${label}">${flags.map((f, i) => `<rect x="${(i % 40) * 15}" y="${Math.floor(i / 40) * 17}" width="13" height="15" fill="${f ? hot : '#1d5b74'}"/>`).join('')}</svg>`;
+
+  W.pfmea = {
+    title: 'Try it: rate a failure and rank it',
+    controls: [range('s', 'Severity', 1, 10, 1, 9), range('o', 'Occurrence', 1, 10, 1, 3), range('d', 'Detection (10 = cannot detect)', 1, 10, 1, 4)],
+    draw: (v) => stats([['RPN = S × O × D', v.s * v.o * v.d], ['What to do', v.s >= 9 ? 'Act on severity, whatever the RPN' : v.s * v.o >= 40 ? 'Reduce cause or effect' : v.d >= 7 ? 'Improve detection' : 'Monitor']])
+      + '<p>A teaching rule. The AIAG &amp; VDA Action Priority uses its own published table.</p>',
+  };
+  W.riskmatrix = {
+    title: 'Try it: place a hazard on the risk matrix',
+    controls: [select('s', 'Severity', [['0', 'Catastrophic'], ['1', 'Critical'], ['2', 'Marginal'], ['3', 'Negligible']]), select('p', 'Probability', [['0', 'A Frequent'], ['1', 'B Probable'], ['2', 'C Occasional'], ['3', 'D Remote'], ['4', 'E Improbable']], '2')],
+    draw: (v) => {
+      const m = ['HHSM', 'HHSM', 'HSML', 'SMML', 'MMML'], name = { H: 'High', S: 'Serious', M: 'Medium', L: 'Low' };
+      return tbl(['Probability', 'Catastrophic', 'Critical', 'Marginal', 'Negligible'], m.map((row, i) => ['ABCDE'[i], ...[...row].map((c, j) => (+v.p === i && +v.s === j ? `<mark>${name[c]}</mark>` : name[c]))]))
+        + stats([['Risk level', name[m[+v.p][+v.s]]]]);
+    },
+  };
+  W.hazop = {
+    title: 'Try it: apply a guideword',
+    controls: [select('n', 'Node', [['flow', 'coolant line: flow'], ['msg', 'order feed: messages']]), select('g', 'Guideword', [['No', 'No'], ['More', 'More'], ['Less', 'Less'], ['Reverse', 'Reverse'], ['Late', 'Late']])],
+    draw: (v) => {
+      const d = {
+        flow: { No: ['Pump stopped or valve shut', 'Overheating', 'Low flow alarm'], More: ['Control valve stuck open', 'Erosion, overcooling', 'Flow limiter'], Less: ['Blocked filter or leak', 'Slow temperature rise', 'Temperature trip'], Reverse: ['Check valve failed', 'Contamination upstream', 'Non-return valve'], Late: ['Slow pump start', 'Short overheat at start', 'Start interlock'] },
+        msg: { No: ['Link or publisher down', 'Decisions on old data', 'Heartbeat timeout'], More: ['Burst or retry storm', 'Queue overflow', 'Rate limit'], Less: ['Dropped packets', 'Wrong view of the book', 'Sequence gap check'], Reverse: ['Acknowledged before stored', 'Loss after confirmation', 'Commit then acknowledge'], Late: ['Congestion or long pause', 'Stale prices used', 'Age check'] },
+      }[v.n][v.g];
+      return stats([['Deviation', `${v.g} ${v.n === 'flow' ? 'flow' : 'messages'}`], ['Possible cause', d[0]], ['Consequence', d[1]], ['Safeguard', d[2]]]);
+    },
+  };
+  W.eventtree = {
+    title: 'Try it: change the barriers',
+    controls: [range('f', 'Cooling losses per year', 0.01, 1, 0.01, 0.02), range('a', 'Standby starts (probability)', 0, 1, 0.01, 0.95), range('b', 'Load shed works (probability)', 0, 1, 0.01, 0.9)],
+    draw: (v) => {
+      const rows = [['No damage', v.f * v.a], ['Controlled outage', v.f * (1 - v.a) * v.b], ['Equipment damage', v.f * (1 - v.a) * (1 - v.b)]];
+      return bars(rows.map(([n, x], i) => [n, x, fix(x, 5) + ' /yr', i === 2]), v.f) + stats([['Damage once in', rows[2][1] > 0 ? Math.round(1 / rows[2][1]).toLocaleString('en') + ' years' : 'never, in this model']]);
+    },
+  };
+  W.montecarlo = {
+    title: 'Try it: stress against strength',
+    controls: [range('s', 'Mean strength', 40, 90, 1, 60), range('ss', 'Strength spread σ', 1, 15, 1, 5), range('l', 'Mean stress', 20, 70, 1, 40), range('sl', 'Stress spread σ', 1, 15, 1, 6), select('n', 'Samples', [['100', '100'], ['1000', '1,000'], ['20000', '20,000']], '1000')],
+    draw: (v) => {
+      const r = rng(11), n = +v.n;
+      let fail = 0;
+      for (let i = 0; i < n; i++) if (v.l + v.sl * gauss(r) > v.s + v.ss * gauss(r)) fail++;
+      return chart([{ f: (x) => npdf(x, v.l, v.sl), name: 'stress' }, { f: (x) => npdf(x, v.s, v.ss), name: 'strength' }], { x0: 0, x1: 120, xlabel: 'load units', label: 'Stress and strength densities' })
+        + stats([['Simulated reliability', pct(1 - fail / n, 2)], ['Exact reliability', pct(Phi((v.s - v.l) / sqrt(v.ss ** 2 + v.sl ** 2)), 2)], ['Failures sampled', fail]]);
+    },
+  };
+  W.spc = {
+    title: 'Try it: shift the process and watch the chart',
+    controls: [range('shift', 'Mean shift after sample 15 (σ of a part)', 0, 3, 0.25, 1), range('seed', 'New set of samples', 1, 30, 1, 3)],
+    draw: (v) => {
+      const r = rng(v.seed * 97), mu = 10.002, s = 0.0086, se = s / sqrt(5), pts = [];
+      for (let i = 0; i < 30; i++) pts.push(mu + (i >= 15 ? v.shift * s : 0) + se * gauss(r));
+      const X = (i) => 15 + i * 19.6, Y = (y) => 90 - ((y - mu) / se) * 12;
+      const out = pts.map((p) => Math.abs(p - mu) > 3 * se);
+      let run = 0, side = 0, runAt = 0;
+      pts.forEach((p, i) => { const k = Math.sign(p - mu); run = k === side ? run + 1 : 1; side = k; if (run >= 8 && !runAt) runAt = i + 1; });
+      const line = (y, dash) => `<path d="M10 ${Y(y)}H590" stroke="#b4532a" stroke-dasharray="${dash}" fill="none"/>`;
+      return `<svg viewBox="0 0 600 180" role="img" aria-label="X bar control chart">${line(mu + 3 * se, '6 4')}${line(mu - 3 * se, '6 4')}${line(mu, '')}<path d="${pts.map((p, i) => `${i ? 'L' : 'M'}${X(i)} ${max(4, min(176, Y(p))).toFixed(1)}`).join('')}" fill="none" stroke="#1d5b74" stroke-width="2"/>${pts.map((p, i) => `<circle cx="${X(i)}" cy="${max(4, min(176, Y(p))).toFixed(1)}" r="4" fill="${out[i] ? '#b4532a' : '#1d5b74'}"/>`).join('')}</svg>`
+        + stats([['Points outside limits', out.filter(Boolean).length], ['First outside at sample', out.indexOf(true) < 0 ? 'none' : out.indexOf(true) + 1], ['8 in a row on one side by', runAt || 'not seen']]);
+    },
+  };
+  W.capability = {
+    title: 'Try it: centre and tighten the process',
+    controls: [range('m', 'Process mean (mm)', 9.95, 10.05, 0.005, 10.01), range('s', 'Process σ (mm)', 0.005, 0.04, 0.001, 0.015), range('t', 'Tolerance ± (mm)', 0.02, 0.1, 0.005, 0.06)],
+    draw: (v) => {
+      const hi = 10 + v.t, lo = 10 - v.t, ppm = 1e6 * (1 - Phi((hi - v.m) / v.s) + Phi((lo - v.m) / v.s));
+      const cpk = min(hi - v.m, v.m - lo) / (3 * v.s);
+      return chart([{ f: (x) => npdf(x, v.m, v.s), name: 'process' }, { f: (x) => (Math.abs(x - 10) > v.t ? npdf(x, v.m, v.s) : 0), name: 'out of tolerance' }], { x0: 9.88, x1: 10.12, xlabel: 'diameter (mm)', label: 'Process distribution against tolerance' })
+        + stats([['Cp', fix((2 * v.t) / (6 * v.s), 2)], ['Cpk', fix(cpk, 2)], ['Out of tolerance', Math.round(ppm).toLocaleString('en') + ' ppm'], ['Verdict', cpk >= 1.33 ? 'Capable' : cpk >= 1 ? 'Marginal' : 'Not capable']]);
+    },
+  };
+  W.hypothesis = {
+    title: 'Try it: when is a difference significant?',
+    controls: [range('d', 'Observed difference from 50', 0, 2, 0.05, 0.6), range('s', 'Sample std. dev.', 0.2, 3, 0.1, 1), range('n', 'Sample size', 4, 100, 1, 16)],
+    draw: (v) => {
+      const df = v.n - 1, t = v.d / (v.s / sqrt(v.n));
+      const f = (x) => (1 + (x * x) / df) ** (-(df + 1) / 2);
+      const area = (a, b) => { let sum = 0; const h = (b - a) / 2000; for (let i = 0; i < 2000; i++) sum += f(a + (i + 0.5) * h) * h; return sum; };
+      const whole = 2 * area(0, 60), p = max(0, 1 - (2 * area(0, min(t, 60))) / whole);
+      return stats([['t statistic', fix(t, 2)], ['Degrees of freedom', df], ['Two-sided p-value', p < 0.001 ? '< 0.001' : fix(p, 3)], ['At 5% level', p < 0.05 ? 'Reject the null' : 'Not enough evidence']]);
+    },
+  };
+  W.snratio = {
+    title: 'Try it: which setting is more robust?',
+    controls: [range('ma', 'Setting A mean', 5, 20, 0.5, 10), range('sa', 'Setting A spread', 0.2, 4, 0.1, 2), range('mb', 'Setting B mean', 5, 20, 0.5, 9), range('sb', 'Setting B spread', 0.2, 4, 0.1, 0.8)],
+    draw: (v) => {
+      const a = 10 * log((v.ma / v.sa) ** 2) / log(10), b = 10 * log((v.mb / v.sb) ** 2) / log(10);
+      return bars([['A', max(0, a), fix(a, 1) + ' dB', a >= b], ['B', max(0, b), fix(b, 1) + ' dB', b > a]], max(a, b, 1))
+        + stats([['More robust (nominal is best)', a >= b ? 'Setting A' : 'Setting B']]) + '<p>Pick the higher S/N first, then move the mean to target with another factor.</p>';
+    },
+  };
+  W.crow = {
+    title: 'Try it: fit the growth model to failure times',
+    controls: [{ k: 'times', l: 'Failure times (hours, comma separated)', text: true, v: '15,40,90,170,300,520,800,1250', max: 80 }, range('T', 'Test stopped at (hours)', 500, 5000, 100, 2000)],
+    draw: (v) => {
+      const t = v.times.split(',').map(Number).filter((x) => x > 0 && x < v.T);
+      if (t.length < 2) return '<p>Enter at least two failure times, each before the end of the test.</p>';
+      const n = t.length, beta = n / t.reduce((s, x) => s + log(v.T / x), 0), lam = n / v.T ** beta;
+      const sorted = [...t].sort((a, b) => a - b);
+      return chart([{ f: (x) => sorted.filter((y) => y <= x).length, name: 'observed failures' }, { f: (x) => lam * x ** beta, name: 'fitted model' }], { x1: v.T, xlabel: 'test hours', label: 'Cumulative failures against time' })
+        + stats([['Shape β', fix(beta, 2)], ['Trend', beta < 0.95 ? 'Improving' : beta > 1.05 ? 'Getting worse' : 'No clear change'], ['Cumulative MTBF', Math.round(v.T / n) + ' h'], ['Current MTBF', Math.round(v.T / (n * beta)) + ' h']]);
+    },
+  };
+  W.microgrid = {
+    title: 'Try it: size the solar panels and battery',
+    controls: [range('pv', 'Panel capacity (kWp)', 500, 4000, 100, 2000), range('b', 'Usable battery (kWh)', 0, 20000, 500, 5000), range('d', 'Daily demand (kWh)', 3000, 10000, 100, 7100), range('c', 'Cloudy day chance', 0, 0.8, 0.05, 0.3)],
+    draw: (v) => {
+      const r = rng(23), days = 3650;
+      let soc = v.b, short = 0, unmet = 0, gen = 0, cloudy = false;
+      for (let i = 0; i < days; i++) {
+        cloudy = r() < (cloudy ? min(0.9, v.c + 0.25) : v.c * 0.8); // cloudy days cluster
+        const sun = v.pv * (cloudy ? 1.8 : 5) * (0.9 + 0.2 * r());
+        gen += sun;
+        soc = min(v.b, soc + sun - v.d);
+        if (soc < 0) { short++; unmet -= soc; soc = 0; }
+      }
+      return stats([['Average generation per day', Math.round(gen / days).toLocaleString('en') + ' kWh'], ['Loss of load probability', pct(short / days, 2)], ['Short days per year', fix(short / 10, 1)], ['Energy not served per year', Math.round(unmet / 10).toLocaleString('en') + ' kWh']])
+        + '<p>Ten simulated years with a made-up weather model and daily time steps.</p>';
+    },
+  };
+  W.distfit = {
+    title: 'Try it: fit a normal and a lognormal',
+    controls: [select('src', 'Data actually comes from', [['logn', 'a skewed source (lognormal)'], ['norm', 'a symmetric source (normal)']]), range('n', 'Data points', 10, 500, 10, 50), range('seed', 'New sample', 1, 30, 1, 4)],
+    draw: (v) => {
+      const r = rng(v.seed * 131), xs = Array.from({ length: v.n }, () => (v.src === 'norm' ? max(0.1, 10 + 2 * gauss(r)) : exp(2.2 + 0.5 * gauss(r))));
+      const fit = (ys) => { const m = ys.reduce((a, b) => a + b, 0) / ys.length; return [m, sqrt(ys.reduce((a, b) => a + (b - m) ** 2, 0) / ys.length)]; };
+      const [m, s] = fit(xs), [lm, ls] = fit(xs.map(log));
+      const ll = (pdf) => xs.reduce((a, x) => a + log(max(pdf(x), 1e-300)), 0);
+      const nPdf = (x) => npdf(x, m, s), lPdf = (x) => (x > 0 ? npdf(log(x), lm, ls) / x : 0);
+      const a = 4 - 2 * ll(nPdf), b = 4 - 2 * ll(lPdf);
+      return chart([{ f: nPdf, name: 'normal fit' }, { f: lPdf, name: 'lognormal fit' }], { x1: 30, xlabel: 'value', label: 'Two fitted densities' })
+        + stats([['AIC normal', fix(a, 1)], ['AIC lognormal', fix(b, 1)], ['Preferred', a < b ? 'Normal' : 'Lognormal']]);
+    },
+  };
+  W.race = {
+    title: 'Try it: two threads add to one counter',
+    controls: [range('o', 'Chance the other thread interrupts mid-update', 0, 1, 0.05, 0.3), check('lock', 'Protect the update with a mutex', false)],
+    draw: (v) => {
+      const r = rng(7);
+      let lost = 0;
+      for (let i = 0; i < 1000; i++) if (r() < v.o && !v.lock) lost++;
+      return stats([['Increments requested', '2,000'], ['Counter shows', (2000 - lost).toLocaleString('en')], ['Lost updates', lost]]) + '<p>Each update is read, add, write. Another thread reading between those steps overwrites one result. This is a simulation, not real threads.</p>';
+    },
+  };
+  W.jitter = {
+    title: 'Try it: mean against worst case',
+    controls: [range('dis', 'Longest interrupts-off section (µs)', 0, 100, 5, 20), range('p', 'Chance of hitting it', 0, 0.2, 0.01, 0.02), range('base', 'Normal latency (µs)', 2, 20, 1, 5), range('lim', 'Requirement (µs)', 10, 100, 5, 25)],
+    draw: (v) => {
+      const r = rng(31), xs = Array.from({ length: 2000 }, () => v.base + r() * 2 + (r() < v.p ? r() * v.dis : 0)).sort((a, b) => a - b);
+      const bins = Array.from({ length: 8 }, (_, i) => [i * 16, xs.filter((x) => (i === 7 ? x >= 112 : x >= i * 16 && x < (i + 1) * 16)).length]);
+      const worst = xs[xs.length - 1];
+      return bars(bins.map(([lo, n]) => [lo === 112 ? '112+ µs' : `${lo} to ${lo + 16} µs`, n, n, lo + 16 > v.lim && n > 0]), 2000)
+        + stats([['Mean', fix(xs.reduce((a, b) => a + b, 0) / 2000, 1) + ' µs'], ['99th percentile', fix(xs[1979], 1) + ' µs'], ['Worst seen', fix(worst, 1) + ' µs'], ['Requirement', worst <= v.lim ? 'Met in this run' : 'Missed']]);
+    },
+  };
+  W.quorum = {
+    title: 'Try it: choose a quorum',
+    controls: [range('n', 'Replicas N', 1, 9, 1, 3), range('w', 'Write quorum W', 1, 9, 1, 2), range('r', 'Read quorum R', 1, 9, 1, 2)],
+    draw: (v) => {
+      const w = min(v.w, v.n), r = min(v.r, v.n);
+      return stats([['W and R used', `${w} and ${r}`], ['Reads see the latest write', w + r > v.n ? 'Yes, quorums overlap' : 'Not guaranteed'], ['Writes survive node losses', v.n - w], ['Reads survive node losses', v.n - r]]);
+    },
+  };
+  W.errorbudget = {
+    title: 'Try it: spend the error budget',
+    controls: [select('slo', 'Objective', [['99', '99%'], ['99.5', '99.5%'], ['99.9', '99.9%'], ['99.99', '99.99%']], '99.9'), range('d', 'Outage so far this month (minutes)', 0, 120, 1, 15), range('day', 'Day of a 30 day window', 1, 30, 1, 10)],
+    draw: (v) => {
+      const budget = 30 * 24 * 60 * (1 - +v.slo / 100), used = v.d / budget, burn = used / (v.day / 30);
+      return bars([['Budget used', used, pct(used, 0), used > 1], ['Month elapsed', v.day / 30, pct(v.day / 30, 0)]], 1)
+        + stats([['Budget', fix(budget, 1) + ' min'], ['Burn rate', fix(burn, 1) + '×'], ['Decision', used > 1 ? 'Freeze risky releases' : burn > 1 ? 'Slow down and investigate' : 'Keep shipping']]);
+    },
+  };
+  W.transit = {
+    title: 'Try it: trade transfers for time',
+    controls: [range('k', 'Transfers allowed', 0, 2, 1, 0), range('walk', 'Time to change vehicle (min)', 0, 15, 1, 3)],
+    draw: (v) => {
+      // vehicles leave every 10 min; [from, to, ride time, first departure]
+      const lines = [['A', 'D', 45, 0], ['A', 'B', 10, 0], ['B', 'D', 22, 2], ['B', 'C', 6, 5], ['C', 'D', 7, 4]];
+      let best = { A: 0 };
+      for (let round = 0; round <= v.k; round++) {
+        const next = { ...best };
+        for (const [a, b, ride, first] of lines) {
+          if (best[a] === undefined) continue;
+          const ready = best[a] + (a === 'A' ? 0 : v.walk), dep = first + 10 * max(0, Math.ceil((ready - first) / 10));
+          if (next[b] === undefined || dep + ride < next[b]) next[b] = dep + ride;
+        }
+        best = next;
+      }
+      return tbl(['Line', 'Ride (min)', 'Departs'], lines.map(([a, b, ride, f]) => [`${a} to ${b}`, ride, `every 10 min from ${f}`]))
+        + stats([['Earliest arrival at D', best.D === undefined ? 'not reachable' : `minute ${best.D}`], ['Rounds run', v.k + 1]]);
+    },
+  };
+  W.indexing = {
+    title: 'Try it: scan against index',
+    controls: [range('e', 'Table rows (power of ten)', 3, 9, 1, 6), range('per', 'Rows per page', 10, 500, 10, 100)],
+    draw: (v) => {
+      const rows = 10 ** v.e, scan = Math.ceil(rows / v.per), tree = max(1, Math.ceil(log(rows) / log(200))) + 1;
+      return stats([['Rows', rows.toLocaleString('en')], ['Pages read by full scan', scan.toLocaleString('en')], ['Pages read with a B-tree', tree], ['Saving for one row', Math.round(scan / tree).toLocaleString('en') + '×']]) + '<p>Assumes about 200 keys per index page and one matching row.</p>';
+    },
+  };
+  W.rollout = {
+    title: 'Try it: how far does a bad release spread?',
+    controls: [select('s', 'Strategy', [['canary', 'canary'], ['rolling', 'rolling'], ['bg', 'blue-green']]), range('pc', 'Canary traffic (%)', 1, 50, 1, 5), range('det', 'Minutes to detect', 1, 60, 1, 10), range('rps', 'Requests per second', 100, 5000, 100, 1000), range('err', 'Share of requests failing (%)', 1, 100, 1, 20)],
+    draw: (v) => {
+      const share = v.s === 'canary' ? v.pc / 100 : v.s === 'rolling' ? min(1, v.det / 30) / 2 : 1;
+      return stats([['Average traffic exposed', pct(share, 1)], ['Failed requests before rollback', Math.round(v.rps * v.det * 60 * share * (v.err / 100)).toLocaleString('en')]]) + '<p>Rolling assumes a steady 30 minute rollout. Blue-green switches all traffic at once but can switch back fast.</p>';
+    },
+  };
+  W.llmreview = {
+    title: 'Try it: what the reviewer still has to catch',
+    controls: [range('n', 'Real defects in the code', 1, 200, 1, 40), range('rec', 'Model recall', 0, 1, 0.05, 0.6), range('fp', 'False alarms per real finding', 0, 10, 0.5, 2), range('h', 'Independent human review recall', 0, 1, 0.05, 0.7)],
+    draw: (v) => stats([['Found by the model', fix(v.n * v.rec, 0)], ['False alarms to triage', fix(v.n * v.rec * v.fp, 0)], ['Missed by the model alone', fix(v.n * (1 - v.rec), 0)], ['Missed with independent review', fix(v.n * (1 - v.rec) * (1 - v.h), 0)]]) + '<p>Assumes the two miss independently, which is optimistic.</p>',
+  };
+  W.rsa = {
+    title: 'Try it: RSA with tiny primes',
+    controls: [select('p', 'Prime p', [['61', '61'], ['89', '89'], ['101', '101']]), select('q', 'Prime q', [['53', '53'], ['67', '67'], ['97', '97']]), range('m', 'Message (a number)', 2, 500, 1, 65)],
+    draw: (v) => {
+      const p = +v.p, q = +v.q, n = p * q, phi = (p - 1) * (q - 1);
+      const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+      let e = 17; while (gcd(e, phi) !== 1) e += 2;
+      let d = 1; while ((d * e) % phi !== 1) d++;
+      const pow = (b, k) => { let r = 1; b %= n; while (k) { if (k & 1) r = (r * b) % n; b = (b * b) % n; k >>= 1; } return r; };
+      const c = pow(v.m, e);
+      return stats([['Public key (n, e)', `${n}, ${e}`], ['Private exponent d', d], ['Ciphertext', c], ['Decrypted', pow(c, d)]]) + '<p>Primes this small are factored instantly. Real keys use primes of over 1,000 bits and padding.</p>';
+    },
+  };
+  W.nash = {
+    title: 'Try it: find the equilibria',
+    controls: [range('l', 'Payoff for running locally', 0, 6, 1, 3), range('a', 'Payoff when one offloads', 0, 6, 1, 5), range('b', 'Payoff when both offload', 0, 6, 1, 2)],
+    draw: (v) => {
+      const names = ['local', 'offload'], pay = (me, other) => (me === 0 ? v.l : other === 0 ? v.a : v.b);
+      const eq = [];
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) if (pay(i, j) >= pay(1 - i, j) && pay(j, i) >= pay(1 - j, i)) eq.push(`A ${names[i]}, B ${names[j]}`);
+      return tbl(['(A, B)', 'B local', 'B offload'], [0, 1].map((i) => [`A ${names[i]}`, `${pay(i, 0)}, ${pay(0, i)}`, `${pay(i, 1)}, ${pay(1, i)}`]))
+        + stats([['Pure Nash equilibria', eq.join('; ') || 'none']]);
+    },
+  };
+  W.sharpe = {
+    title: 'Try it: return against volatility',
+    controls: [range('m', 'Mean daily excess return (%)', -0.1, 0.3, 0.01, 0.06), range('s', 'Daily volatility (%)', 0.2, 4, 0.1, 1), range('t', 'Daily turnover (%)', 0, 100, 5, 20), range('c', 'Cost per unit traded (bps)', 0, 30, 1, 5)],
+    draw: (v) => {
+      const net = v.m - (v.t / 100) * v.c / 100, f = (m) => fix((m / v.s) * sqrt(252), 2);
+      return stats([['Sharpe before costs', f(v.m)], ['Sharpe after costs', f(net)], ['Yearly return after costs', fix(net * 252, 1) + '%']]);
+    },
+  };
+  const walk = (seed, n, step) => { const r = rng(seed), out = [100]; for (let i = 1; i < n; i++) out.push(step(out[i - 1], gauss(r), i)); return out; };
+  W.backtest = {
+    title: 'Try it: tune a moving average rule on random prices',
+    controls: [range('f', 'Fast average (days)', 2, 30, 1, 10), range('s', 'Slow average (days)', 20, 100, 5, 40), range('c', 'Cost per trade (%)', 0, 1, 0.05, 0.1), range('seed', 'Price history', 1, 30, 1, 8)],
+    draw: (v) => {
+      const p = walk(v.seed * 53, 600, (x, z) => x * exp(0.012 * z));
+      const avg = (i, k) => p.slice(i - k + 1, i + 1).reduce((a, b) => a + b, 0) / k;
+      const run = (from, to) => { let eq = 1, pos = 0; for (let i = from; i < to; i++) { const want = avg(i, v.f) > avg(i, v.s) ? 1 : 0; if (want !== pos) eq *= 1 - v.c / 100; pos = want; if (pos) eq *= p[i + 1] / p[i]; } return pct(eq - 1); };
+      return chart([{ f: (x) => p[Math.round(x)], name: 'price (pure noise)' }], { x1: 599, xlabel: 'day', label: 'Random price path' })
+        + stats([['Return, first half', run(100, 350)], ['Return, unseen half', run(350, 599)]]) + '<p>The prices are random, so any profitable setting you find is luck.</p>';
+    },
+  };
+  W.var = {
+    title: 'Try it: VaR and expected shortfall',
+    controls: [range('v', 'Portfolio (thousands)', 100, 5000, 100, 1000), range('s', 'Daily volatility (%)', 0.2, 5, 0.1, 1.2), select('c', 'Confidence', [['0.95', '95%'], ['0.975', '97.5%'], ['0.99', '99%']]), range('h', 'Horizon (days)', 1, 20, 1, 1)],
+    draw: (v) => {
+      const z = { 0.95: 1.6449, 0.975: 1.96, 0.99: 2.3263 }[v.c], unit = v.v * 1000 * (v.s / 100) * sqrt(v.h);
+      const money = (x) => Math.round(x).toLocaleString('en');
+      return stats([['Value at Risk', money(z * unit)], ['Expected shortfall', money((unit * npdf(z, 0, 1)) / (1 - +v.c))]]) + '<p>Normal, independent returns with zero mean: real tails are usually fatter.</p>';
+    },
+  };
+  W.frontier = {
+    title: 'Try it: mix two assets',
+    controls: [range('w', 'Weight in asset 1', 0, 1, 0.01, 0.5), range('s1', 'Volatility 1 (%)', 5, 40, 1, 20), range('s2', 'Volatility 2 (%)', 5, 40, 1, 10), range('r', 'Correlation', -1, 1, 0.05, 0.2)],
+    draw: (v) => {
+      const vol = (w) => sqrt(max(0, (w * v.s1) ** 2 + ((1 - w) * v.s2) ** 2 + 2 * w * (1 - w) * v.r * v.s1 * v.s2));
+      const den = v.s1 ** 2 + v.s2 ** 2 - 2 * v.r * v.s1 * v.s2, best = den > 1e-9 ? max(0, min(1, (v.s2 ** 2 - v.r * v.s1 * v.s2) / den)) : 0;
+      return chart([{ f: vol, name: 'portfolio volatility %' }], { x1: 1, xlabel: 'weight in asset 1', label: 'Volatility against weight', mark: [v.w, vol(v.w)] })
+        + stats([['Your volatility', fix(vol(v.w), 2) + '%'], ['Lowest-risk weight', pct(best, 0)], ['Lowest volatility', fix(vol(best), 2) + '%']]);
+    },
+  };
+  W.option = {
+    title: 'Try it: Black-Scholes call and put',
+    controls: [range('S', 'Price now', 50, 150, 1, 100), range('K', 'Strike', 50, 150, 1, 100), range('s', 'Volatility', 0.05, 0.8, 0.01, 0.2), range('r', 'Interest rate', 0, 0.15, 0.005, 0.05), range('T', 'Years to expiry', 0.05, 3, 0.05, 1)],
+    draw: (v) => {
+      const call = (S) => { const d1 = (log(S / v.K) + (v.r + v.s ** 2 / 2) * v.T) / (v.s * sqrt(v.T)); return S * Phi(d1) - v.K * exp(-v.r * v.T) * Phi(d1 - v.s * sqrt(v.T)); };
+      const c = max(0, call(v.S));
+      return chart([{ f: (S) => max(0, call(max(S, 1))), name: 'value today' }, { f: (S) => max(0, S - v.K), name: 'payoff at expiry' }], { x0: 50, x1: 150, xlabel: 'price', label: 'Call value against price', mark: [v.S, c] })
+        + stats([['Call', fix(c, 2)], ['Put (parity)', fix(max(0, c - v.S + v.K * exp(-v.r * v.T)), 2)], ['Delta of call', fix(Phi((log(v.S / v.K) + (v.r + v.s ** 2 / 2) * v.T) / (v.s * sqrt(v.T))), 2)]]);
+    },
+  };
+  W.ar1 = {
+    title: 'Try it: from noise to random walk',
+    controls: [range('phi', 'φ', -0.9, 1.05, 0.05, 0.7), range('seed', 'New noise', 1, 30, 1, 2)],
+    draw: (v) => {
+      const phi = +v.phi.toFixed(2), x = walk(v.seed * 71, 200, (prev, z) => 100 + phi * (prev - 100) + z);
+      const lo = min(...x), span = max(...x) - lo || 1;
+      return `<svg viewBox="0 0 600 160" role="img" aria-label="Simulated AR(1) series"><path d="${x.map((y, i) => `${i ? 'L' : 'M'}${i * 3} ${(150 - ((y - lo) / span) * 140).toFixed(1)}`).join('')}" fill="none" stroke="#1d5b74" stroke-width="1.6"/></svg>`
+        + stats([['Type', Math.abs(phi) < 1 ? 'Stationary' : phi === 1 ? 'Random walk (unit root)' : 'Explosive'], ['Long-run variance', Math.abs(phi) < 1 ? fix(1 / (1 - phi * phi), 2) : 'none']]);
+    },
+  };
+  W.pairs = {
+    title: 'Try it: trade a mean-reverting spread',
+    controls: [range('phi', 'Persistence φ (1 = relationship broken)', 0.5, 1, 0.01, 0.9), range('in', 'Enter at |z|', 0.5, 3, 0.1, 2), range('out', 'Exit at |z|', 0, 1, 0.1, 0.2), range('seed', 'New history', 1, 30, 1, 5)],
+    draw: (v) => {
+      const s = walk(v.seed * 89, 500, (prev, z) => 100 + v.phi * (prev - 100) + z).map((x) => x - 100);
+      const sd = v.phi < 1 ? 1 / sqrt(1 - v.phi ** 2) : 1 / sqrt(1 - 0.99 ** 2);
+      let pos = 0, at = 0, pnl = 0, trades = 0;
+      for (const x of s) {
+        const z = x / sd;
+        if (!pos && Math.abs(z) > v.in) { pos = -Math.sign(z); at = x; trades++; } else if (pos && -pos * z < v.out) { pnl += pos * (x - at); pos = 0; }
+      }
+      if (pos) pnl += pos * (s[s.length - 1] - at);
+      const top = max(...s.map(Math.abs), v.in * sd);
+      const Y = (y) => 80 - (y / top) * 75;
+      return `<svg viewBox="0 0 600 160" role="img" aria-label="Spread with entry bands"><path d="M0 80H600M0 ${Y(v.in * sd)}H600M0 ${Y(-v.in * sd)}H600" stroke="#b4532a" stroke-dasharray="5 4" fill="none"/><path d="${s.map((y, i) => `${i ? 'L' : 'M'}${(i * 1.2).toFixed(1)} ${Y(y).toFixed(1)}`).join('')}" stroke="#1d5b74" fill="none"/></svg>`
+        + stats([['Trades', trades], ['Profit in spread units', fix(pnl, 1)], ['Half-life', v.phi < 1 ? fix(-log(2) / log(v.phi), 1) + ' periods' : 'never reverts']]) + '<p>Costs are ignored and the true mean is assumed known.</p>';
+    },
+  };
+
   // ── rendering ─────────────────────────────────────────────────
   const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   let ids = 0;
@@ -364,7 +1035,7 @@
     const id = 'qw-' + ++ids;
     if (c.check) return `<label class="qw-check" for="${id}"><input id="${id}" type="checkbox" data-k="${c.k}"${c.v ? ' checked' : ''}> ${c.l}</label>`;
     if (c.options) return `<label for="${id}"><span>${c.l}</span><select id="${id}" data-k="${c.k}">${c.options.map(([val, text]) => `<option value="${escAttr(val)}"${val === c.v ? ' selected' : ''}>${escAttr(text)}</option>`).join('')}</select></label>`;
-    if (c.text) return `<label for="${id}"><span>${c.l}</span><input id="${id}" type="text" data-k="${c.k}" value="${escAttr(c.v)}" maxlength="10" spellcheck="false"></label>`;
+    if (c.text) return `<label for="${id}"><span>${c.l}</span><input id="${id}" type="text" data-k="${c.k}" value="${escAttr(c.v)}" maxlength="${c.max || 10}" spellcheck="false"></label>`;
     return `<label for="${id}"><span>${c.l}<output>${c.v}</output></span><input id="${id}" type="range" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.v}"></label>`;
   }
 

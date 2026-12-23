@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fitting a distribution to data — The Reliability Foundation</title>
+  <meta name="description" content="You have measured data, such as demand, wind speed or times to failure. How do you choose a distribution and check that it fits?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Fitting a distribution to data">
+  <meta property="og:description" content="You have measured data, such as demand, wind speed or times to failure. How do you choose a distribution and check that it fits?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="fitting-a-distribution">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Fitting a distribution to data</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+You have measured data, such as demand, wind speed or times to failure. How do you choose a distribution and check that it fits?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+Plot the data, shortlist candidates from the physics, estimate parameters (usually by **maximum likelihood**), then check with probability plots and goodness-of-fit tests. Compare candidates by **AIC** and check the region that matters.
+
+## Steps
+
+1. **Clean:** units, censoring, mixed populations, trends over time.
+2. **Explore:** histogram, empirical CDF, summary statistics.
+3. **Estimate:** maximum likelihood handles censored data; median rank regression is common for Weibull plots.
+4. **Check:** Q–Q or probability plot first.
+5. **Test:** Kolmogorov–Smirnov, Anderson–Darling (sensitive in the tails), chi-square for counts.
+6. **Compare:** $AIC = 2k - 2\ln L$, lower is better.
+
+<div data-widget="distfit"></div>
+
+## Traps
+
+- A K-S p-value is too generous when parameters were fitted from the same data; bootstrap it.
+- With little data many distributions pass; with huge data almost all fail.
+- Fitting assumes independent, identically distributed data. Time series with seasons are not.
+
+**Related:** [the main distributions](common-reliability-distributions.html) and [Kaplan–Meier](kaplan-meier-analysis.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

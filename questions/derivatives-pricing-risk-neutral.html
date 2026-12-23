@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Derivatives and risk-neutral pricing — The Reliability Foundation</title>
+  <meta name="description" content="Explain forwards, futures, swaps and options, and how risk-neutral valuation prices an option.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Derivatives and risk-neutral pricing">
+  <meta property="og:description" content="Explain forwards, futures, swaps and options, and how risk-neutral valuation prices an option.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="derivatives-pricing-risk-neutral">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Derivatives and risk-neutral pricing</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+Explain forwards, futures, swaps and options, and how risk-neutral valuation prices an option.
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+A **forward** or **future** obliges a later trade at a fixed price (futures are exchange traded and margined daily); a **swap** exchanges cash flows; an **option** gives the right, not the duty. A derivative that can be replicated is priced as the **discounted expected payoff under risk-neutral probabilities**.
+
+$$V_0 = e^{-rT}E^{Q}[\text{payoff}], \qquad F = S e^{rT}$$
+
+(the forward formula assumes no income or storage cost).
+
+## Black–Scholes
+
+Assume the price follows geometric Brownian motion, $dS = \mu S\,dt + \sigma S\,dW$. Itô's lemma gives $d\ln S = (\mu - \sigma^2/2)dt + \sigma\,dW$. Hedging removes $\mu$, leaving
+
+$$C = S\,\Phi(d_1) - Ke^{-rT}\Phi(d_2), \quad d_1 = \frac{\ln(S/K) + (r+\sigma^2/2)T}{\sigma\sqrt T}, \; d_2 = d_1 - \sigma\sqrt T$$
+
+With $S = K = 100$, $T = 1$, $r = 5\%$, $\sigma = 20\%$: call 10.45, put 5.57. **Put–call parity:** $C - P = S - Ke^{-rT}$.
+
+<div data-widget="option"></div>
+
+## Greeks
+
+Delta (price), gamma (change of delta), vega (volatility), theta (time), rho (rate).
+
+## Limits
+
+Constant volatility and continuous, frictionless hedging are false; the **volatility smile** shows it. Path-dependent payoffs are priced by [Monte Carlo](monte-carlo-reliability-testing.html) or trees.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

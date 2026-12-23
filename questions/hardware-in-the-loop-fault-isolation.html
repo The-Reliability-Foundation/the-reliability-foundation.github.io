@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Isolating a fault on a hardware-in-the-loop rig — The Reliability Foundation</title>
+  <meta name="description" content="The vehicle leaves its path while every message and command looks fine. Isolate the fault and validate the rig.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Isolating a fault on a hardware-in-the-loop rig">
+  <meta property="og:description" content="The vehicle leaves its path while every message and command looks fine. Isolate the fault and validate the rig.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="hardware-in-the-loop-fault-isolation">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Isolating a fault on a hardware-in-the-loop rig</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+You own a hardware-in-the-loop rig: a sensor simulator, the flight software, a servo interface, a vehicle model, a bus monitor and a data logger. In one run the simulated vehicle leaves its expected path. The software reports nothing unusual, messages arrive and every command is within limits.
+
+(a) How would you isolate the fault?
+
+(b) Why is successful message traffic not proof of correct information?
+
+(c) How would you validate the rig before using it for dispersion or reliability runs?
+
+(d) How would you use fault injection? Give three examples.
+
+(e) How would you show the failure is real and not produced by the rig?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+Record every boundary on **one time base**, compare each signal with what it should be, and find the first place they differ. Then confirm by substituting that block or opening the loop. "Within limits" and "delivered" do not mean "correct".
+
+## (a) Isolation method
+
+```mermaid
+flowchart LR
+  S[Sensor simulator] -->|1| SW[Software] -->|2| I[Servo interface] -->|3| P[Vehicle model]
+  P -->|4| S
+```
+
+1. Freeze the configuration and save the logs.
+2. At points 1 to 4, compare actual with expected, in order of time.
+3. **Open the loop:** replay recorded sensor data into the software. Do the commands repeat?
+4. Feed the recorded commands into an independent copy of the vehicle model.
+5. Swap one block at a time for a known-good reference.
+
+<div data-widget="hil"></div>
+
+## (b) Delivered is not correct
+
+A message can be perfectly transmitted and still hold the wrong unit, scale, sign, axis or byte order, or be old. Also monitor:
+
+| Parameter | Catches |
+|---|---|
+| Sequence counter | Loss, repeats, reordering |
+| Timestamp and age | Stale data, latency |
+| Update period and jitter | Scheduling problems |
+| Value plausibility against physics | Wrong but well formed data |
+| Commanded against measured response | Servo and scaling faults |
+
+## (c) Validating the rig
+
+| Area | Checks |
+|---|---|
+| Stimulus | Calibrated outputs; compare with a reference instrument |
+| Acquisition | Sample rate, anti-aliasing, channel mapping, time synchronisation |
+| Interfaces | Loopback, pin and protocol checks, end-to-end latency |
+| Model | Compare with analysis or test data; confirm it runs in real time without overruns |
+| Configuration | Versions and checksums of software, model and parameters recorded per run |
+
+Finish with a **baseline run** that must match an agreed reference within tolerance.
+
+## (d) Fault injection
+
+Define for each fault what should detect it and how fast, then measure detection time, isolation, coverage and false alarms.
+
+| Injected fault | Expected response |
+|---|---|
+| Sensor value frozen | Flagged by a stale or unchanging check |
+| Command messages delayed by 200 ms | Latency monitor trips |
+| Servo gain set to half | Command and response residual grows |
+
+## (e) Real failure or rig artefact?
+
+- Repeat with the same configuration, initial state and random seed.
+- Check logs for simulator overruns, dropped samples and clock drift.
+- Reproduce on a second rig, or partly in software-in-the-loop.
+- Change one factor at a time and predict the outcome before running.
+- Report the reproduction rate, such as 7 of 20 runs, not just "seen again".
+
+**Related:** [closed-loop and open-loop testing](closed-loop-open-loop-testing.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

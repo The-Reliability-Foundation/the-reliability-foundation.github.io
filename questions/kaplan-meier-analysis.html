@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaplan–Meier analysis — The Reliability Foundation</title>
+  <meta name="description" content="What is Kaplan–Meier analysis?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Kaplan–Meier analysis">
+  <meta property="og:description" content="What is Kaplan–Meier analysis?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="kaplan-meier-analysis">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Kaplan–Meier analysis</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+What is Kaplan–Meier analysis?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+**Kaplan–Meier** is a non-parametric estimate of the survival (reliability) function from data in which some units have **not failed yet** (censored). It assumes no distribution. At each failure time the curve steps down:
+
+$$\hat S(t) = \prod_{t_i \le t} \left(1 - \frac{d_i}{n_i}\right)$$
+
+where $d_i$ is the number failing at $t_i$ and $n_i$ the number still at risk just before it.
+
+## Censoring
+
+A unit is **right-censored** when you know it survived at least to some time: the test ended, it was withdrawn, or it failed for an unrelated reason. Dropping it, or calling it a failure, makes life look shorter than it is. Kaplan–Meier keeps it in the risk set until it leaves.
+
+## Worked example
+
+Ten units. F = failed, C = censored (hours): 150F, 200C, 320F, 410F, 500C, 610F, 700C, 820F, 900C, 1000C.
+
+| Failure time | At risk $n_i$ | Failed $d_i$ | Factor | $\hat S(t)$ | Std. error |
+|---|---|---|---|---|---|
+| 150 | 10 | 1 | 9/10 | 0.900 | 0.095 |
+| 320 | 8 | 1 | 7/8 | 0.788 | 0.134 |
+| 410 | 7 | 1 | 6/7 | 0.675 | 0.155 |
+| 610 | 5 | 1 | 4/5 | 0.540 | 0.173 |
+| 820 | 3 | 1 | 2/3 | 0.360 | 0.187 |
+
+The **median life** is 820 h, the first time $\hat S$ falls to 0.5 or below. If you throw away the censored units, the median appears to be 410 h: half the true estimate.
+
+<div data-widget="km"></div>
+
+## Uncertainty
+
+Greenwood's formula gives the variance:
+
+$$\widehat{Var}\big[\hat S(t)\big] = \hat S(t)^2 \sum_{t_i \le t} \frac{d_i}{n_i(n_i - d_i)}$$
+
+Use log or log-log transformed confidence intervals so they stay between 0 and 1. The tail, with few units at risk, is very uncertain.
+
+## Assumptions
+
+- Censoring is **non-informative**: a removed unit was no more or less likely to fail than those left. Withdrawing units because they look sick breaks this.
+- Failure times are recorded accurately (otherwise use interval-censored methods).
+- Units come from one population with the same failure definition.
+
+## What goes with it
+
+| Tool | Use |
+|---|---|
+| Log-rank test | Are two survival curves different? |
+| Nelson–Aalen | Cumulative hazard, $\hat H = \sum d_i/n_i$ |
+| Cox model | Effect of covariates on the hazard |
+| Weibull fit | Smooth curve and extrapolation |
+
+## Kaplan–Meier or Weibull?
+
+Start with Kaplan–Meier to see the data honestly. Fit a parametric [distribution](common-reliability-distributions.html) when you need to predict beyond the last observation, which Kaplan–Meier cannot do, and check that the fitted curve follows the steps.
+
+**Uses:** warranty returns, fleet data, life tests stopped early, and clinical trials, where the method began (1958).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

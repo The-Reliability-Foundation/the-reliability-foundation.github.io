@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to improve the reliability of a product — The Reliability Foundation</title>
+  <meta name="description" content="Given the same product, how will you improve its reliability?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="How to improve the reliability of a product">
+  <meta property="og:description" content="Given the same product, how will you improve its reliability?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="improve-product-reliability">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>How to improve the reliability of a product</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+Given the same product, how will you improve its reliability?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+Find the **dominant failure mechanisms**, then in order of preference: **remove** the cause, **reduce the stress**, **strengthen** the part, **add redundancy**, and **control manufacturing**. Verify each fix by test. For an LED bulb the driver capacitor and heat are the usual first targets.
+
+## The loop
+
+```mermaid
+flowchart LR
+  A[Find weaknesses] --> B[Root cause] --> C[Fix] --> D[Verify] --> E[Monitor]
+  E --> A
+```
+
+Prioritise with a Pareto chart of failures and an [FMECA](critical-failure-mode.html). Fixing the fifth most common cause barely moves the total.
+
+## Design levers
+
+| Lever | LED bulb example |
+|---|---|
+| Eliminate | Use a driver design without electrolytic capacitors |
+| Derate | Run parts well below rated voltage, current and temperature |
+| Manage heat | Larger heatsink, better thermal path, move sensitive parts |
+| Better parts | 105 °C long-life or film capacitors |
+| Simplify | Fewer parts and joints |
+| Protect | Surge and overvoltage protection, moisture barrier |
+| Redundancy | Several LED strings, so one open LED does not darken the bulb |
+| Robust design | Make performance insensitive to variation (Taguchi) |
+
+A common rule for aluminium electrolytic capacitors is that **life doubles for every 10 °C cooler**:
+
+$$L = L_0 \cdot 2^{(T_{rated} - T)/10}$$
+
+<div data-widget="improve"></div>
+
+## Manufacturing and service
+
+- Control the solder profile and inspect for voids.
+- Qualify suppliers and check incoming parts; see [sampling and inspection](probability-quality-sampling-inspection.html).
+- Screen or burn in if there are early failures ($\beta < 1$). It does not help wear-out.
+- Replace preventively only for wear-out ($\beta > 1$) in repairable equipment.
+- Feed field returns back into design.
+
+## Proving it worked
+
+Retest under the same conditions and compare. Track **reliability growth** (Duane or Crow–AMSAA) as fixes accumulate, and check that a fix has not created a new failure mode.
+
+## Trade-offs
+
+Every lever costs money, size or efficiency. State the target and stop when it is met with margin; the best answer names the trade-off.
+
+**Related:** [determining reliability](determine-product-reliability.html) and [redundancy](triple-modular-redundancy.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

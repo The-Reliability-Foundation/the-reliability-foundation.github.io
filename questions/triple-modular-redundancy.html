@@ -254,14 +254,14 @@ A central voter sees one value from each module. In distributed systems a faulty
 |---|---|
 | Launch vehicles | The Saturn V Launch Vehicle Digital Computer used TMR logic with voters |
 | Spacecraft electronics | Triplicated flip-flops and logic in FPGAs against radiation upsets, with configuration scrubbing |
-| Commercial aircraft | Boeing 777 primary flight computers: three channels, each with three dissimilar processors |
+| Commercial aircraft | The primary flight computers of a wide-body airliner: three channels, each with three dissimilar processors |
 | Air data | Three independent air data and inertial units, with mid-value selection |
-| Process plants | TMR safety controllers such as Triconex, for emergency shutdown |
+| Process plants | Commercial TMR safety controllers for emergency shutdown |
 | Rail signalling | 2oo3 computer interlockings |
 | Nuclear | Reactor protection commonly uses 2oo4, so one channel can be bypassed for test and 2oo3 remains |
 | Time keeping | Several clock sources with outlier rejection |
 
-Related but **not** TMR: the Space Shuttle voted four primary computers with a fifth running independent backup software; Airbus uses command and monitor pairs; many automotive microcontrollers use dual-core lockstep, which detects but cannot outvote; and three parallel hydraulic systems are redundancy without a vote.
+Related but **not** TMR: the Space Shuttle voted four primary computers with a fifth running independent backup software; other airliner families use command and monitor pairs; many automotive microcontrollers use dual-core lockstep, which detects but cannot outvote; and three parallel hydraulic systems are redundancy without a vote.
 
 ## When not to use it
 

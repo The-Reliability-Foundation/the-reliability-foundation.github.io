@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control charts and statistical process control — The Reliability Foundation</title>
+  <meta name="description" content="How do you use control charts to tell whether a manufacturing process is stable? Explain with a machined or stamped part.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Control charts and statistical process control">
+  <meta property="og:description" content="How do you use control charts to tell whether a manufacturing process is stable? Explain with a machined or stamped part.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="control-charts-spc">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Control charts and statistical process control</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+How do you use control charts to tell whether a manufacturing process is stable? Explain with a machined or stamped part.
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+Plot a statistic of small samples over time with a centre line and **3-sigma control limits** calculated from the process itself. Points outside, or non-random patterns, signal a **special cause**. Control limits are not specification limits.
+
+## Choosing a chart
+
+| Data | Chart |
+|---|---|
+| Measurements in subgroups of 2 to 9 | X̄ and R |
+| Larger subgroups | X̄ and s |
+| One at a time | Individuals and moving range |
+| Fraction defective | p or np |
+| Defects per unit | c or u |
+| Small drifts | CUSUM or EWMA |
+
+## Example: stamped washer thickness
+
+Subgroups of 5 give grand mean 10.002 mm and mean range 0.020 mm. For $n=5$, $A_2 = 0.577$, $D_4 = 2.114$, $d_2 = 2.326$.
+
+$$\text{X̄ limits} = \bar{\bar x} \pm A_2\bar R = 9.990 \text{ to } 10.014 \qquad \text{R limits} = 0 \text{ to } 0.042$$
+
+Check the **R chart first**: the X̄ limits depend on it.
+
+<div data-widget="spc"></div>
+
+## Signals and response
+
+One point beyond 3 sigma; 8 or more in a row on one side; a steady trend; 2 of 3 beyond 2 sigma. More rules catch more shifts and raise more false alarms. When a signal appears, find the cause and act; do not keep adjusting a stable process, which adds variation.
+
+**Next:** [process capability](process-capability.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stale sensor data in flight control software — The Reliability Foundation</title>
+  <meta name="description" content="A servo command is sometimes computed from old data, only under heavy load. Diagnose, contain and prove the fix.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Stale sensor data in flight control software">
+  <meta property="og:description" content="A servo command is sometimes computed from old data, only under heavy load. Diagnose, contain and prove the fix.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="flight-software-stale-data">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Stale sensor data in flight control software</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+A flight computer runs five periodic tasks: read sensors, estimate the vehicle state, run the control law, drive the servos and send telemetry. No task reports an error, nothing restarts and telemetry is correct. Yet under heavy processor load a servo command is now and then computed from an old measurement.
+
+(a) Which software or timing problems could cause this?
+
+(b) How would you tell a logic defect from a timing defect and an interface defect?
+
+(c) Design detection and containment so that old or mixed data cannot drive a servo.
+
+(d) Why is a watchdog on every task not enough?
+
+(e) How would you show the design holds up at worst-case load?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+The likely cause is a **timing** problem: an earlier task overruns or is preempted, so a later one reads the previous value. Carry a **timestamp and sequence number** with every sample, publish data atomically, reject old data, and prove deadlines with response time analysis and stress tests.
+
+## (a) Candidate causes
+
+- The estimator misses its deadline and the control law reuses the last output.
+- No enforced order: the control task sometimes runs before the estimator.
+- A shared structure read while half written (race, torn data).
+- Priority inversion delays the producer.
+- A queue builds up and the consumer takes the **oldest** entry.
+- Double buffers swapped at the wrong moment, or a DMA buffer reused.
+- Missing atomics or memory barriers, so a "ready" flag is seen before the data.
+
+<div data-widget="stale"></div>
+
+## (b) Telling defect types apart
+
+| Type | Signature | How to expose it |
+|---|---|---|
+| Logic | Same inputs always give the same wrong output | Replay inputs in SIL with timing removed |
+| Timing | Depends on load, phase or interrupts | Add load, shift task offsets, trace execution |
+| Interface | Mismatch at a boundary: units, scaling, order, byte order | Check data on both sides of the boundary |
+
+Monitor task release, start and finish times, deadline misses, queue depth, data age at each consumer, sequence gaps and processor use. Pin toggles with a logic analyser disturb timing least.
+
+## (c) Detection and containment
+
+1. Stamp each sample at acquisition and keep the stamp through every stage.
+2. Publish with a double buffer and an atomic swap, or a sequence lock.
+3. The control task checks **age** and **sequence** before using data.
+4. On stale data: hold the last safe command for a bounded number of cycles, then go to a degraded or safe mode.
+5. Trigger tasks in a fixed order or a time-triggered schedule.
+6. An independent monitor checks commands against the vehicle state.
+7. Count and log every rejection, so masked faults stay visible.
+
+## (d) Why watchdogs are not enough
+
+A watchdog shows that code **ran**, not that it ran in order, on time within the period, or on correct data. A task can service its watchdog while computing nonsense. Windowed watchdogs and checkpoint monitoring help, but data checks are still needed.
+
+## (e) Demonstrating worst case
+
+- Bound each task's worst-case execution time by analysis and measurement.
+- Do response time analysis including interrupts, blocking and jitter; see [scheduling](embedded-programming-concepts.html).
+- Inject extra load and interrupt storms until deadlines break, and record the margin.
+- Run long soak tests with tracing, at environmental extremes.
+- Show that the stale-data defence works when a deadline is **deliberately** missed.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mission reliability of a chain with a redundant flight computer — The Reliability Foundation</title>
+  <meta name="description" content="A five-block guidance chain must reach 0.999999 for a 2 hour flight. Calculate it, add redundancy and find what defeats it.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Mission reliability of a chain with a redundant flight computer">
+  <meta property="og:description" content="A five-block guidance chain must reach 0.999999 for a 2 hour flight. Calculate it, add redundancy and find what defeats it.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="redundant-flight-computer-reliability">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Mission reliability of a chain with a redundant flight computer</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+An aircraft's guidance chain is an inertial unit (180 FIT), sensor interface (90 FIT), flight computer (220 FIT), servo drive (260 FIT) and power supply (120 FIT). Treat them as series, independent and constant-rate. A 2 hour flight requires R ≥ 0.999999.
+
+(a) Is the requirement met?
+
+(b) Which part is worst, and would improving it alone be enough?
+
+(c) A second flight computer is added, sharing the sensor interface and power supply. Model this with a block diagram and a fault tree.
+
+(d) What could defeat the redundancy?
+
+(e) Suppose a later design meets the number, yet closed-loop tests keep failing. Why can a prediction from parts miss this?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+Total rate is 870 FIT, so $R = 0.99999826$ and the requirement is **not met**. Even a perfect servo drive would leave it unmet. A second computer helps but is not sufficient alone, because shared parts stay in series.
+
+## (a) Series calculation
+
+1 FIT is one failure per $10^9$ hours.
+
+$$\lambda = 180+90+220+260+120 = 870\ \text{FIT}, \qquad F = 1-e^{-\lambda t} \approx 870\times10^{-9}\times 2 = 1.74\times10^{-6}$$
+
+The limit is $F \le 10^{-6}$, which means $\lambda \le 500$ FIT for this flight.
+
+## (b) Improving only the worst part
+
+The servo drive is largest at 260 FIT. Halving it gives 740 FIT; removing it entirely gives 610 FIT. **Both still fail.** Several items must improve, or the architecture must change.
+
+<div data-widget="avchain"></div>
+
+## (c) Adding a second computer
+
+```mermaid
+flowchart LR
+  A[Inertial unit] --> B[Sensor interface]
+  B --> C1[Computer A]
+  B --> C2[Computer B]
+  C1 --> D[Servo drive]
+  C2 --> D
+  D --> E[Power supply]
+```
+
+Power is drawn as a series block because losing it stops everything. In the fault tree it appears **once**, not inside each computer branch.
+
+```mermaid
+flowchart TD
+  T[Guidance lost] --> O((OR))
+  O --> S[Inertial or interface fails]
+  O --> P[Power or servo fails]
+  O --> A((AND))
+  O --> CC[Common cause]
+  A --> A1[Computer A fails]
+  A --> B1[Computer B fails]
+```
+
+The computer pair's independent contribution is $(4.4\times10^{-7})^2 \approx 2\times10^{-13}$, leaving 650 FIT and $F = 1.30\times10^{-6}$: **still not met**. A second power supply takes it to 530 FIT and $1.06\times10^{-6}$, so another 30 FIT or more must still be found.
+
+This assumes perfect fault detection and switchover. With coverage $c$, add about $2(1-c)\lambda t$, which is $9\times10^{-9}$ at $c = 0.99$. Two computers alone cannot outvote each other: something must decide which is wrong, unlike [TMR](triple-modular-redundancy.html).
+
+## (d) Defeating the redundancy
+
+- The same software bug or wrong requirement in both.
+- A supply transient, lightning or interference hitting both.
+- Shared clock, heat or vibration.
+- The same faulty component batch or assembly error.
+- Both trusting one bad sensor value.
+- A failed changeover circuit, or a dormant fault never tested.
+
+## (e) Why parts prediction can mislead
+
+It counts random hardware failures only. It does not see design and software faults, timing and interface mismatches, control instability, wrong assumptions about the environment, dependent failures or operator error. A system can be built from healthy parts and still behave wrongly. See [closed-loop testing](closed-loop-open-loop-testing.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

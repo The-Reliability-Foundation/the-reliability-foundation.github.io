@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Identifying the most critical failure mode — The Reliability Foundation</title>
+  <meta name="description" content="How do you identify the most critical failure mode?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Identifying the most critical failure mode">
+  <meta property="og:description" content="How do you identify the most critical failure mode?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="critical-failure-mode">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Identifying the most critical failure mode</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+How do you identify the most critical failure mode?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+List the failure modes with an **FMEA/FMECA**, rate each, then rank by **severity first**, followed by risk (RPN, Action Priority or MIL-STD-1629A criticality). Confirm with field data, and use fault tree importance measures to find which parts drive the system risk. **The highest RPN alone is not automatically the most critical.**
+
+## A method that holds up
+
+1. Define the system, its functions and what counts as failure.
+2. List failure modes, their causes and effects.
+3. Screen for severity: anything safety or regulatory critical goes to the top.
+4. Screen for **single points of failure**.
+5. Rank the rest with a quantitative or semi-quantitative measure.
+6. Cross-check against test and field data.
+7. Act, then re-score.
+
+```mermaid
+flowchart LR
+  A[List modes] --> B[Severity screen] --> C[Single points] --> D[Rank] --> E[Check data] --> F[Act and re-score]
+  F --> D
+```
+
+## Ranking methods
+
+### Risk priority number
+
+$$RPN = S \times O \times D$$
+
+Severity, occurrence and detection are each 1 to 10. It is quick, but the scales are only ordinal: $9 \times 2 \times 2 = 36$ and $2 \times 9 \times 2 = 36$ tie although the first is far more serious.
+
+### MIL-STD-1629A criticality
+
+$$C_m = \beta\,\alpha\,\lambda_p\,t$$
+
+| Symbol | Meaning |
+|---|---|
+| $\lambda_p$ | Part failure rate |
+| $\alpha$ | Share of the part's failures that occur in this mode |
+| $\beta$ | Probability the mode causes the stated effect: 1 actual loss, between 0.1 and 1 probable, up to 0.1 possible, 0 none |
+| $t$ | Operating time |
+
+Example: $\lambda_p = 5\times10^{-6}$ per hour, $\alpha = 0.4$, $\beta = 0.5$, $t = 1000$ h gives $C_m = 0.001$. Plot severity category against criticality in a **criticality matrix**.
+
+### Action Priority
+
+The AIAG & VDA FMEA Handbook replaces the RPN with High, Medium or Low priority from a lookup table that weights severity first, then occurrence, then detection.
+
+### Data and fault trees
+
+| Tool | Question it answers |
+|---|---|
+| Pareto chart | Which few modes cause most failures or cost? |
+| Birnbaum importance | How sensitive is the system to this component? |
+| Fussell–Vesely | What share of system risk involves it? |
+| Risk achievement worth | How much worse if it is always failed? |
+| Risk reduction worth | How much better if it never fails? |
+
+## See how the method changes the answer
+
+<div data-widget="criticality"></div>
+
+## What to say in an interview
+
+"I screen on severity and single points of failure, rank with criticality or Action Priority rather than RPN alone, check against field data, and re-score after the fix."
+
+**Worked case:** [FMECA of a driverless electric car](autonomous-car-rbd-fmeca.html) and its [fault trees](autonomous-car-fault-tree.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

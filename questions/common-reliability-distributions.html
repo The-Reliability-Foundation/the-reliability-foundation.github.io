@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Normal, lognormal, exponential and Weibull distributions — The Reliability Foundation</title>
-  <meta name="description" content="Explain the normal, lognormal, exponential and Weibull distributions, their parameters, what happens when the parameters vary, and all the special cases.">
+  <meta name="description" content="Explain the normal, lognormal, exponential and Weibull distributions, their parameters, what happens when the parameters vary, and all the special cases. Which is used in which case, and how do you interpret the Weibull parameters?">
   <meta name="theme-color" content="#fbfbfa">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="The Reliability Foundation">
   <meta property="og:title" content="Normal, lognormal, exponential and Weibull distributions">
-  <meta property="og:description" content="Explain the normal, lognormal, exponential and Weibull distributions, their parameters, what happens when the parameters vary, and all the special cases.">
+  <meta property="og:description" content="Explain the normal, lognormal, exponential and Weibull distributions, their parameters, what happens when the parameters vary, and all the special cases. Which is used in which case, and how do you interpret the Weibull parameters?">
   <meta property="og:image" content="../assets/img/og-default.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../assets/css/style.css">
@@ -40,7 +40,7 @@
 
 <!-- THE QUESTION (Markdown) -->
 <script type="text/markdown" data-src="question">
-Explain the normal, lognormal, exponential and Weibull distributions, their parameters, what happens when the parameters vary, and all the special cases.
+Explain the normal, lognormal, exponential and Weibull distributions, their parameters, what happens when the parameters vary, and all the special cases. Which is used in which case, and how do you interpret the Weibull parameters?
 </script>
 
 <!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
@@ -55,6 +55,8 @@ Explain the normal, lognormal, exponential and Weibull distributions, their para
 | Weibull | shape $\beta$, scale $\eta$, (location $\gamma$) | Falls, constant or rises | General life data |
 
 Special cases to remember: **Weibull $\beta=1$ is exponential, $\beta=2$ is Rayleigh, $\beta \approx 3.5$ looks normal.**
+
+For **which to use when** and **what the Weibull parameters mean**, jump to the two sections after the distributions.
 
 Throughout: $f(t)$ is the density, $R(t) = P(T>t)$ is reliability and $h(t) = f(t)/R(t)$ is the hazard rate.
 
@@ -195,9 +197,46 @@ Mean $\eta\,\Gamma(1+1/\beta)$, median $\eta(\ln 2)^{1/\beta}$, mode $\eta\left(
 
 <div data-widget="weibull"></div>
 
+## Weibull or lognormal: which to use?
+
+| Use Weibull when | Use lognormal when |
+|---|---|
+| The **weakest of many flaws** fails the part | Damage **grows multiplicatively** until a threshold |
+| Bearings, seals, capacitor dielectrics, brittle fracture | Fatigue crack growth, corrosion, electromigration, many semiconductor mechanisms |
+| Hazard falls, stays flat or keeps rising | Hazard rises to a peak, then falls |
+| You want one family covering early, random and wear-out failures | Repair times and other skewed, positive durations |
+
+These are starting points. Decide with a probability plot, a goodness-of-fit measure and knowledge of the failure mechanism. With small samples both often fit the middle equally well and **disagree in the tail**. Matching B10 and B50 to Weibull $\beta = 2$, $\eta = 1000$ h:
+
+| Fraction failed | Weibull | Lognormal |
+|---|---|---|
+| 50% (B50) | 833 h | 833 h |
+| 10% (B10) | 325 h | 325 h |
+| 1% (B1) | 100 h | 151 h |
+| 0.1% (B0.1) | 32 h | 86 h |
+
+Weibull is the more cautious choice here: its early-life prediction is much shorter.
+
+<div data-widget="fitcompare"></div>
+
+## Reading Weibull parameters
+
+| Parameter | Interpretation | What to do about it |
+|---|---|---|
+| $\beta < 1$ | Early failures: defects, assembly, contamination | Burn-in, fix the process. Age-based replacement makes things worse |
+| $\beta \approx 1$ | Random failures, independent of age | Redundancy, condition monitoring; scheduled replacement does not help |
+| $\beta > 1$ | Wear-out | Preventive replacement can pay off |
+| $\beta$ very high (above 6 or so) | Sharp wear-out, a brittle mechanism, or one bad batch | Replace shortly before the onset; check the data |
+| $\eta$ | Age by which 63.2% have failed | Compare designs or suppliers at the same $\beta$ |
+| $\gamma$ | Failure-free period | Check it is physically plausible |
+
+On a Weibull plot, a **curve** suggests a non-zero $\gamma$ or a poor fit, and a **bend with two slopes** suggests two failure modes: separate them before quoting one $\beta$.
+
+For lognormal, $e^{\mu}$ is the median life and $\sigma$ the spread: a larger $\sigma$ means less predictable life.
+
 ## Choosing one
 
-Let the physics suggest a candidate, then check it on a probability plot and with a goodness-of-fit measure. Additive effects point to normal, multiplicative degradation to lognormal, weakest link to Weibull, and random shocks to exponential. Handle censored data (units still working) with maximum likelihood; dropping them makes life look shorter than it is.
+Let the physics suggest a candidate, then check it on a probability plot and with a goodness-of-fit measure. Additive effects point to normal, multiplicative degradation to lognormal, weakest link to Weibull, and random shocks to exponential. Handle censored data (units still working) with [Kaplan–Meier](kaplan-meier-analysis.html) or maximum likelihood; dropping them makes life look shorter than it is.
 </script>
       <footer class="af">
         <div class="tags" data-tags></div>

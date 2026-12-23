@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to determine the reliability of a product — The Reliability Foundation</title>
+  <meta name="description" content="Given a product, how will you determine its reliability?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="How to determine the reliability of a product">
+  <meta property="og:description" content="Given a product, how will you determine its reliability?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="determine-product-reliability">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>How to determine the reliability of a product</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+Given a product, how will you determine its reliability?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+**Define** the requirement, **model** the product as blocks, **predict** from parts and physics, **test** to find weaknesses and demonstrate the target, then **confirm with field data**. No single method is enough. An LED bulb is used as the example.
+
+## Step by step
+
+```mermaid
+flowchart LR
+  A[Define] --> B[Decompose] --> C[Predict] --> D[Test] --> E[Field data] --> F[Update]
+  F --> C
+```
+
+### 1. Define
+
+Function, conditions, time and target. For example: "90% of bulbs keep at least 70% light output after 15,000 h at 25 °C ambient, switched four times a day." See [what reliability means](what-is-reliability.html).
+
+### 2. Decompose
+
+Draw a reliability block diagram. For a bulb, the LEDs, driver, solder joints and thermal path are **in series**, so the system is weaker than its weakest block:
+
+$$R_{system} = \prod_i R_i, \qquad \lambda_{system} = \sum_i \lambda_i \ \text{(constant rates)}$$
+
+<div data-widget="predict"></div>
+
+### 3. Predict before hardware exists
+
+| Method | Notes |
+|---|---|
+| Handbook prediction (MIL-HDBK-217F, Telcordia SR-332, FIDES) | Fast comparison of designs; absolute values can be far off |
+| Physics of failure | Models each mechanism; needs material and stress data |
+| Similar product history | Often the most realistic start |
+| FMEA | Shows what can fail; see [critical failure modes](critical-failure-mode.html) |
+
+### 4. Test
+
+| Test | Purpose |
+|---|---|
+| HALT | Find weaknesses fast; gives no life figure |
+| [Accelerated life test](led-bulb-accelerated-life-test.html) | Estimate life at use conditions |
+| Reliability demonstration | Prove a target with stated confidence |
+| Environmental | Survive heat, humidity, vibration, surges |
+
+**Zero-failure demonstration.** Testing each unit for $L$ times the required life, with Weibull shape $\beta$:
+
+$$n = \frac{\ln(1-C)}{L^{\beta}\,\ln R}$$
+
+To show $R = 0.90$ with 90% confidence needs 22 units for one life, or 6 units for two lives when $\beta = 2$.
+
+### 5. Analyse
+
+Fit a [Weibull or lognormal](common-reliability-distributions.html) with censored data, or start with [Kaplan–Meier](kaplan-meier-analysis.html). Quote a confidence bound, not just a point estimate.
+
+### 6. Confirm in the field
+
+Track returns against units shipped **and their age**. A return rate without exposure says little. Update the estimate, for example by [Bayesian updating](conditional-probability-bayes.html).
+
+## What to say in an interview
+
+"First I would ask what failure means, under what conditions and for how long. Then I would model it, find the dominant mechanisms, test them, and check the prediction against field data."
+
+**Next:** [improving that reliability](improve-product-reliability.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

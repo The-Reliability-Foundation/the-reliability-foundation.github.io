@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hypothesis testing for process decisions — The Reliability Foundation</title>
+  <meta name="description" content="A supplier says their parts average 50 units of strength. Your sample says 50.6. How do you decide whether the process has changed?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Hypothesis testing for process decisions">
+  <meta property="og:description" content="A supplier says their parts average 50 units of strength. Your sample says 50.6. How do you decide whether the process has changed?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="hypothesis-testing">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Hypothesis testing for process decisions</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+A supplier says their parts average 50 units of strength. Your sample says 50.6. How do you decide whether the process has changed?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+State a **null hypothesis** (mean = 50), choose a significance level, compute a test statistic, and reject the null if the **p-value** is below the level. Also report the size of the difference and a confidence interval.
+
+## Worked example
+
+$n = 16$, $\bar x = 50.6$, $s = 1.0$:
+
+$$t = \frac{\bar x - \mu_0}{s/\sqrt n} = \frac{0.6}{0.25} = 2.40, \qquad df = 15$$
+
+The two-sided 5% critical value is 2.131, so reject. The 95% interval is $50.6 \pm 0.53$, or 50.07 to 51.13. Whether 0.6 matters is an engineering question.
+
+<div data-widget="hypothesis"></div>
+
+## Errors and power
+
+| | Null true | Null false |
+|---|---|---|
+| Reject | Type I ($\alpha$), producer's risk | Correct (power) |
+| Do not reject | Correct | Type II ($\beta$), consumer's risk |
+
+## Which test
+
+| Question | Test |
+|---|---|
+| One or two means | t-test (paired if matched) |
+| Three or more means | ANOVA |
+| Variances | F or Levene |
+| Proportions or categories | z or chi-square |
+| Non-normal data | Mann–Whitney, Kruskal–Wallis |
+
+A p-value is **not** the probability that the null is true. Decide the test before seeing the data, check assumptions, and correct for many comparisons.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

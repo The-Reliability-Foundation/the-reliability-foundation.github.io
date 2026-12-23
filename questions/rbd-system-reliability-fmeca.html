@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System reliability from a block diagram, then FMECA — The Reliability Foundation</title>
+  <meta name="description" content="A coolant system has a power supply (R = 0.98), two pumps of which one is needed (0.90 each), three temperature sensors voting 2 of 3 (0.95 each), a controller (0.99) and a heat exchanger (0.97), otherwise in series. Find the system reliability. If an FMECA is needed, how would you carry it out?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="System reliability from a block diagram, then FMECA">
+  <meta property="og:description" content="A coolant system has a power supply (R = 0.98), two pumps of which one is needed (0.90 each), three temperature sensors voting 2 of 3 (0.95 each), a controller (0.99) and a heat exchanger (0.97), otherwise in series. Find the system reliability. If an FMECA is needed, how would you carry it out?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="rbd-system-reliability-fmeca">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>System reliability from a block diagram, then FMECA</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+A coolant system has a power supply (R = 0.98), two pumps of which one is needed (0.90 each), three temperature sensors voting 2 of 3 (0.95 each), a controller (0.99) and a heat exchanger (0.97), otherwise in series. Find the system reliability. If an FMECA is needed, how would you carry it out?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+Reduce the diagram step by step: **series** blocks multiply, **parallel** blocks multiply their unreliabilities, **k-out-of-n** uses the binomial sum. Here the answer is **0.925**. Then build the FMECA block by block, starting with the single points of failure.
+
+## Step 1: reduce the diagram
+
+| Block | Calculation | Reliability |
+|---|---|---|
+| Power supply | given | 0.98 |
+| Two pumps, one needed | $1-(1-0.90)^2$ | 0.99 |
+| Sensors, 2 of 3 | $3(0.95)^2 - 2(0.95)^3$ | 0.99275 |
+| Controller | given | 0.99 |
+| Heat exchanger | given | 0.97 |
+
+$$R = 0.98 \times 0.99 \times 0.99275 \times 0.99 \times 0.97 = 0.925$$
+
+<div data-widget="coolant"></div>
+
+For a diagram that is not series-parallel, such as a bridge, condition on the key element, as shown in [conditional probability](conditional-probability-bayes.html), or use minimal cut or path sets.
+
+## Step 2: find the weak points
+
+The power supply, controller and heat exchanger are **single points of failure**. The heat exchanger (3% unreliable) and power supply (2%) matter most; improving a pump barely helps.
+
+## Step 3: FMECA
+
+1. Set the boundary, mission and definition of failure.
+2. For each block list its function, failure modes and causes.
+3. Trace effects: local, next level, system.
+4. Note detection methods and existing safeguards.
+5. Rate severity, occurrence and detection, or compute MIL-STD-1629A criticality.
+6. Rank, assign actions and re-score.
+
+| Block | Failure mode | System effect | S | O | D | RPN |
+|---|---|---|---|---|---|---|
+| Heat exchanger | Blocked passages | Overheating | 9 | 5 | 6 | 270 |
+| Power supply | No output | Total loss of cooling | 9 | 4 | 3 | 108 |
+| Controller | Output stuck | Pumps not commanded | 9 | 3 | 5 | 135 |
+| Pump | Seal leak | Redundancy lost | 6 | 5 | 5 | 150 |
+| Sensor | Drift | Masked by voting | 4 | 5 | 6 | 120 |
+
+Ratings are illustrative. The pump and sensor score fairly high although one failure does not stop the system: **FMECA looks at single failures, so also check common cause** (one power feed, shared coolant contamination).
+
+**Related:** [ranking the critical failure mode](critical-failure-mode.html) and [fault trees](logic-gates-fault-tree-analysis.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Software reliability — The Reliability Foundation</title>
+  <meta name="description" content="What is software reliability, how does it differ from hardware reliability, and how is it measured?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Software reliability">
+  <meta property="og:description" content="What is software reliability, how does it differ from hardware reliability, and how is it measured?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="software-reliability">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Software reliability</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+What is software reliability, how does it differ from hardware reliability, and how is it measured?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+**Software reliability** is the probability of failure-free operation for a given time in a given environment. Software does not wear out: failures come from **design faults already present**, triggered by particular inputs and states. Reliability therefore depends on how it is used.
+
+## Hardware and software compared
+
+| | Hardware | Software |
+|---|---|---|
+| Cause | Physical wear, defects | Design and coding faults |
+| Over time | Bathtub curve | Improves as faults are fixed; can worsen with changes |
+| Copies | Fail independently, often | Identical copies fail identically |
+| Redundancy | Identical units help | Needs diversity |
+
+A **fault** is a flaw in the code, an **error** a wrong internal state, and a **failure** wrong delivered behaviour.
+
+## Growth models
+
+The Goel–Okumoto model expects this many failures by test time $t$:
+
+$$\mu(t) = a\left(1 - e^{-bt}\right), \qquad \lambda(t) = ab\,e^{-bt}$$
+
+with $a$ the total expected faults and $b$ the detection rate. The chance of running $x$ more hours without failure is $R(x \mid t) = \exp\{-[\mu(t+x) - \mu(t)]\}$.
+
+<div data-widget="growth"></div>
+
+Other models include Jelinski–Moranda, Musa's execution time model and Weibull-type growth curves. Fit them to real failure data and check the fit before predicting.
+
+## Assumptions to question
+
+Testing reflects the **operational profile**; fixes add no new faults; faults are independent. These are often violated, so treat predictions as indicative. Change the code and history is only partly relevant.
+
+## Improving it
+
+Clear requirements, code review, [static analysis and testing](software-testing-types.html), coding standards, defensive programming, fault injection, watchdogs and graceful degradation.
+
+**Measures:** failure intensity, MTBF in operation, defect density, escape rate. **Standard:** IEEE 1633.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

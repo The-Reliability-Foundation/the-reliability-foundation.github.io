@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accelerated life test of LED bulbs — The Reliability Foundation</title>
+  <meta name="description" content="In an accelerated life test of LED bulbs, what did you find? How did you define failure and choose the test conditions such as temperature, why did three bulbs fail, and what did a deeper analysis show?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Accelerated life test of LED bulbs">
+  <meta property="og:description" content="In an accelerated life test of LED bulbs, what did you find? How did you define failure and choose the test conditions such as temperature, why did three bulbs fail, and what did a deeper analysis show?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="led-bulb-accelerated-life-test">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Accelerated life test of LED bulbs</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+In an accelerated life test of LED bulbs, what did you find? How did you define failure and choose the test conditions such as temperature, why did three bulbs fail, and what did a deeper analysis show?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+> **Illustrative case study.** The bulbs, failures and numbers below are invented to show how to answer. If you have run your own test, answer with your data and keep the same structure.
+
+## Short answer
+
+| Question | Answer in this study |
+|---|---|
+| Findings | 3 of 20 bulbs failed in 2,000 h at elevated temperature |
+| Failure definition | No light, visible flicker, or light output below 70% of initial (L70) |
+| Stress chosen | Temperature, raising the driver capacitor from 65 °C to 100 °C |
+| Why they failed | Two degraded electrolytic capacitors, one cracked solder joint |
+| Deep dive | Two different mechanisms, so analyse them separately |
+
+## 1. What were the findings?
+
+**Setup:** 20 bulbs, powered 2,000 h with periodic switching (11 h on, 1 h off), capacitor hot spot held at 100 °C.
+
+| Bulb | Time | Symptom | Cause found |
+|---|---|---|---|
+| A | 1,150 h | No light | Cracked solder joint |
+| B | 1,520 h | Flicker | Capacitor: high ESR, low capacitance |
+| C | 1,840 h | Flicker | Capacitor: high ESR, low capacitance |
+| 17 others | 2,000 h | Working (censored) | |
+
+The LEDs themselves were not the limit: the **driver** was.
+
+## 2. How was failure defined?
+
+Define it **before** the test, in measurable terms:
+
+| Type | Criterion |
+|---|---|
+| Catastrophic | No light output |
+| Functional | Visible flicker, fails to start |
+| Parametric | Lumen output below 70% of initial (L70) |
+| Colour | Colour shift $\Delta u'v'$ above 0.007 |
+
+Measure at fixed intervals after cooling to a reference temperature. A failure found at a readout happened somewhere since the previous one (interval censoring).
+
+For lumen maintenance, IES LM-80 covers testing LED packages and modules and TM-21 the projection; LM-84 and TM-28 are the counterparts for complete lamps.
+
+## 3. How were the test conditions chosen?
+
+1. **Find the likely mechanisms** with an FMEA: capacitor dry-out, solder fatigue, LED degradation.
+2. **Pick stresses that speed them up:** temperature for the capacitor, switching cycles for solder, humidity for corrosion.
+3. **Find the use condition:** measured capacitor hot spot of 65 °C.
+4. **Find the limit:** stay below ratings (capacitor 105 °C, LED junction maximum, plastic softening). Too much stress creates failures that never happen in use.
+5. **Confirm with a step-stress pilot**, raising temperature until something behaves differently.
+
+The Arrhenius acceleration factor, with temperatures in kelvin:
+
+$$AF = \exp\left[\frac{E_a}{k}\left(\frac{1}{T_{use}} - \frac{1}{T_{test}}\right)\right]$$
+
+With assumed $E_a = 0.7$ eV, $k = 8.617\times10^{-5}$ eV/K, 338 K and 373 K: $AF \approx 9.5$. So 2,000 test hours represent about 19,000 use hours for that mechanism.
+
+One stress level cannot **measure** $E_a$. A proper test uses two or three temperatures.
+
+<div data-widget="alt"></div>
+
+## 4. Why did three bulbs fail?
+
+Failure analysis, from gentle to destructive:
+
+| Step | Used to find |
+|---|---|
+| Confirm the failure, record symptoms | Rules out test-rig faults |
+| Visual, thermal imaging, X-ray | Hot spots, cracks, voids |
+| Electrical measurement | Open or short, capacitance, ESR |
+| Cross-section, microscopy | Crack path, material damage |
+
+## 5. What did the deep dive show?
+
+**Capacitors (B, C):** electrolyte evaporated through the seal, raising ESR and lowering capacitance, so ripple current rose and the output flickered. The capacitor sat beside the hottest part of the driver.
+
+**Solder joint (A):** a fatigue crack from repeated expansion and contraction at switching, made worse by a void in the joint. This is a **process** defect as much as a design one.
+
+```mermaid
+flowchart TD
+  F[Flicker] --> E[High ESR] --> D[Electrolyte loss] --> H[High hot spot temperature] --> L[Capacitor placed near heat source]
+```
+
+### Analysing the data
+
+The two mechanisms must not be pooled. For the capacitor, treat bulb A as censored at 1,150 h. With only two failures, assume a shape from experience ($\beta = 2$, "Weibayes"):
+
+$$\eta = \left(\frac{\sum t_i^{\beta}}{r}\right)^{1/\beta} \approx 6{,}100\ \text{h at test} \;\Rightarrow\; 6{,}100 \times 9.5 \approx 58{,}000\ \text{h in use}$$
+
+which gives a B10 of about 19,000 h. **Treat this as rough:** two failures, an assumed $\beta$ and an assumed $E_a$. The Arrhenius factor does **not** apply to the solder crack, which needs a thermal cycling model such as Coffin–Manson.
+
+## Actions
+
+Move the capacitor away from the heat or use a higher-rated part, improve the thermal path, fix the solder profile to reduce voids, and retest.
+
+**Next:** [determining a product's reliability](determine-product-reliability.html) and [improving it](improve-product-reliability.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

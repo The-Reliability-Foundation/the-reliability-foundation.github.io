@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Is an integrated flight subsystem reliable enough? — The Reliability Foundation</title>
+  <meta name="description" content="Good predictions, yet wrong commands in closed loop. What evidence would let you recommend flight?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Is an integrated flight subsystem reliable enough?">
+  <meta property="og:description" content="Good predictions, yet wrong commands in closed loop. What evidence would let you recommend flight?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="integrated-subsystem-reliability-evidence">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Is an integrated flight subsystem reliable enough?</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+A flight subsystem has a parts-count hardware prediction that looks acceptable, software whose failure intensity is falling on a growth curve, and passed environmental tests. In closed-loop testing it still sends a wrong servo command now and then. You are asked whether it is reliable enough to fly.
+
+(a) Why can the hardware and software figures not establish this separately?
+
+(b) Use FMEA and a fault tree together on the wrong command.
+
+(c) How could test evidence update the predicted hardware failure rate, and what would you be careful about?
+
+(d) How would you tell hardware, software, timing and integration causes apart?
+
+(e) What evidence would you require before recommending flight?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+Separate predictions do not cover **interactions**. I would not recommend flight with an unexplained intermittent wrong command: first find the root cause, fix it, show the fix works, then judge the remaining risk on combined evidence.
+
+## (a) Why separate figures fall short
+
+A hardware prediction assumes random part failures at constant rates. A [growth model](software-reliability.html) describes faults found under the profile that was tested. Neither covers timing, interfaces, hardware and software interaction or a wrong requirement. A falling failure intensity does not mean zero faults left.
+
+## (b) FMEA and FTA together
+
+FTA works **down** from the event; FMEA works **up** from parts and functions. Each finds gaps in the other.
+
+```mermaid
+flowchart TD
+  T[Wrong servo command] --> O((OR))
+  O --> H[Hardware: sensor, memory, power]
+  O --> SW[Software: logic or numeric fault]
+  O --> TM[Timing: stale or missed data]
+  O --> IN[Interface: units, scale, order]
+  H --> M[Undetected by monitoring]
+```
+
+Strictly, each branch leads to the event only if monitoring also fails to stop it: model that as an AND gate with the branch.
+
+## (c) Bayesian updating
+
+With a Gamma prior worth one failure in $1.25\times10^{6}$ h (800 FIT), test 20 units for 1,000 h at an acceleration factor of 10 with no failures, giving $2\times10^{5}$ equivalent hours.
+
+The posterior mean is about 690 FIT, but the 90% upper bound is still about 1,590 FIT. **A clean test of this size says little.**
+
+<div data-widget="evidence"></div>
+
+Check that test data: comes from the flight configuration; matches the mission environment or has a justified acceleration model; includes censored units; counts relevant failures honestly; and fits a constant rate. See [Bayesian updating](bayesian-updating-reliability.html).
+
+## (d) Telling causes apart
+
+| Cause | Tends to | Test |
+|---|---|---|
+| Hardware | Follow a unit, temperature or vibration | Swap units; apply stress |
+| Software | Repeat with identical inputs | Replay in software-in-the-loop |
+| Timing | Follow load and task phasing | Vary load and offsets; trace |
+| Integration | Appear only when parts are joined | Check each interface; substitute blocks |
+
+These can combine, so keep every hypothesis until evidence removes it.
+
+## (e) Evidence before recommending
+
+- Requirement, mission profile and failure definition agreed.
+- Every anomaly closed with root cause, fix and regression results.
+- Predictions and tests on the **as-flown** configuration.
+- FMEA and FTA showing no unacceptable single point failure.
+- Worst-case timing and resource margins.
+- Fault injection showing detection and safe response.
+- Closed-loop dispersion runs covering the flight envelope.
+- Quantified reliability with confidence, assumptions and residual risks, accepted by a named authority and independently reviewed.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

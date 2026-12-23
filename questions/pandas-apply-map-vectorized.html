@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>apply(), map() and vectorised operations — The Reliability Foundation</title>
+  <meta name="description" content="What is the difference between apply(), map() and vectorised operations?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="apply(), map() and vectorised operations">
+  <meta property="og:description" content="What is the difference between apply(), map() and vectorised operations?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="pandas-apply-map-vectorized">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>apply(), map() and vectorised operations</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+What is the difference between apply(), map() and vectorised operations?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+| | Works on | Calls your Python function | Use for |
+|---|---|---|---|
+| Vectorised | Whole arrays or columns | Not per element; loops run in compiled code | Arithmetic, comparisons, string and date accessors |
+| `map` | Each element of a Series | Once per element | Lookups and element transforms |
+| `apply` | A Series' elements, or a DataFrame's columns or rows | Once per element, column or row | Logic with no vectorised form |
+
+**Prefer vectorised; use `map` or `apply` when you cannot.**
+
+```python
+import numpy as np, pandas as pd
+
+s = pd.Series([20.0, 85.0])
+s * 1.8 + 32                        # vectorised
+s.map(lambda c: c * 1.8 + 32)       # element by element
+s.map({20.0: "ok"})                 # lookup: unmatched values become NaN
+
+df = pd.DataFrame({"t": [20.0, 85.0], "v": [3.3, 5.0]})
+df.apply(lambda col: col.max() - col.min())      # once per column
+df.apply(lambda row: row.t * row.v, axis=1)      # once per row: slow
+df.t * df.v                                      # same result, vectorised
+np.where(df.t > 60, "hot", "ok")                 # vectorised condition
+```
+
+<div data-widget="applymap"></div>
+
+## Speed
+
+Converting one million temperatures, measured on one machine with pandas 2.3:
+
+| Method | Time |
+|---|---|
+| `s * 1.8 + 32` | about 5 ms |
+| `s.map(lambda ...)` | about 210 ms |
+| `s.apply(lambda ...)` | about 210 ms |
+
+Your figures will differ; the gap of tens of times is the point.
+
+## Details worth knowing
+
+- Python's built-in `map(func, iterable)` is lazy and unrelated to pandas.
+- `DataFrame.map` (element-wise) replaced `applymap` in pandas 2.1.
+- `apply` with `axis=1` builds a Series for every row, which is why it is so slow.
+- `np.vectorize` is a convenience **loop**, not real vectorisation.
+- For many conditions use `np.select`; for grouped work use `groupby` with built-in aggregations.
+
+**Related:** [NumPy broadcasting](numpy-broadcasting.html) and [lambda functions](python-lambda-functions.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

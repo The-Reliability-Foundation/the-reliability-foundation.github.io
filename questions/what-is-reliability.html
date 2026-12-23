@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What is reliability? — The Reliability Foundation</title>
+  <meta name="description" content="What do you understand by reliability?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="What is reliability?">
+  <meta property="og:description" content="What do you understand by reliability?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="what-is-reliability">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>What is reliability?</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+What do you understand by reliability?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+**Reliability is the probability that an item performs its required function, under stated conditions, for a stated period of time.**
+
+$$R(t) = P(T > t)$$
+
+where $T$ is the time to failure. All four parts matter: **probability, function, conditions and time**.
+
+## Unpacking the definition
+
+| Part | Question to ask | Example for a car's braking system |
+|---|---|---|
+| Probability | How likely? | $R = 0.999$ |
+| Required function | What counts as failure? | Stops from 100 km/h within a stated distance |
+| Stated conditions | Where and how is it used? | Temperature, load, road surface, maintenance |
+| Time | For how long? | 10 years or 150,000 km |
+
+"This pump is 95% reliable" means nothing until the last three are stated. "95% probability of delivering at least 100 L/min, pumping clean water below 40 °C, for 8,000 hours" does.
+
+Time need not be hours: it can be cycles, kilometres, starts or demands.
+
+## The core functions
+
+| Function | Meaning | Formula |
+|---|---|---|
+| Unreliability $F(t)$ | Probability of failure by $t$ | $1 - R(t)$ |
+| Density $f(t)$ | How failures spread over time | $dF/dt$ |
+| Hazard $h(t)$ | Failure rate now, given survival so far | $f(t)/R(t)$ |
+| MTTF | Mean time to failure | $\int_0^\infty R(t)\,dt$ |
+
+With a constant hazard $\lambda$, $R(t) = e^{-\lambda t}$. The **bathtub curve** describes a typical hazard: falling in early life, roughly flat in useful life and rising at wear-out.
+
+<div data-widget="mission"></div>
+
+## Related ideas, and how they differ
+
+| Term | What it is about |
+|---|---|
+| Quality | Conforming at delivery; reliability is quality **over time** |
+| Availability | Being able to work when needed, including repairs |
+| Maintainability | How quickly it can be restored |
+| Durability | How long before wear-out ends useful life |
+| Safety | Freedom from unacceptable harm |
+| Dependability | Umbrella term covering availability, reliability, maintainability and related attributes |
+
+Reliable is not the same as safe. A valve that never moves is perfectly consistent and may be very dangerous. A system that shuts down at the slightest doubt is safe but not reliable.
+
+## Combining parts
+
+- **Series** (all must work): $R = \prod R_i$. Ten parts at 0.99 give only 0.904.
+- **Parallel** (one is enough): $R = 1 - \prod (1-R_i)$. Two parts at 0.9 give 0.99, if they fail independently.
+
+## Why it matters
+
+It drives warranty cost, safety, spare stock, maintenance planning and reputation. It is designed in through margins, derating, redundancy and simplicity, then shown by testing and field data. Testing alone cannot add it.
+
+**Related:** [MTBF, MTTR and MTTF](mtbf-mttr-mttf.html) and [life distributions](common-reliability-distributions.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

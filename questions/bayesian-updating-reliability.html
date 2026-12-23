@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bayesian updating of reliability estimates — The Reliability Foundation</title>
+  <meta name="description" content="How have you used, or would you use, Bayesian updating to estimate reliability?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Bayesian updating of reliability estimates">
+  <meta property="og:description" content="How have you used, or would you use, Bayesian updating to estimate reliability?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="bayesian-updating-reliability">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Bayesian updating of reliability estimates</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+How have you used, or would you use, Bayesian updating to estimate reliability?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+Start with a **prior** belief about reliability from similar products, earlier tests or experts. Combine it with **test data** to get a **posterior**. It is most useful when failures are rare and test hours are expensive. The rule itself is covered in [conditional probability and Bayes' theorem](conditional-probability-bayes.html); this is how to use it.
+
+$$\text{posterior} \propto \text{likelihood} \times \text{prior}$$
+
+## Two convenient pairs
+
+| Data | Unknown | Prior | Posterior |
+|---|---|---|---|
+| $r$ failures in $T$ hours | Constant failure rate $\lambda$ | Gamma($a$, $b$) | Gamma($a+r$, $b+T$) |
+| $s$ successes, $f$ failures | Success probability $p$ | Beta($a$, $b$) | Beta($a+s$, $b+f$) |
+
+In the Gamma case, $a$ acts like earlier failures and $b$ like earlier test hours. The posterior mean is $(a+r)/(b+T)$.
+
+## Worked example
+
+Prior from a similar unit: $a = 2$, $b = 10{,}000$ h. New test: 1 failure in 20,000 h.
+
+| | Prior | Posterior |
+|---|---|---|
+| Mean failure rate (per hour) | $2.0\times10^{-4}$ | $1.0\times10^{-4}$ |
+| 90% upper bound | $3.9\times10^{-4}$ | $1.8\times10^{-4}$ |
+
+The predicted probability of surviving 1,000 h, allowing for uncertainty in $\lambda$, is $\left(\frac{b}{b+t}\right)^{a} = (30/31)^3 = 0.906$.
+
+<div data-widget="gammaupdate"></div>
+
+## Choosing the prior
+
+- Use data from genuinely similar designs, and **discount** it if the design or environment changed.
+- State the source; a reviewer will ask.
+- Test sensitivity with a weak prior as well.
+- A strong wrong prior can hide a real problem. If data and prior clash badly, investigate rather than average.
+
+## Limits
+
+The Gamma model assumes a constant failure rate, so it does not describe wear-out. For [Weibull](common-reliability-distributions.html) data, fix the shape with justification and update the scale, or sample the posterior numerically.
+
+**Uses:** combining subsystem and system tests, reducing demonstration test time, and updating estimates from field returns.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MTBF, MTTR and MTTF — The Reliability Foundation</title>
+  <meta name="description" content="What is the difference between MTBF, MTTR and MTTF?">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="MTBF, MTTR and MTTF">
+  <meta property="og:description" content="What is the difference between MTBF, MTTR and MTTF?">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="mtbf-mttr-mttf">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>MTBF, MTTR and MTTF</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+What is the difference between MTBF, MTTR and MTTF?
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+| Metric | Stands for | Applies to | Meaning |
+|---|---|---|---|
+| **MTTF** | Mean time **to** failure | Non-repairable items (bulb, bearing, fuse) | Average life until it fails |
+| **MTBF** | Mean time **between** failures | Repairable systems | Average operating time from one failure to the next |
+| **MTTR** | Mean time **to repair** | Repairable systems | Average time to restore service |
+
+$$\text{Availability} = \frac{MTBF}{MTBF + MTTR}$$
+
+## Calculating them
+
+$$MTBF = \frac{\text{total operating time}}{\text{number of failures}} \qquad MTTR = \frac{\text{total repair time}}{\text{number of repairs}} \qquad MTTF = \frac{\text{total unit hours}}{\text{number of failures}}$$
+
+The last assumes a constant failure rate when some units have not failed yet.
+
+**Example:** ten pumps log 9,980 operating hours between them, with 4 failures and 20 hours of repair in total.
+
+$$MTBF = \frac{9980}{4} = 2495\ \text{h} \qquad MTTR = \frac{20}{4} = 5\ \text{h} \qquad A = \frac{2495}{2500} = 99.8\%$$
+
+<div data-widget="availability"></div>
+
+## Traps interviewers like
+
+- **MTBF is not a lifetime.** With a constant failure rate, only $e^{-1} = 36.8\%$ of units survive to the MTBF. A drive rated at 1,000,000 hours does not last 114 years.
+- **Definitions vary.** Some texts use MTBF = MTTF + MTTR, the whole failure-to-failure cycle. IEC vocabulary counts operating time only. Say which you mean.
+- **MTTR has several readings:** repair, restore, recover or respond. Logistics delay can dominate.
+- **A mean hides the shape.** Wear-out and infant mortality can share an MTTF. Fit a [distribution](common-reliability-distributions.html).
+- **Censoring matters.** Ignoring units still running understates life; see [Kaplan–Meier analysis](kaplan-meier-analysis.html).
+
+## Related measures
+
+| Measure | Relationship |
+|---|---|
+| Failure rate $\lambda$ | $1/MTBF$, when constant |
+| FIT | Failures per $10^9$ device hours; $MTBF = 10^9/FIT$ hours |
+| MTTD | Mean time to detect |
+| MTTA | Mean time to acknowledge |
+| B10 life | Time by which 10% have failed; often more useful than a mean |
+
+## Availability in "nines"
+
+| Availability | Downtime per year |
+|---|---|
+| 99% | 3.65 days |
+| 99.9% | 8.76 hours |
+| 99.99% | 52.6 minutes |
+| 99.999% | 5.26 minutes |
+
+You can raise availability by failing less often (higher MTBF) **or** recovering faster (lower MTTR). Fast, automated recovery is often the cheaper route.
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>

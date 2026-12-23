@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intermittent sensor spikes and restarts in a flight navigation unit — The Reliability Foundation</title>
+  <meta name="description" content="Vibration spikes and servo-triggered restarts with a clean data link: find the hardware causes and prove which one it is.">
+  <meta name="theme-color" content="#fbfbfa">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Reliability Foundation">
+  <meta property="og:title" content="Intermittent sensor spikes and restarts in a flight navigation unit">
+  <meta property="og:description" content="Vibration spikes and servo-triggered restarts with a clean data link: find the hardware causes and prove which one it is.">
+  <meta property="og:image" content="../assets/img/og-default.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <script>document.documentElement.classList.add('js');try{if(!sessionStorage.getItem('trf-seen'))document.documentElement.classList.add('loading')}catch(e){}</script>
+</head>
+<body data-page="question" data-id="uav-navigation-sensor-fault-analysis">
+  <a class="skip" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <noscript><p class="wrap" style="padding:1rem 0">Navigation needs JavaScript. <a href="../index.html">Home</a> · <a href="../learn.html">Learning Paths</a> · <a href="../resources.html">Resource Hub</a> · <a href="../blog.html">Blogs</a></p></noscript>
+  <main id="main">
+<article>
+  <header class="ah"><div class="wrap">
+    <nav class="crumbs label" aria-label="Breadcrumb"><a href="../index.html">Home</a><span>/</span><a href="../learn.html">Learning Paths</a><span>/</span><a href="../interview.html">Interview prep</a><span>/</span><span aria-current="page">Question</span></nav>
+    <div class="ah-copy">
+      <p class="label label-dot" data-kind>Question</p>
+      <h1 class="display ah-title" data-title>Intermittent sensor spikes and restarts in a flight navigation unit</h1>
+      <p class="label" data-meta></p>
+    </div>
+  </div></header>
+  <div class="wrap ab">
+    <aside class="toc" aria-label="Questions"><p class="label">Questions</p><ol data-qnav></ol></aside>
+    <div class="ab-main">
+      <section class="qbox"><p class="label">The question</p><div class="prose" data-question></div></section>
+      <h2 class="h2 ans-h">Answer</h2>
+      <div class="prose" data-body></div>
+
+<!-- THE QUESTION (Markdown) -->
+<script type="text/markdown" data-src="question">
+A small uncrewed aircraft uses an inertial sensor, an analogue and digital interface board, a flight computer and a shared power board. On a vibration table the rate and acceleration readings sometimes jump. The data link reports no checksum errors and samples still arrive on time. In some runs the flight computer restarts when a control-surface servo moves. On a quiet bench everything works.
+
+(a) What hardware mechanisms could explain this? Group them by where they act.
+
+(b) The link is clean. Does that make the data right?
+
+(c) Write FMEA entries for three of the mechanisms.
+
+(d) How would you chase the restart?
+
+(e) Design a test that separates a sensor that dislikes vibration from a bad electrical connection.
+</script>
+
+<!-- THE ANSWER (Markdown). Maths: $…$ and $$…$$. Diagrams: ```mermaid fences. -->
+<script type="text/markdown" data-src="answer">
+## Short answer
+
+Suspect four places: the **sensor** (vibration sensitivity), the **analogue path** (noise, aliasing), **power and ground** (servo transients) and **interconnects** (intermittent contacts). A clean checksum only shows that bytes arrived as sent. Capture power and reset signals with an oscilloscope while the servo moves, and vibrate sensor and wiring **separately**.
+
+## (a) Possible mechanisms
+
+| Level | Mechanism |
+|---|---|
+| Sensor | Resonance of the sensing element; vibration rectification; saturation at high g; loose mounting |
+| Signal conditioning | Weak anti-alias filter folding vibration into the signal band; noisy reference; clipping |
+| Power integrity | Supply droop from servo inrush; ripple coupling into the sensor rail; ground bounce |
+| Interconnect | Fretting connector, cracked solder joint, chafed wire, poor shield termination |
+
+## (b) Valid message, wrong value
+
+A checksum is calculated **after** the value exists, so a wrong value is protected perfectly. To catch plausible errors:
+
+- Range and rate-of-change limits from the vehicle's physics.
+- Compare with a second sensor or an estimate from the model.
+- Check that integrated angular rate agrees with the attitude implied by the accelerometers.
+- Detect frozen or repeated values; use sequence counters and timestamps.
+- Look at the spectrum for vibration tones or aliases.
+
+## (c) FMEA
+
+| Failure mode | Local effect | System effect | Detection | Mitigation |
+|---|---|---|---|---|
+| Supply droop on servo move | Computer brown-out | Loss of control during restart | Reset-cause register, rail monitor | Separate servo supply, hold-up, supervisor |
+| Intermittent connector | Corrupt or missing signal | Attitude jumps | Contact resistance event detector | Locking connector, strain relief |
+| Vibration aliasing in sensor chain | False low-frequency motion | Wrong attitude estimate | Spectrum, redundant sensor | Isolation mount, analogue filter before sampling |
+
+Rate severity, occurrence and detection as for any [FMECA](critical-failure-mode.html).
+
+## (d) Investigating the restart
+
+1. Read the **reset cause**: brown-out, watchdog, external pin or software fault.
+2. Probe the supply rails and reset line at the board, triggered on the reset.
+3. Measure servo current, including start and reversal.
+4. Power the servo from a separate supply. If the resets stop, look at shared power or ground.
+5. Replace the servo with a resistive dummy load to separate conducted current from electrical noise and back-EMF.
+6. Check software: an interrupt flood or a blocked task can trip a watchdog.
+
+<div data-widget="droop"></div>
+
+Fixes: separate or filtered supplies, lower shared impedance, suppression across the motor, star or plane grounding, and shielding.
+
+## (e) Separating vibration from interface faults
+
+| Vibrate | Replace with simulator | Spikes point to |
+|---|---|---|
+| Sensor only, wiring still | No | The sensor or its mount |
+| Wiring and connectors only | No | Interconnect |
+| Whole assembly | Sensor replaced by a fixed-value source | Interface or wiring, since the source cannot shake |
+
+Add a reference accelerometer beside the sensor, and repeat with axes and vibration levels varied to find resonances.
+
+**Related:** [accuracy and precision](accuracy-vs-precision.html), [UART and GPIO](uart-gpio.html).
+</script>
+      <footer class="af">
+        <div class="tags" data-tags></div>
+        <div data-authors></div>
+        <div class="af-links">
+          <a class="link-arrow" data-edit href="#" rel="noopener">Suggest an edit</a>
+          <span class="muted lic">Licensed CC BY 4.0</span>
+        </div>
+        <nav class="qrel" aria-label="Related questions" data-related-wrap><p class="label">Related questions</p><div data-related></div></nav>
+      </footer>
+    </div>
+  </div>
+</article>
+  </main>
+  <div id="site-footer"></div>
+
+  <!-- Content: data files. Edit these to add domains, resources, posts, projects, people. -->
+  <script src="../data/site.js"></script>
+  <script src="../data/domains.js"></script>
+  <script src="../data/resources.js"></script>
+  <script src="../data/blog.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="../data/team.js"></script>
+  <script src="../data/interviews.js"></script>
+  <script src="../assets/vendor/marked.min.js"></script>
+  <script src="../assets/vendor/katex/katex.min.js"></script>
+  <script src="../assets/vendor/prism/prism.min.js"></script>
+  <script src="../assets/vendor/mermaid.min.js"></script>
+  <script src="../assets/js/site.js"></script>
+
+  <script src="../assets/js/widgets.js"></script>
+  <script src="../assets/js/pages.js"></script>
+</body>
+</html>
